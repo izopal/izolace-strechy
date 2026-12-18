@@ -626,13 +626,14 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
    ['full','Souvislá vrstva EPS (plné desky)','шт',q.full,/deska|desky|eps|polystyr/i,/klín/i],
    ['drain','Vpusti','шт',q.drains,/vpust|vtok/i,null]];
   function guess(re,ng){var best=null;items.forEach(function(i){var t=i.popis+' '+i.typ;if(re.test(t)&&!(ng&&ng.test(t))&&cenaPolozky(i,L)!=null&&!best)best=i});return best?best.kod:''}
-  var rows=defs.filter(function(d){return d[3]>0}).map(function(d,k){var opts2='<option value="">— не додавати —</option>'+items.map(function(i){var c=cenaPolozky(i,L);return '<option value="'+esc(i.kod)+'">'+esc(i.popis.slice(0,60))+' ('+(c==null?'—':money(c))+'/'+esc(i.mj)+')</option>'}).join('');
-    var g=guess(d[4],d[5]);if(g)opts2=opts2.replace('value="'+esc(g)+'"','value="'+esc(g)+'" selected');
-    return '<div style="margin:10px 0"><b>'+d[1]+'</b><div class="g2"><label>К-сть ('+d[2]+')<input type="number" step="any" inputmode="decimal" id="ho-q'+k+'" value="'+d[3]+'"></label><label>Позиція ціника<select id="ho-s'+k+'">'+opts2+'</select></label></div></div>'}).join('');
-  modal('<h2>З конструктора</h2><p class="note">Кількості за кресленням. Ціни беруться з вашого ціника ('+esc(L||'—')+'); позицію можна змінити.</p>'+rows+'<div class="row"><button class="btn" id="ho-ok" type="button">Додати в калькулятор</button><button class="btn g" id="ho-x" type="button">Пропустити</button></div>');
-  $('ho-x').onclick=function(){try{localStorage.removeItem('izo_handoff')}catch(e){}closeModal()};
-  $('ho-ok').onclick=function(){var n=0;defs.filter(function(d){return d[3]>0}).forEach(function(d,k){var kod=$('ho-s'+k).value,mn=num($('ho-q'+k).value)||0;if(!kod||!mn)return;var it=items.filter(function(i){return i.kod===kod})[0];if(!it)return;var c=cenaPolozky(it,L)||0;DB.kalk.radky.push({id:uid(),kod:it.kod,popis:it.popis,mj:it.mj,mn:mn,cena:c,celkem:Math.round(mn*c*100)/100});n++});
-    try{localStorage.removeItem('izo_handoff')}catch(e){}save();closeModal();go('kalk');toast(n?'Додано позицій: '+n:'Нічого не вибрано')}}
+  var map=(DB.nast.hoMap=DB.nast.hoMap||{}),n=0,miss=0;
+  DB.kalk.radky=DB.kalk.radky.filter(function(r){return !r.auto});
+  defs.forEach(function(d){if(!(d[3]>0))return;var kod=map[d[0]]||guess(d[4],d[5]),it=kod?items.filter(function(i){return i.kod===kod})[0]:null,c=it?(cenaPolozky(it,L)||0):0;
+    if(it)map[d[0]]=it.kod;else miss++;
+    DB.kalk.radky.push({id:uid(),auto:1,kod:it?it.kod:'',popis:it?it.popis:d[1],mj:it?it.mj:d[2],mn:d[3],cena:c,celkem:Math.round(d[3]*c*100)/100});n++});
+  if(h.q&&h.q.akce&&!DB.kalk.akce)DB.kalk.akce=h.q.akce;
+  try{localStorage.removeItem('izo_handoff')}catch(e){}save();go('kalk');
+  toast('Розрахунок сформовано: '+n+' поз.'+(miss?'. Для '+miss+' поз. введіть ціну або видаліть рядок.':''))}
 function resetIdle(){clearTimeout(idleT);if(KEY)idleT=setTimeout(lock,10*60*1000)}
 function lock(){KEY=null;DB=null;closeModal();$('app').hidden=true;showLock()}
 function showLock(){var has=!!localStorage.getItem(LS);$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;
