@@ -671,12 +671,12 @@ function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',')}
 function pip(p,x,y){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function crvArea(p){var a=0;for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
 function crvIn(x,y){for(var k=0;k<CRV.length;k++)if(pip(CRV[k],x,y))return true;return false}
-function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),i,j,a,b;
+function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),i,j,a,b,tr=0;
   CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++)path.lineTo(p[q][0],p[q][1]);path.closePath()});
   for(j=0;j<GH;j++)for(i=0;i<GW;i++){if(!roof[ix(i,j)])continue;var n=0;
     for(a=0;a<4;a++)for(b=0;b<4;b++)if(crvIn(i+.125+.25*a,j+.125+.25*b))n++;
-    if(n>0){exp[ix(i,j)]=1;near.rect(i-.5,j-.5,2,2)}else path.rect(i,j,1,1)}
-  crvC={exp:exp,path:path,near:near};return crvC}
+    if(n>0){exp[ix(i,j)]=1;tr+=n/16;near.rect(i-.5,j-.5,2,2)}else{path.rect(i,j,1,1);tr+=1}}
+  crvC={exp:exp,path:path,near:near,tr:tr};return crvC}
 function crvClipIn(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.path);ctx.setTransform(m)}
 function crvOn(){if(!CRV.length)return false;ctx.save();crvClipIn();return true}
 function crvOff(on){if(on)ctx.restore()}
@@ -953,7 +953,8 @@ function report(){
   if(!area){hud.innerHTML=t('empty');kp.innerHTML=k2('0 m²',t('area'))+k2(nd,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('empty')+'</td></tr>';return}
   if(!nd){hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span class="w">'+t('noDrain')+'</span>';kp.innerHTML=k2(area+' m²',t('area'))+k2(0,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('noDrain')+'</td></tr>';return}
   var maxT=maxk<0?0:20+RISE*maxk,lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'');
-  hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
+  var trA=(CRV.length&&!FO)?crvBuild().tr:0,useT=trA&&Math.abs(trA-area)>=.5,aHud=useT?'<span>'+Lg('plocha podle obrysu ','площа за контуром ')+'<b>'+f2(trA)+' m²</b></span><span>'+Lg('materiál po polích ','матеріал по клітинках ')+'<b>'+f2(area)+' m²</b></span>':'<span><b>'+f2(area)+' m²</b></span>';
+  hud.innerHTML=aHud+'<span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
   function pc(m2){return Math.ceil(m2-1e-9)}
   function row(n,dim,m2,pcs){var tr=document.createElement('tr');tr.innerHTML='<td>'+n+'</td><td>'+dim+'</td><td>'+m2+'</td><td>'+pcs+'</td>';tb.appendChild(tr);lines.push(n+' '+dim+': '+m2+' m², '+pcs+' ks')}
   var totP=0,totRaw=0;
@@ -1618,7 +1619,8 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     for(var j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
       var xa=Math.max(0,Math.round((i-UL.x)*pxc)),xb=Math.min(W,Math.round((i+1-UL.x)*pxc)),ya=Math.max(0,Math.round((j-UL.y)*pxc)),yb=Math.min(H,Math.round((j+1-UL.y)*pxc));
       if(xb<=xa||yb<=ya)continue;var area=(xb-xa)*(yb-ya);
-      if(isum(tm,W,xa,ya,xb,yb)/area<TH)continue;
+      if(poly){var cin=0;for(var sa=0;sa<4;sa++)for(var sb=0;sb<4;sb++)if(pip(poly,i+.125+.25*sa,j+.125+.25*sb))cin++;if(cin<2)continue}
+      else if(isum(tm,W,xa,ya,xb,yb)/area<TH)continue;
       if(grid&&isum(tn,W,xa,ya,xb,yb)/area<.02){hole++;continue}
       roof[ix(i,j)]=1;cells++}
     if(poly&&cells>=4)crvAdd(poly);
