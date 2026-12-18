@@ -372,7 +372,7 @@ body.kbopen .calc{padding-bottom:var(--kbpad,300px)}
   <li><h3><span lang-cz>Vpusti</span><span lang-ua>Воронки</span></h3><p><span lang-cz>Počet se navrhne podle plochy, polohu můžete přesunout. Aplikace ukáže odtok vody.</span><span lang-ua>Кількість пропонується за площею, положення можна змінити. Застосунок показує стік води.</span></p></li>
   <li><h3><span lang-cz>PDF</span><span lang-ua>PDF</span></h3><p><span lang-cz>Plán pokládky, tloušťky a materiál na jedné stránce k odeslání.</span><span lang-ua>План укладання, товщини й матеріал, готові до надсилання.</span></p></li>
  </ol>
- <div class="cta" style="margin-top:32px"><a class="btn" id="klbtn" href="konstruktor.html?v=78"><span lang-cz>Otevřít konstruktér</span><span lang-ua>Відкрити конструктор</span></a></div>
+ <div class="cta" style="margin-top:32px"><a class="btn" id="klbtn" href="konstruktor.html?v=79"><span lang-cz>Otevřít konstruktér</span><span lang-ua>Відкрити конструктор</span></a></div>
  <p class="sub" style="margin:16px 0 0;font-size:15px"><span lang-cz>Orientační výpočet na síti 1×1 m, nejde o projekt. Sklon 1,5 / 2 / 3 %.</span><span lang-ua>Орієнтовний розрахунок на сітці 1×1 м, це не проєкт. Ухил 1,5 / 2 / 3 %.</span></p>
 </div></section>
 
@@ -402,7 +402,7 @@ body.kbopen .calc{padding-bottom:var(--kbpad,300px)}
 <script>
 (function(){
  var h=document.documentElement,cz=document.getElementById('bcz'),ua=document.getElementById('bua');
- function set(u){h.classList.toggle('ua',u);h.lang=u?'uk':'cs';cz.setAttribute('aria-pressed',!u);ua.setAttribute('aria-pressed',u);var kb=document.getElementById('klbtn');if(kb)kb.href='konstruktor.html?v=78'+(u?'&l=ua':'');try{localStorage.setItem('lang',u?'ua':'cz')}catch(e){}}
+ function set(u){h.classList.toggle('ua',u);h.lang=u?'uk':'cs';cz.setAttribute('aria-pressed',!u);ua.setAttribute('aria-pressed',u);var kb=document.getElementById('klbtn');if(kb)kb.href='konstruktor.html?v=79'+(u?'&l=ua':'');try{localStorage.setItem('lang',u?'ua':'cz')}catch(e){}}
  try{if(localStorage.getItem('lang')==='ua')set(true)}catch(e){}
  cz.onclick=function(){set(false)};ua.onclick=function(){set(true)};
  document.querySelectorAll('.copy').forEach(function(b){b.onclick=function(){

@@ -217,6 +217,7 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
     </table></div>
     <p class="note" data-i="note"></p>
     <button class="ghost" id="cp" type="button" data-i="copy"></button>
+    <button class="ghost" id="tokan" type="button" style="border-color:#e8891c">Do Kanceláře: kalkulace / У Kancelář: калькуляція</button>
     <h3 data-i="exp"></h3>
     <label><span data-i="f_obj"></span><input id="f_obj" type="text" autocomplete="off" maxlength="80" data-ph="f_objp"></label>
     <label><span data-i="f_who"></span><input id="f_who" type="text" autocomplete="off" maxlength="80" data-ph="f_whop"></label>
@@ -950,14 +951,14 @@ function ring(a){var p=Math.min(1,(performance.now()-a.t0)/LONG),x=ox+a.d.i*s+s/
   ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#ff5a4d';ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+p*6.283);ctx.stroke();ctx.restore()}
 
 /* ---------- výsledky ---------- */
-var lastText='';
+var lastText='',lastQ=null;
 function report(){
   var A=analyse(),cnt=[0,0,0,0],vcnt=[0,0,0,0],rcnt=[0,0,0,0],diagN=0,ridN=0,flat=0,area=0,maxk=-1,flatCells=0;
   var cutN=0;
   for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){area++;var k=A.dist[ix(i,j)];if(k>=0&&A.cut[ix(i,j)])cutN++;if(k>0){cnt[(k-1)%NT]++;var f=Math.floor((k-1)/NT);var fo=A.flow[ix(i,j)];var rd=rdiag(A,i,j),dg=fo>=0&&(fo%GW-i)!==0&&((fo/GW|0)-j)!==0;if(rd){ridN++;rcnt[(k-1)%NT]++}else if(dg){diagN++;vcnt[(k-1)%NT]++}}if(k>=0){f=k>0?Math.floor((k-1)/NT):0;flat+=f;if(f>0)flatCells++;if(k>maxk)maxk=k}}
   var FO=OFF.length&&drains.length?fineForOff():null;if(FO&&!FO.ponds){area=FO.area;maxk=FO.maxk}else FO=null;
   var fl=Math.max(0,+$('fl').value||0),nd=drains.length,tb=$('tb'),st=$('steps'),kp=$('kp'),wn=$('warn'),hud=$('hud');
-  tb.innerHTML='';st.innerHTML='';kp.innerHTML='';wn.hidden=true;lastText='';
+  tb.innerHTML='';st.innerHTML='';kp.innerHTML='';wn.hidden=true;lastText='';lastQ=null;
   function k2(v,l){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>'}
   if(!area){hud.innerHTML=t('empty');kp.innerHTML=k2('0 m²',t('area'))+k2(nd,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('empty')+'</td></tr>';return}
   if(!nd){hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span class="w">'+t('noDrain')+'</span>';kp.innerHTML=k2(area+' m²',t('area'))+k2(0,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('noDrain')+'</td></tr>';return}
@@ -976,6 +977,7 @@ function report(){
   if(maxT>400){wn.textContent=t('warnT').replace('{t}',maxT);wn.hidden=false;hud.innerHTML+='<span class="w">!</span>'}
   var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
   ss.forEach(function(x){var li=document.createElement('li');li.textContent=x;st.appendChild(li)});
+  lastQ={area:Math.round((useT?trA:area)*100)/100,cells:area,drains:nd,wedge:totP,plate:FO?(FO.plate?pc(FO.plate/100):0):(flat?pc(flat):0),full:fl>0?pc(area):0,maxT:maxT};
   lastText=t('title')+' ('+area+' m², '+nd+' '+t('nd').toLowerCase()+')\n'+lines.join('\n');
 }
 
@@ -1661,6 +1663,7 @@ $('mk').onclick=function(){var w=Math.max(2,Math.min(MAXR,Math.round(+$('w').val
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
 $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
+$('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:lastQ}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo()}if(e.key==='Escape'){$('drawer').hidden=true;$('dims').hidden=true}});
 

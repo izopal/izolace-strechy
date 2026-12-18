@@ -615,6 +615,24 @@ async function buildInvoicePdf(o){
   var imgs=[];for(var p=0;p<pages.length;p++)imgs.push({bytes:await jpegBytes(pages[p]),w:PW,h:PH});return makePdf(imgs)}
 
 /* ---------- zámek, start ---------- */
+
+/* --- Передача з конструктора (кількості без цін) --- */
+function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catch(e){}if(!raw||!DB)return;var h;try{h=JSON.parse(raw)}catch(e){return}
+  if(!h||!h.q||Date.now()-h.t>864e5){try{localStorage.removeItem('izo_handoff')}catch(e){}return}
+  var q=h.q,L=priceList(),items=DB.cenik.items;
+  var defs=[['area','Pokládka izolace (plocha)','м²',q.area,/izolac|hydroizol|asfalt|pás|pokládk|spádov/i,/klín|vpust|vtok|doprav/i],
+   ['wedge','Spádové klíny (EPS)','шт',q.wedge,/klín|spád/i,null],
+   ['plate','Ploché desky (EPS)','шт',q.plate,/deska|desky|eps|polystyr/i,/klín/i],
+   ['full','Souvislá vrstva EPS (plné desky)','шт',q.full,/deska|desky|eps|polystyr/i,/klín/i],
+   ['drain','Vpusti','шт',q.drains,/vpust|vtok/i,null]];
+  function guess(re,ng){var best=null;items.forEach(function(i){var t=i.popis+' '+i.typ;if(re.test(t)&&!(ng&&ng.test(t))&&cenaPolozky(i,L)!=null&&!best)best=i});return best?best.kod:''}
+  var rows=defs.filter(function(d){return d[3]>0}).map(function(d,k){var opts2='<option value="">— не додавати —</option>'+items.map(function(i){var c=cenaPolozky(i,L);return '<option value="'+esc(i.kod)+'">'+esc(i.popis.slice(0,60))+' ('+(c==null?'—':money(c))+'/'+esc(i.mj)+')</option>'}).join('');
+    var g=guess(d[4],d[5]);if(g)opts2=opts2.replace('value="'+esc(g)+'"','value="'+esc(g)+'" selected');
+    return '<div style="margin:10px 0"><b>'+d[1]+'</b><div class="g2"><label>К-сть ('+d[2]+')<input type="number" step="any" inputmode="decimal" id="ho-q'+k+'" value="'+d[3]+'"></label><label>Позиція ціника<select id="ho-s'+k+'">'+opts2+'</select></label></div></div>'}).join('');
+  modal('<h2>З конструктора</h2><p class="note">Кількості за кресленням. Ціни беруться з вашого ціника ('+esc(L||'—')+'); позицію можна змінити.</p>'+rows+'<div class="row"><button class="btn" id="ho-ok" type="button">Додати в калькулятор</button><button class="btn g" id="ho-x" type="button">Пропустити</button></div>');
+  $('ho-x').onclick=function(){try{localStorage.removeItem('izo_handoff')}catch(e){}closeModal()};
+  $('ho-ok').onclick=function(){var n=0;defs.filter(function(d){return d[3]>0}).forEach(function(d,k){var kod=$('ho-s'+k).value,mn=num($('ho-q'+k).value)||0;if(!kod||!mn)return;var it=items.filter(function(i){return i.kod===kod})[0];if(!it)return;var c=cenaPolozky(it,L)||0;DB.kalk.radky.push({id:uid(),kod:it.kod,popis:it.popis,mj:it.mj,mn:mn,cena:c,celkem:Math.round(mn*c*100)/100});n++});
+    try{localStorage.removeItem('izo_handoff')}catch(e){}save();closeModal();go('kalk');toast(n?'Додано позицій: '+n:'Нічого не вибрано')}}
 function resetIdle(){clearTimeout(idleT);if(KEY)idleT=setTimeout(lock,10*60*1000)}
 function lock(){KEY=null;DB=null;closeModal();$('app').hidden=true;showLock()}
 function showLock(){var has=!!localStorage.getItem(LS);$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;
@@ -624,7 +642,7 @@ async function unlock(){var pw=$('pw').value,err=$('lk-err'),has=!!localStorage.
   try{if(has){var o=await openVault(JSON.parse(localStorage.getItem(LS)),pw);KEY=o.key;SALT=o.salt;DB=o.db}
     else{if(pw.length<8){err.textContent='Пароль має бути не коротший за 8 символів.';return}if(pw!==$('pw2').value){err.textContent='Паролі не збігаються.';return}
       SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pw,SALT);DB=newDB();await save(true)}
-    $('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
+    $('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();checkHandoff();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}}
   catch(e){err.textContent=has?'Невірний пароль.':'Помилка: '+e.message;KEY=null;DB=null}finally{$('lk-go').disabled=false}}
 $('lk-go').onclick=unlock;$('pw').onkeydown=$('pw2').onkeydown=function(e){if(e.key==='Enter')unlock()};
 $('lk-rest').onchange=async function(){var f=this.files[0];if(!f)return;var pw=prompt('Пароль з цієї копії:');if(!pw)return;try{var v=JSON.parse(await f.text()),o=await openVault(v,pw);localStorage.setItem(LS,JSON.stringify(v));KEY=o.key;SALT=o.salt;DB=o.db;$('lock').hidden=true;$('app').hidden=false;buildTabs();render();toast('Відновлено')}catch(e){$('lk-err').textContent='Невірний пароль або файл.'}};
