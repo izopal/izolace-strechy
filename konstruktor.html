@@ -503,13 +503,17 @@ function autoDrains(){
   for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){cells.push([i,j]);sx+=i;sy+=j}
   drains=[];if(!cells.length)return;
   var n=Math.max(1,Math.ceil(cells.length/AP));
-  var cx=sx/cells.length,cy=sy/cells.length,best=null,bd=1e9;
-  cells.forEach(function(c){var d=Math.hypot(c[0]-cx,c[1]-cy);if(d<bd){bd=d;best=c}});
-  drains.push({i:best[0],j:best[1]});
+  /* rovnoměrné rozdělení: rekurzivní půlení podle delší strany, vpust do středu každého dílu */
+  var groups=[];(function split(g,k){if(k<=1||g.length<2){groups.push(g);return}
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});
+    var ax=(x1-x0)>=(y1-y0)?0:1;g=g.slice().sort(function(p,q){return p[ax]-q[ax]||p[1-ax]-q[1-ax]});
+    var k1=Math.floor(k/2),cut=Math.round(g.length*k1/k),tg=g.length*k1/k,acc=0,bi=0,bd2=1e9;for(var u=0;u<g.length;){var v=g[u][ax],w=u;while(w<g.length&&g[w][ax]===v)w++;if(w<g.length){var dd=Math.abs(w-tg);if(dd<bd2){bd2=dd;bi=w}}u=w}if(bi>0)cut=bi;split(g.slice(0,cut),k1);split(g.slice(cut),k-k1)})(cells,n);
+  var allRect=groups.every(function(g){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});return (x1-x0+1)*(y1-y0+1)===g.length});
+  groups.forEach(function(g){var mx=0,my=0;g.forEach(function(c){mx+=c[0];my+=c[1]});mx/=g.length;my/=g.length;
+    var bc=g[0],bb=1e9;g.forEach(function(c){var d=Math.hypot(c[0]-mx,c[1]-my);if(d<bb){bb=d;bc=c}});drains.push({i:bc[0],j:bc[1]})});
   for(var guard=0;guard<400;guard++){var B=bfs(drains),far=null,fd=-1,unr=false;
     cells.forEach(function(c){var d=B.dist[ix(c[0],c[1])];if(d<0){d=9999;unr=true}if(d>fd){fd=d;far=c}});
-    if(drains.length>=n&&!unr)break;
-    drains.push({i:far[0],j:far[1]})}
+    if(!unr)break;drains.push({i:far[0],j:far[1]})}
   for(var it=0;it<8;it++){var B2=bfs(drains),S=drains.map(function(){return [0,0,0]});
     cells.forEach(function(c){var o=B2.own[ix(c[0],c[1])];if(o>=0){S[o][0]+=c[0];S[o][1]+=c[1];S[o][2]++}});
     var moved=false;
@@ -517,7 +521,7 @@ function autoDrains(){
       cells.forEach(function(c){if(B2.own[ix(c[0],c[1])]!==k)return;var dd=Math.hypot(c[0]-mx,c[1]-my);if(dd<bb){bb=dd;bc=c}});
       if(bc&&(bc[0]!==d.i||bc[1]!==d.j)){d.i=bc[0];d.j=bc[1];moved=true}});
     if(!moved)break}
-  if(!autoDrains.noOpt)optDrains(autoDrains.ms||1200)
+  if(!autoDrains.noOpt&&!allRect)optDrains(autoDrains.ms||1200)
 }
 
 /* ---------- optimalizace vpustí: nejméně klínů ---------- */
@@ -533,13 +537,18 @@ function wedgeCost(){
 function optDrains(ms){
   if(!drains.length||!bbox())return null;
   var t0=performance.now(),best=wedgeCost(),start=best,steps=[4,2,1],improved=true;
-  function ok(i,j){return inRoof(i,j)&&hasD(i,j)<0}
+  var nn=Math.max(1,drains.length),msp=Math.max(2,Math.floor(.5*Math.sqrt(roof.reduce(function(a,v){return a+v},0)/nn)));
+  function edgeOk(i,j){for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)if(!inRoof(i+x,j+y))return false;return true}
+  var eg=drains.map(function(d){return edgeOk(d.i,d.j)});
+  function ok(i,j,self,k){if(!inRoof(i,j)||hasD(i,j)>=0)return false;
+    if(eg[k]&&!edgeOk(i,j))return false;
+    if(drains.length>1)for(var q=0;q<drains.length;q++){if(q===k)continue;if(Math.max(Math.abs(drains[q].i-i),Math.abs(drains[q].j-j))<msp)return false}return true}
   while(improved&&performance.now()-t0<ms){improved=false;
     for(var st=0;st<steps.length&&performance.now()-t0<ms;st++){var S=steps[st];
       for(var k=0;k<drains.length&&performance.now()-t0<ms;k++){
         var d=drains[k],bi=d.i,bj=d.j,bc=best;
         [[S,0],[-S,0],[0,S],[0,-S],[S,S],[S,-S],[-S,S],[-S,-S]].forEach(function(m){
-          var ni=d.i+m[0],nj=d.j+m[1];if(!ok(ni,nj))return;var oi=d.i,oj=d.j;d.i=ni;d.j=nj;var c=wedgeCost();
+          var ni=d.i+m[0],nj=d.j+m[1];if(!ok(ni,nj,d,k))return;var oi=d.i,oj=d.j;d.i=ni;d.j=nj;var c=wedgeCost();
           if(c<bc-1e-9){bc=c;bi=ni;bj=nj}d.i=oi;d.j=oj});
         if(bc<best-1e-9){d.i=bi;d.j=bj;best=bc;improved=true}}}}
   an=null;return [Math.round(start),Math.round(best)]}
@@ -1581,7 +1590,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
       ax.push(len>=.45*pxc&&(dy<=.1*len?1:dx<=.1*len?2:0))}
     /* úsek je opravdu rovný (a ne jen plochý kus oblouku), když na některém konci svírá skoro pravý úhel se sousedem */
     function perp(e1,e2){var p=S[e1],q=S[(e1+1)%n],r=S[e2],t=S[(e2+1)%n],u=[q[0]-p[0],q[1]-p[1]],v=[t[0]-r[0],t[1]-r[1]],lu=Math.hypot(u[0],u[1]),lv=Math.hypot(v[0],v[1]);return lu&&lv&&Math.abs((u[0]*v[0]+u[1]*v[1])/(lu*lv))<.35}
-    var ax2=ax.slice();for(i=0;i<n;i++){if(!ax[i])continue;var pv=(i+n-1)%n,nx=(i+1)%n;ax2[i]=(ax[pv]||ax[nx]||perp(pv,i)||perp(i,nx))?ax[i]:0}
+    var ax2=ax.slice();for(i=0;i<n;i++){if(!ax[i])continue;var pv=(i+n-1)%n,nx=(i+1)%n,a1=S[i],b1=S[nx],ln1=Math.hypot(b1[0]-a1[0],b1[1]-a1[1]),both=perp(pv,i)&&perp(i,nx);ax2[i]=(ln1>=1.2*pxc?(ax[pv]||ax[nx]||perp(pv,i)||perp(i,nx)):(both||(ax[pv]&&ax[nx])))?ax[i]:0}
     ax=ax2;
     var tx=new Array(n).fill(null),ty=new Array(n).fill(null);
     for(i=0;i<n;i++){if(!ax[i])continue;var j=(i+1)%n,a2=S[i],b2=S[j];
