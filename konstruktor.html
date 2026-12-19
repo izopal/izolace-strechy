@@ -881,10 +881,11 @@ function draw(){
   drains.forEach(function(d){ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';var x=ox+d.i*s,y=oy+d.j*s;if(x<-s*2||y<-s*2||x>w+s||y>h+s)return;
     ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x+2,y+2,s-4,s-4);ctx.fillStyle='#1f4fd8';
     ctx.strokeRect(x+2,y+2,s-4,s-4);ctx.beginPath();ctx.arc(x+s/2,y+s/2,Math.max(3,s*.2),0,6.283);ctx.stroke();
-    if(s>=14){var q=s*.42;[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
+    if(s>=14){ctx.save();if(CRV.length)crvClipLines();var q=s*.42;[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
+      if(!inRoof(d.i+v[0],d.j+v[1]))return;
       var cx=x+s/2+v[0]*s*1.1,cy=y+s/2+v[1]*s*1.1,tx=cx-v[0]*q*.9,ty=cy-v[1]*q*.9;
       ctx.beginPath();ctx.moveTo(cx+v[0]*q*.9,cy+v[1]*q*.9);ctx.lineTo(tx,ty);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-v[0]*q*.35+v[1]*q*.35,ty-v[1]*q*.35+v[0]*q*.35);ctx.lineTo(tx-v[0]*q*.35-v[1]*q*.35,ty-v[1]*q*.35-v[0]*q*.35);ctx.closePath();ctx.fill()})}});
+      ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-v[0]*q*.35+v[1]*q*.35,ty-v[1]*q*.35+v[0]*q*.35);ctx.lineTo(tx-v[0]*q*.35-v[1]*q*.35,ty-v[1]*q*.35-v[0]*q*.35);ctx.closePath();ctx.fill()});ctx.restore()}});
   // místa, kde by voda stála
   if(A.ponds.length){var pu=.35+.25*Math.sin(performance.now()/250);ctx.save();A.ponds.forEach(function(c){var x=ox+(c%GW)*s,y=oy+((c/GW)|0)*s;if(x<-s||y<-s||x>w||y>h)return;
     ctx.fillStyle='rgba(255,60,60,'+pu.toFixed(2)+')';ctx.fillRect(x,y,s,s);ctx.strokeStyle='#ff3b30';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,s-2,s-2);
