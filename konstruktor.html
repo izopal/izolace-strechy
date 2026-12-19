@@ -712,7 +712,7 @@ function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new P
   CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);poly.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++){path.lineTo(p[q][0],p[q][1]);poly.lineTo(p[q][0],p[q][1])}path.closePath();poly.closePath()});
   for(j=0;j<GH;j++)for(i=0;i<GW;i++){if(!roof[ix(i,j)])continue;var n=0;
     for(a=0;a<4;a++)for(b=0;b<4;b++)if(crvIn(i+.125+.25*a,j+.125+.25*b))n++;
-    if(n>0){exp[ix(i,j)]=1;tr+=n/16;near.rect(i-.5,j-.5,2,2)}else{path.rect(i,j,1,1);tr+=1}}
+    if(n>0){exp[ix(i,j)]=1;tr+=n/16;near.rect(i-.5,j-.5,2,2);path.rect(i,j,1,1)}else{path.rect(i,j,1,1);tr+=1}}
   crvC={exp:exp,path:path,near:near,poly:poly,tr:tr};return crvC}
 function crvClipIn(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.path);ctx.setTransform(m)}
 function crvClipLines(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.poly);ctx.setTransform(m)}
