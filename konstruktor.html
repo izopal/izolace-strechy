@@ -225,6 +225,7 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
     </table></div>
     <p class="note" data-i="note"></p>
     <button class="ghost" id="cp" type="button" data-i="copy"></button>
+    <button class="ghost" id="pdfb" type="button" data-i="pdf"></button>
     <button class="ghost" id="tokan" type="button" style="border-color:#e8891c">Do Kanceláře: kalkulace / У Kancelář: калькуляція</button>
     <h3 data-i="exp"></h3>
     <label><span data-i="f_obj"></span><input id="f_obj" type="text" autocomplete="off" maxlength="80" data-ph="f_objp"></label>
@@ -300,7 +301,7 @@ var T={
   sum:'Souhrn',mat:'Materiál',c1:'Klín',c2:'Rozměr (mm)',c3:'dílů 1×1 m',set:'Nastavení',lay:'Pokládka',
   maxd:'Plocha na jednu vpust (m²)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
-  copy:'Kopírovat souhrn',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
+  copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
   tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',
   warnT:'Nejtlustější místo má {t} mm. Přidejte vpust nebo zmenšete vzdálenost od vpusti.',
@@ -322,7 +323,7 @@ var T={
   sum:'Підсумок',mat:'Матеріал',c1:'Клин',c2:'Розмір (мм)',c3:'шт. 1×1 м',set:'Налаштування',lay:'Укладання',
   maxd:'Площа на одну воронку (м²)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
   note:'Кількість — площа, округлена вгору, (без запасу, обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
-  copy:'Копіювати підсумок',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
+  copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
   tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',
   warnT:'Найтовстіше місце має {t} мм. Додайте воронку або зменште відстань до воронки.',
@@ -1717,6 +1718,39 @@ $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
 $('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:lastQ}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
+
+function exportPdf(){
+  var bb=bbox();if(!bb||!lastQ){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку намалюйте дах і воронки.'));return}
+  var PW=1240,PH=1754,M=70,w=bb.i1-bb.i0+3,h=bb.j1-bb.j0+3,S=Math.max(8,Math.min(60,(PW-2*M)/w,1000/h));
+  var off=document.createElement('canvas');off.width=Math.round(w*S);off.height=Math.round(h*S);
+  var sv={cv:cv,ctx:ctx,VW:VW,VH:VH,DPR:DPR,ox:ox,oy:oy,s:s};
+  try{cv=off;ctx=off.getContext('2d');VW=off.width;VH=off.height;DPR=1;s=S;ox=-(bb.i0-1)*S;oy=-(bb.j0-1)*S;draw()}
+  finally{cv=sv.cv;ctx=sv.ctx;VW=sv.VW;VH=sv.VH;DPR=sv.DPR;ox=sv.ox;oy=sv.oy;s=sv.s;dirty=true}
+  var pg=document.createElement('canvas');pg.width=PW;pg.height=PH;var g=pg.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#12263f';g.textBaseline='top';
+  g.font='700 40px system-ui,Arial,sans-serif';g.fillText(t('title'),M,M-10);
+  var d=new Date();g.font='500 24px system-ui,Arial,sans-serif';g.fillStyle='#555';g.fillText(d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+'  ·  '+(SL+'').replace('.',',')+' %',M,M+40);
+  var pw=PW-2*M,sc=Math.min(pw/off.width,1000/off.height),dw=off.width*sc,dh=off.height*sc,py=M+90;
+  g.drawImage(off,M+(pw-dw)/2,py,dw,dh);
+  var y=py+dh+30;g.fillStyle='#12263f';g.font='700 30px system-ui,Arial,sans-serif';
+  var q=lastQ;g.fillText(q.area+' m²   ·   '+q.drains+' '+t('nd').toLowerCase()+'   ·   max '+q.maxT+' mm',M,y);y+=56;
+  g.font='500 25px system-ui,Arial,sans-serif';g.fillStyle='#222';
+  lastText.split('\n').slice(1).forEach(function(L){if(y<PH-M-20){g.fillText(L.length>78?L.slice(0,76)+'…':L,M,y);y+=38}});
+  var jb=atob(pg.toDataURL('image/jpeg',.9).split(',')[1]),jl=jb.length,jp=new Uint8Array(jl);for(var i=0;i<jl;i++)jp[i]=jb.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],off2=0,xr=[];
+  function put(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);off2+=b.length}
+  function obj(n,body){xr[n]=off2;put(n+' 0 obj\n'+body+'\nendobj\n')}
+  put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  xr[4]=off2;put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jl+' >>\nstream\n');put(jp);put('\nendstream\nendobj\n');
+  var cs='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  var xo=off2,xt='xref\n0 6\n0000000000 65535 f \n';for(var k=1;k<=5;k++)xt+=('0000000000'+xr[k]).slice(-10)+' 00000 n \n';
+  put(xt+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+  var blob=new Blob(parts,{type:'application/pdf'}),file=null;
+  try{file=new File([blob],'plan-strechy.pdf',{type:'application/pdf'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){navigator.share({files:[file]}).catch(function(){})}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plan-strechy.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}}
+$('pdfb').onclick=function(){try{exportPdf()}catch(e){toast(Lg('PDF se nepodařilo vytvořit.','Не вдалося створити PDF.'))}};
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo()}if(e.key==='Escape'){$('drawer').hidden=true;$('dims').hidden=true}});
 
 function buildSlope(){[$('sl1'),$('sl2')].forEach(function(box){if(!box)return;box.innerHTML='';[1.5,2,3].forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=(v+'').replace('.',',')+' %';b.setAttribute('aria-pressed',String(v===SL));b.onclick=function(){setSlope(v);buildSlope();buildLegend();touch()};box.appendChild(b)})});
