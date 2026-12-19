@@ -1391,6 +1391,7 @@ cv.addEventListener('pointerdown',function(e){$('toast').classList.remove('on');
   if(pts.size>2)return;
   var c=cellAt(p.x,p.y);
   if(UL&&UL.edit&&e.button<=0){act={type:'ul',lx:p.x,ly:p.y};return}
+  var ulp=document.getElementById('ulp');if(ulp&&!ulp.hidden&&e.button<=0){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button===1||(e.button===2&&tool!=='drain')){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button>0)return;
   if(tool==='drain'&&!roof.some(function(v){return v}))setTool('rect');
