@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Izolace střechy</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izolace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12263f">
+<style>
+:root{--bg:#12263f;--bg2:#1b3050;--ink:#f3f6fa;--mut:#9fb0c6;--acc:#e8891c;--grn:#1f9d55}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg))}
+.hd{text-align:center}.hd img{width:min(260px,70vw);height:auto;display:block;margin:0 auto 10px}
+.hd h1{font-size:24px;margin:0;letter-spacing:.02em}.hd p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.menu{width:min(420px,100%);display:grid;gap:14px}
+.menu a{display:flex;align-items:center;gap:16px;padding:20px 20px;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1.5px solid rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent}
+.menu a:active{transform:scale(.98)}
+.menu .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.menu .ic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k .ic{background:var(--grn)}.c .ic{background:var(--acc)}
+.menu b{display:block;font-size:19px}.menu span.s{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.ft{display:flex;gap:18px;font-size:13.5px}.ft a{color:var(--mut);text-decoration:none;padding:8px 4px}
+.lg{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));padding:8px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:none;color:var(--ink);font:700 13px system-ui;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<button class="lg" id="lg" type="button">UA</button>
+<div class="hd"><img src="logo-bull.png" alt="Izolace střechy"><h1>Izolace střechy</h1><p id="sub"></p></div>
+<nav class="menu">
+  <a class="k" href="konstruktor.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg></span><div><b id="t1"></b><span class="s" id="d1"></span></div></a>
+  <a class="c" href="kancelar.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b>Kancelář</b><span class="s" id="d2"></span></div></a>
+</nav>
+<div class="ft"><a href="./" id="web"></a></div>
+<script>
+(function(){var T={ua:{sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',d2:'Калькулятор, фактури, ціни, помічники',web:'Відкрити сайт'},cz:{sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',d2:'Kalkulace, faktury, ceník, pomocníci',web:'Otevřít web'}},L='ua';
+try{L=localStorage.getItem('lang')==='cz'?'cz':'ua'}catch(e){}
+function r(){var t=T[L];['sub','t1','d1','d2','web'].forEach(function(k){document.getElementById(k).textContent=t[k]});document.getElementById('lg').textContent=L==='ua'?'UA':'CZ';document.documentElement.lang=L==='ua'?'uk':'cs'}
+document.getElementById('lg').onclick=function(){L=L==='ua'?'cz':'ua';try{localStorage.setItem('lang',L)}catch(e){}r()};r()})();
+</script>
+</body>
+</html>

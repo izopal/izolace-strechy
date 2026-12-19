@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Izolace">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});(function(){var st=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);window.__APP=!!st;if(st)addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="./"],a[href="./#kliny"]').forEach(function(a){a.setAttribute("href","app.html")})})})()</script>
 <meta name="theme-color" content="#1b3050">
 <title>Konstruktér střechy · Izolace střechy</title>
 <meta name="description" content="Konstruktér střechy se spádovými klíny pro ploché střechy: nakreslíte střechu, rozmístíte vpusti a získáte plán pokládky klínů EPS, materiál a PDF k odeslání.">
@@ -125,6 +125,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .arc .tb.cen{color:var(--amber);box-shadow:var(--shadow-in)}
 .zoom{display:none!important}
 .hud{opacity:0;transition:opacity .35s ease}.hud.on{opacity:1}
+html,body{position:fixed;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;inset:0;height:auto;min-height:-webkit-fill-available}
 
 /* ===== virtual-sity vzhled (zelené pozadí) + doplňky ===== */
 :root{--font-ui:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}

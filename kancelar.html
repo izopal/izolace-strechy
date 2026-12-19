@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Izolace">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});(function(){var st=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);window.__APP=!!st;if(st)addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="./"],a[href="./#kliny"]').forEach(function(a){a.setAttribute("href","app.html")})})})()</script>
 <meta name="theme-color" content="#14233a">
 <title>Kancelář · Izolace střechy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -688,7 +688,7 @@ function secLabel(){bSec.innerHTML=ico(tab)+'<span>'+SH[tab]+'</span>'}
 function rebuild(){secLabel();var idx=TABS.map(function(t){return t[0]}).indexOf(tab);secArc.panel.querySelectorAll('.tb').forEach(function(b,i){b.classList.toggle('pri',i===idx)});
   var AI={'k-fa':['У фактуру','doc2'],'k-pdf':['PDF','pdf'],'k-snd':['Надіслати','send'],'k-cp':['Копіювати','cp'],'f-pdf':['PDF','pdf'],'f-snd':['Надіслати','send'],'f-sv':['В архів','sv'],'f-new':['Нова','plus'],'a-paid':['Оплачено','chk'],'p-pdf':['PDF →','send'],'p-xls':['Excel →','send'],'p-pdf2':['PDF','dl'],'p-xls2':['Excel','dl'],'c-add':['Робота','plus'],'c-list':['Ціник','tagp'],'fi-add':['Замовник','userp'],'fi-addd':['Постачальник','userp'],'d-bk':['Копія','dl'],'d-pw':['Пароль','key'],'t-snd':['Надіслати','send'],'t-pdf':['PDF','pdf']};
   var items=[];ALLOW.forEach(function(id){var b=$(id);if(!b||!$('main').contains(b))return;b.classList.add('fl');var a=AI[id];items.push(mkTb(a[0],b.classList.contains('g')?'':'pri',function(){b.click()},a[1]))});
-  items.push(mkTb('Сайт','',function(){location.href='./'},'home'));items.push(mkTb('Замок','',function(){$('lockbtn').click()},'lock'));
+  items.push(mkTb('Сайт','',function(){location.href=window.__APP?'app.html':'./'},'home'));items.push(mkTb('Замок','',function(){$('lockbtn').click()},'lock'));
   if(actArc){if(arcOpen&&arcOpen.panel===actArc.panel)closeArc();actArc.panel.remove()}actArc=makeArc(items,0)}
 secArc.open0=function(){secArc.open(bSec)};
 bSec.onclick=function(){secArc.open(bSec)};bAct.onclick=function(){actArc.open(bAct)};
