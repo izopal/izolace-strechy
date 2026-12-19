@@ -779,7 +779,7 @@ function draw(){
     while(true){var ci=d.i+v[0]*(k+1),cj=d.j+v[1]*(k+1);if(ci<0||cj<0||ci>=GW||cj>=GH)break;var c=ix(ci,cj);if(!roof[c]||A.own[c]!==o||A.dist[c]!==k+1)break;k++}
     if(k<1)return;var t=k+.5,x0=d.i+.5+v[0]*t,y0=d.j+.5+v[1]*t,te=t;
     for(var st=.05;st<=1.0001;st+=.05){var tt=t+st,px=d.i+.5+v[0]*tt,py=d.j+.5+v[1]*tt;if(!inRoof(Math.floor(px),Math.floor(py)))break;
-      var closer=false;for(var q=0;q<drains.length;q++){if(q===o)continue;if(Math.max(Math.abs(px-drains[q].i-.5),Math.abs(py-drains[q].j-.5))<tt-1e-6){closer=true;break}}
+      var closer=false;for(var q=0;q<drains.length;q++){if(q===o)continue;var qx=Math.abs(px-drains[q].i-.5),qy=Math.abs(py-drains[q].j-.5),qd=Math.max(qx,qy);if(qd<tt-1e-6||(qd<=tt+1e-6&&qx*qx+qy*qy<=2*tt*tt+1e-6)){closer=true;break}}
       if(closer)break;te=tt}
     if(te>t+1e-6){ctx.moveTo(ox+x0*s,oy+y0*s);ctx.lineTo(ox+(d.i+.5+v[0]*te)*s,oy+(d.j+.5+v[1]*te)*s)}})});
   ctx.stroke();ctx.restore();
