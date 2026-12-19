@@ -438,7 +438,11 @@ function bfs(list){
   list.forEach(function(d,k){var c=ix(d.i,d.j);if(roof[c]&&dist[c]<0){own[c]=k;dist[c]=0;q[tl++]=c}});
   while(h<tl){var c=q[h++],ci=c%GW,cj=(c/GW)|0;
     for(var n=0;n<8;n++){var dx=NB[n][0],dy=NB[n][1];if(!canMove(ci,cj,dx,dy))continue;var nk=ix(ci+dx,cj+dy);
-      if(dist[nk]<0){dist[nk]=dist[c]+1;own[nk]=own[c];q[tl++]=nk}}}
+      if(dist[nk]<0){dist[nk]=dist[c]+1;own[nk]=own[c];q[tl++]=nk}
+      else if(dist[nk]===dist[c]+1&&own[nk]!==own[c]){
+        /* stejně daleko od dvou vpustí: hřeben vede ke vpusti, která je opravdu blíž (rovný hřeben místo šikmého) */
+        var ni=nk%GW,nj=(nk/GW)|0,o1=list[own[c]],o2=list[own[nk]];
+        if(Math.hypot(ni-o1.i,nj-o1.j)<Math.hypot(ni-o2.i,nj-o2.j)-1e-9)own[nk]=own[c]}}}
   return {own:own,dist:dist}}
 /* vzdálenost k vpusti se měří po střeše (kolem výřezů), tloušťka roste 30 mm na metr */
 function rdiag(A,i,j){var c=ix(i,j);return A.rdx[c]?[A.rdx[c],A.rdy[c]]:null}
@@ -503,7 +507,7 @@ function analyse(){
     if(best<0){ponds.push(c);continue}
     flow[c]=best;minSlope=Math.min(minSlope,SL*bs);
     for(var m=0;m<8;m++){var ex=NB[m][0],ey=NB[m][1];if(!canMove(ci,cj,ex,ey))continue;var mk=ix(ci+ex,cj+ey);
-      if(dist[mk]===dist[c]-1&&own[mk]!==own[best]){cut[c]=1;if(flow2[c]<0)flow2[c]=mk}}}
+      if(dist[mk]===dist[c]-1&&own[mk]!==own[best]&&1/((ex&&ey)?1.4142:1)>=bs-1e-9){cut[c]=1;if(flow2[c]<0)flow2[c]=mk}}}
   var mk=0;for(var c2=0;c2<N;c2++)if(dist[c2]>mk)mk=dist[c2];maxTot=20+RISE*mk;
   an={own:own,dist:dist,flow:flow,flow2:flow2,cut:cut,ponds:ponds,minSlope:minSlope,bb:bbox()};ridgeDiag(an);freeRidge(an);return an}
 function autoDrains(){
@@ -704,13 +708,14 @@ function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',')}
 function pip(p,x,y){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function crvArea(p){var a=0;for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
 function crvIn(x,y){for(var k=0;k<CRV.length;k++)if(pip(CRV[k],x,y))return true;return false}
-function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),i,j,a,b,tr=0;
-  CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++)path.lineTo(p[q][0],p[q][1]);path.closePath()});
+function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),poly=new Path2D(),i,j,a,b,tr=0;
+  CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);poly.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++){path.lineTo(p[q][0],p[q][1]);poly.lineTo(p[q][0],p[q][1])}path.closePath();poly.closePath()});
   for(j=0;j<GH;j++)for(i=0;i<GW;i++){if(!roof[ix(i,j)])continue;var n=0;
     for(a=0;a<4;a++)for(b=0;b<4;b++)if(crvIn(i+.125+.25*a,j+.125+.25*b))n++;
     if(n>0){exp[ix(i,j)]=1;tr+=n/16;near.rect(i-.5,j-.5,2,2)}else{path.rect(i,j,1,1);tr+=1}}
-  crvC={exp:exp,path:path,near:near,tr:tr};return crvC}
+  crvC={exp:exp,path:path,near:near,poly:poly,tr:tr};return crvC}
 function crvClipIn(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.path);ctx.setTransform(m)}
+function crvClipLines(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.poly);ctx.setTransform(m)}
 function crvOn(){if(!CRV.length)return false;ctx.save();crvClipIn();return true}
 function crvOff(on){if(on)ctx.restore()}
 function crvSkip(i,j,di,dj){if(!CRV.length)return false;return crvBuild().exp[ix(i,j)]===1&&!crvIn(i+di+.5,j+dj+.5)}
@@ -765,10 +770,19 @@ function draw(){
   cl=crvOn();
   ctx.restore();
   // úžlabí
+  ctx.save();if(CRV.length)crvClipLines();
   ctx.lineWidth=2.5;ctx.strokeStyle='#1f4fd8';ctx.setLineDash([9,4,2,4]);ctx.beginPath();
   for(var j3=j0;j3<=j1;j3++)for(var i3=i0;i3<=i1;i3++){var o=A.own[ix(i3,j3)];if(o<0)continue;var dx=i3-drains[o].i,dy=j3-drains[o].j;
     if(dx!==0&&Math.abs(dx)===Math.abs(dy)&&A.dist[ix(i3,j3)]===Math.abs(dx)){var X=ox+i3*s,Y=oy+j3*s;if(dx*dy>0){ctx.moveTo(X,Y);ctx.lineTo(X+s,Y+s)}else{ctx.moveTo(X+s,Y);ctx.lineTo(X,Y+s)}}}
-  ctx.stroke();
+  /* úžlabí musí dojít až k rozvodí: prodloužení po úhlopříčce, dokud není jiná vpust blíž */
+  drains.forEach(function(d,o){[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(v){var k=0;
+    while(true){var ci=d.i+v[0]*(k+1),cj=d.j+v[1]*(k+1);if(ci<0||cj<0||ci>=GW||cj>=GH)break;var c=ix(ci,cj);if(!roof[c]||A.own[c]!==o||A.dist[c]!==k+1)break;k++}
+    if(k<1)return;var t=k+.5,x0=d.i+.5+v[0]*t,y0=d.j+.5+v[1]*t,te=t;
+    for(var st=.05;st<=1.0001;st+=.05){var tt=t+st,px=d.i+.5+v[0]*tt,py=d.j+.5+v[1]*tt;if(!inRoof(Math.floor(px),Math.floor(py)))break;
+      var closer=false;for(var q=0;q<drains.length;q++){if(q===o)continue;if(Math.max(Math.abs(px-drains[q].i-.5),Math.abs(py-drains[q].j-.5))<tt-1e-6){closer=true;break}}
+      if(closer)break;te=tt}
+    if(te>t+1e-6){ctx.moveTo(ox+x0*s,oy+y0*s);ctx.lineTo(ox+(d.i+.5+v[0]*te)*s,oy+(d.j+.5+v[1]*te)*s)}})});
+  ctx.stroke();ctx.restore();
   // rozvodí
   ctx.strokeStyle='#d11fa0';ctx.setLineDash([10,4]);ctx.beginPath();
   rsegs=[];
@@ -860,7 +874,7 @@ function draw(){
       ctx.restore()}}
     ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.beginPath();var e2=3;edgeSeg(xs,ys,xs+wx,ys,xs+wx/2,ys-e2);edgeSeg(xs,ys+wy,xs+wx,ys+wy,xs+wx/2,ys+wy+e2);edgeSeg(xs,ys,xs,ys+wy,xs-e2,ys+wy/2);edgeSeg(xs+wx,ys,xs+wx,ys+wy,xs+wx+e2,ys+wy/2);ctx.stroke()})});
   if(UL&&UL.img&&UL.show&&UL.img.complete&&UL.img.naturalWidth){ctx.save();ctx.globalAlpha=UL.a;ctx.drawImage(UL.img,ox+UL.x*s,oy+UL.y*s,UL.w*s,UL.w*UL.img.naturalHeight/UL.img.naturalWidth*s);ctx.restore()}
-  if(rsegs.length){ctx.save();crvClipIn();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rsegs.forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
+  if(rsegs.length){ctx.save();crvClipLines();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rsegs.forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
   // vpusti
   ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';ctx.lineWidth=2.5;
   drains.forEach(function(d){ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';var x=ox+d.i*s,y=oy+d.j*s;if(x<-s*2||y<-s*2||x>w+s||y>h+s)return;
@@ -1501,7 +1515,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     $('ue').textContent=UL&&UL.edit?Lg('Hotovo s posunem','Завершити зсув'):Lg('Posunout podklad prstem','Зсунути підкладку пальцем');$('us').textContent=UL&&UL.show?Lg('Skrýt','Сховати'):Lg('Zobrazit','Показати');$('ud').textContent=Lg('Odebrat','Прибрати');$('ut').textContent=Lg('Přenést střechu z podkladu','Перенести дах з підкладки');
     if(UL){$('uw').value=UL.w;$('uwv').textContent=f2(UL.w)+' m';$('ua').value=Math.round(UL.a*100)}}
   window.setUL=function(d){if(!d||!d.src){UL=null;dirty=true;return}var im=new Image();im.onload=function(){dirty=true};im.src=d.src;UL={img:im,src:d.src,x:d.x,y:d.y,w:d.w,a:d.a,show:d.show===true,edit:false};dirty=true};
-  function place(src){var im=new Image();im.onload=function(){if(UL){pushUndo();roof.fill(0);drains=[];OFF=[];CRV=[];touch()}var b=bbox(),i0=b?b.i0:Math.floor(-ox/s),j0=b?b.j0:Math.floor(-oy/s),w=b?Math.max(4,b.i1-b.i0+1):20;
+  function place(src){var im=new Image();im.onload=function(){if(UL||roof.some(function(v){return v})){pushUndo();roof.fill(0);drains=[];OFF=[];CRV=[];touch()}var b=bbox(),i0=b?b.i0:Math.floor(-ox/s),j0=b?b.j0:Math.floor(-oy/s),w=b?Math.max(4,b.i1-b.i0+1):20;
       UL={img:im,src:src,x:i0,y:j0,w:w,a:.5,show:true,edit:false};
       if(!b){var uw=30,uh=uw*im.naturalHeight/im.naturalWidth;UL.w=uw;UL.x=60-uw/2;UL.y=60-uh/2;
         var hh=Math.max(8,VH-(VH>760?260:300)),ns=Math.max(6,Math.min(48,Math.min((VW-40)/uw,hh/uh)));s=ns;ox=VW/2-60*s;oy=22+hh/2-60*s+(VH>0?64:0)}
