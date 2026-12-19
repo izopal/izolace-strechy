@@ -96,7 +96,6 @@ main{padding-bottom:130px}
 .fb{border:2px solid var(--amber);background:rgba(20,35,58,.94);color:var(--fg);font:700 9.5px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;width:72px;height:54px;padding:3px 2px;border-radius:27px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
 .fb svg,.arc .tb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .fb span{max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fb[hidden]{display:none}.fb.on{background:var(--amber);color:#1b1206;border-color:var(--amber)}
 .fb[aria-expanded=true]{color:var(--amber);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
 .arcbd{position:fixed;inset:0;z-index:41}.arcbd[hidden]{display:none}
 .arc{position:fixed;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:42;transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(10,20,36,0) 0%,rgba(10,20,36,.6) 38%,rgba(8,16,30,.96) 100%);touch-action:none;overflow:hidden}
@@ -777,16 +776,16 @@ function makeArc(items,start){var N=items.length,pitch=76,R=270,STEP=pitch/R,pos
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');bd.hidden=false;draw();requestAnimationFrame(function(){panel.classList.add('open')})};
   D.panel=panel;D.draw=draw;draw();return D}
 var dock=document.createElement('div');dock.className='dockrow';app.appendChild(dock);
-var bSec=document.createElement('button'),bAct=document.createElement('button'),bEd=document.createElement('button');bSec.type=bAct.type=bEd.type='button';bSec.className=bAct.className=bEd.className='fb';dock.appendChild(bSec);dock.appendChild(bEd);dock.appendChild(bAct);bEd.id='lk-ed';bAct.innerHTML=ico('grid')+'<span>Дії</span>';
+var bSec=document.createElement('button'),bAct=document.createElement('button');bSec.type=bAct.type='button';bSec.className=bAct.className='fb';dock.appendChild(bSec);dock.appendChild(bAct);bAct.innerHTML=ico('grid')+'<span>Дії</span>';
 var SH={kalk:'Калькул.',fakt:'Фактура',arch:'Архів',pom:'Помічники',tyd:'Тиждень',cen:'Ціни',fir:'Фірми',dat:'Дані'};
 var secArc=makeArc(TABS.map(function(t){return mkTb(SH[t[0]],'',function(){go(t[0])},t[0])}),0);
 var actArc=null,ALLOW=['k-fa','k-pdf','k-snd','k-cp','f-pdf','f-snd','f-sv','f-new','a-paid','p-pdf','p-xls','p-pdf2','p-xls2','c-add','c-list','fi-add','fi-addd','d-bk','d-pw','t-snd','t-pdf'];
-function edLabel(){var has=!!$('main').querySelector('.tw input');bEd.hidden=!has;bEd.innerHTML=ico('lock')+'<span>'+(EDITALL?'Закрити':'Змінити')+'</span>';bEd.classList.toggle('on',EDITALL);bEd.setAttribute('aria-pressed',EDITALL)}
-bEd.onclick=function(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()};
+function edToggle(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()}
 function secLabel(){bSec.innerHTML=ico(tab)+'<span>'+SH[tab]+'</span>'}
-function rebuild(){secLabel();edLabel();var idx=TABS.map(function(t){return t[0]}).indexOf(tab);secArc.panel.querySelectorAll('.tb').forEach(function(b,i){b.classList.toggle('pri',i===idx)});
+function rebuild(){secLabel();var idx=TABS.map(function(t){return t[0]}).indexOf(tab);secArc.panel.querySelectorAll('.tb').forEach(function(b,i){b.classList.toggle('pri',i===idx)});
   var AI={'k-fa':['У фактуру','doc2'],'k-pdf':['PDF','pdf'],'k-snd':['Надіслати','send'],'k-cp':['Копіювати','cp'],'f-pdf':['PDF','pdf'],'f-snd':['Надіслати','send'],'f-sv':['В архів','sv'],'f-new':['Нова','plus'],'a-paid':['Оплачено','chk'],'p-pdf':['PDF →','send'],'p-xls':['Excel →','send'],'p-pdf2':['PDF','dl'],'p-xls2':['Excel','dl'],'c-add':['Робота','plus'],'c-list':['Ціник','tagp'],'fi-add':['Замовник','userp'],'fi-addd':['Постачальник','userp'],'d-bk':['Копія','dl'],'d-pw':['Пароль','key'],'t-snd':['Надіслати','send'],'t-pdf':['PDF','pdf']};
   var items=[];ALLOW.forEach(function(id){var b=$(id);if(!b||!$('main').contains(b))return;b.classList.add('fl');var a=AI[id];items.push(mkTb(a[0],b.classList.contains('g')?'':'pri',function(){b.click()},a[1]))});
+  if($('main').querySelector('.tw input'))items.unshift(mkTb(EDITALL?'Закрити':'Змінити',EDITALL?'pri':'',edToggle,'lock'));
   items.push(mkTb('Сайт','',function(){location.href=window.__APP?'app.html':'./'},'home'));items.push(mkTb('Замок','',function(){$('lockbtn').click()},'lock'));
   if(actArc){if(arcOpen&&arcOpen.panel===actArc.panel)closeArc();actArc.panel.remove()}actArc=makeArc(items,0)}
 secArc.open0=function(){secArc.open(bSec)};
