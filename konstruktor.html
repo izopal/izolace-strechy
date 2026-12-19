@@ -471,7 +471,7 @@ function freeRidge(A){
     if(A.dist[c]!==b)bad++}
   if(bad>Math.max(0,tot*.04))return
   A.rect=true;var N=GW*GH,cut=new Uint8Array(N),rx=new Int8Array(N),ry=new Int8Array(N),n=4;
-  function own(x,y){var b=-1,bd=1e9;for(var k=0;k<D.length;k++){var d=Math.max(Math.abs(x-D[k].i-.5),Math.abs(y-D[k].j-.5));if(d<bd-1e-9){bd=d;b=k}}return b}
+  function own(x,y){var b=-1,bd=1e9,be=1e9;for(var k=0;k<D.length;k++){var ax=Math.abs(x-D[k].i-.5),ay=Math.abs(y-D[k].j-.5),d=Math.max(ax,ay),e=ax*ax+ay*ay;if(d<bd-1e-9||(Math.abs(d-bd)<=1e-9&&e<be-1e-9)){bd=d;be=e;b=k}}return b}
   for(var j2=0;j2<GH;j2++)for(var i2=0;i2<GW;i2++){var c2=ix(i2,j2);if(!roof[c2]||A.dist[c2]<=0)continue;
     var g=[],multi=false,o0=-2;
     for(var sy=0;sy<n;sy++){g.push([]);for(var sx=0;sx<n;sx++){var o=own(i2+(sx+.5)/n,j2+(sy+.5)/n);g[sy].push(o);if(o0===-2)o0=o;else if(o!==o0)multi=true}}
@@ -791,7 +791,7 @@ function draw(){
     /* souvislé rozvodí: body stejně daleko (Čebyševova vzdálenost) od dvou vpustí */
     var dc=drains.map(function(d){return [d.i+.5,d.j+.5]}),K=dc.length,hs=(i1-i0+1)*(j1-j0+1)>3000?1:.5;
     function dk(k,x,y){return Math.max(Math.abs(x-dc[k][0]),Math.abs(y-dc[k][1]))}
-    function ow(x,y){var b=0,bd=1e9;for(var k=0;k<K;k++){var d=dk(k,x,y);if(d<bd-1e-9){bd=d;b=k}}return b}
+    function ow(x,y){var b=0,bd=1e9,be=1e9;for(var k=0;k<K;k++){var d=dk(k,x,y),e=Math.pow(x-dc[k][0],2)+Math.pow(y-dc[k][1],2);if(d<bd-1e-9||(Math.abs(d-bd)<=1e-9&&e<be-1e-9)){bd=d;be=e;b=k}}return b}
     function cross(x1,y1,x2,y2,o1,o2){var f1=dk(o1,x1,y1)-dk(o2,x1,y1),f2=dk(o1,x2,y2)-dk(o2,x2,y2),t=f1===f2?.5:f1/(f1-f2);t=Math.max(0,Math.min(1,t));return [x1+(x2-x1)*t,y1+(y2-y1)*t]}
     ctx.setLineDash([]);ctx.lineWidth=3;
     var nx2=Math.round((i1-i0+1)/hs),ny2=Math.round((j1-j0+1)/hs),V=[];
