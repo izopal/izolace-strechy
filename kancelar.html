@@ -107,6 +107,31 @@ main{padding-bottom:130px}
 .arc .tb.cen{color:var(--amber);border-color:var(--amber);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 .langsw{display:flex;gap:0;margin-left:auto}.langsw button{border:1px solid var(--line);background:transparent;color:var(--muted);font:700 12px var(--display);letter-spacing:.08em;padding:6px 10px;cursor:pointer}.langsw button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1b1206}.bar .brand{margin-right:0}.bar .langsw{margin-left:auto}#lock .langsw{margin:0 0 14px auto;width:max-content}
 [hidden]{display:none!important}
+
+/* iPhone styl: přihlášení a okna */
+#lock{max-width:440px;gap:12px}
+#lock label{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);gap:6px}
+#lock input{height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.08);padding:0 16px;font-size:17px;color:var(--fg)}
+#lock input:focus-visible{outline:2px solid var(--amber);outline-offset:0}
+#lock .btn,#ov .btn{border-radius:14px;border:0;min-height:52px;width:100%;font:600 17px var(--body);letter-spacing:0;text-transform:none;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+#lock .btn.g,#ov .btn.g{background:rgba(255,255,255,.1);color:var(--fg)}
+#lock .btn:not(.g),#ov .btn:not(.g):not(.r){background:var(--amber);color:#1b1206}
+#lock .btn.r,#ov .btn.r{background:rgba(255,138,128,.14);color:var(--red)}
+#lock .btn svg,#lk-bio svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pwrow input{padding-right:56px!important}
+.pwrow button{right:6px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;color:var(--muted)}
+.pwrow button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ov{background:rgba(3,8,16,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#ov .box{border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(27,48,80,.86);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:0 20px 60px rgba(0,0,0,.45);padding:22px 20px;gap:14px}
+#ov .box h2{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:22px;font-weight:700;margin:0}
+#ov .row{display:grid;gap:10px}
+#ov input,#ov select,#ov textarea{border:0;border-radius:12px;background:rgba(255,255,255,.08);min-height:46px;padding:0 14px}
+#ov:has(.bioask){align-items:center}
+#ov .bioask{display:grid;gap:12px;text-align:center;justify-items:center}
+#ov .bioask .fi{width:76px;height:76px;border-radius:22px;background:linear-gradient(160deg,#2a4a78,#1b3050);display:grid;place-items:center;color:#7fd0ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#ov .bioask .fi svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ov .bioask h2{font-size:21px}#ov .bioask .note{font-size:15px;line-height:1.4}
+#ov .bioask .row{width:100%}#ov .bioask .err:empty{display:none}
 .pwrow{position:relative;display:block}.pwrow input{padding-right:84px}.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:10px 8px;cursor:pointer}
 </style>
 </head>
@@ -114,9 +139,9 @@ main{padding-bottom:130px}
 <section id="lock" hidden>
  <a class="brand lk-brand" href="./" aria-label="Na hlavní stránku"><img src="logo-bull.png" alt="Izolace střechy"><span>Kancelář</span></a>
  <p class="note" id="lk-note"></p>
- <button class="btn" id="lk-bio" type="button" hidden>Увійти через Face ID</button>
+ <button class="btn" id="lk-bio" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c.9.9 1.9 1.3 3 1.3s2.1-.4 3-1.3"/></svg>Увійти через Face ID</button>
  <label>Логін<input id="lg" type="text" value="izopal" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
- <label>Пароль<span class="pwrow"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off"><button id="pw-eye" type="button">Показати</button></span></label>
+ <label>Пароль<span class="pwrow"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off"><button id="pw-eye" type="button" aria-label="Показати пароль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
  <label id="pw2w" hidden>Повторіть пароль<input id="pw2" type="password" autocomplete="new-password" autocapitalize="off"></label>
  <p class="err" id="lk-err"></p>
  <button class="btn" id="lk-go" type="button">Увійти</button>
@@ -650,10 +675,10 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
   toast('Розрахунок сформовано: '+n+' поз.'+(miss?'. Для '+miss+' поз. введіть ціну або видаліть рядок.':''))}
 function resetIdle(){clearTimeout(idleT);if(KEY)idleT=setTimeout(lock,10*60*1000)}
 function lock(){KEY=null;DB=null;closeModal();$('app').hidden=true;showLock()}
-function showLock(){var has=!!localStorage.getItem(LS);$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;$('lg').value=loginName();$('pw').type='password';$('pw2').type='password';$('pw-eye').textContent='Показати';var br=bioRec()&&has&&bioSupported();$('lk-bio').hidden=!br;
+function showLock(){var has=!!localStorage.getItem(LS);$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;$('lg').value=loginName();$('pw').type='password';$('pw2').type='password';$('pw-eye').innerHTML=EYE;var br=bioRec()&&has&&bioSupported();$('lk-bio').hidden=!br;
   $('lk-note').textContent=has?'Введіть пароль, щоб відкрити дані.':'Перший вхід: придумайте пароль (мінімум 8 символів). Дані зберігаються лише в цьому браузері, зашифровано. Якщо забути пароль, дані не відновити (окрім резервної копії).';
   $('lk-go').textContent=has?'Увійти':'Створити і увійти';$('pw').autocomplete=has?'current-password':'new-password';if(br)setTimeout(function(){bioLogin(true)},250);else setTimeout(function(){$('pw').focus()},50)}
-var BIO='izo_bio_v1',LGK='izo_login',BIOASK='izo_bio_ask';
+var EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',FIDG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c.9.9 1.9 1.3 3 1.3s2.1-.4 3-1.3"/></svg>',BIO='izo_bio_v1',LGK='izo_login',BIOASK='izo_bio_ask';
 function loginName(){try{return localStorage.getItem(LGK)||'izopal'}catch(e){return 'izopal'}}
 function bioRec(){try{return JSON.parse(localStorage.getItem(BIO)||'null')}catch(e){return null}}
 function bioSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&window.isSecureContext)}
@@ -678,11 +703,11 @@ async function unlock(pwOver){var pw=typeof pwOver==='string'?pwOver:$('pw').val
     $('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();checkHandoff();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     if(typeof pwOver!=='string'&&bioSupported()&&!bioRec()&&!localStorage.getItem(BIOASK))offerBio(pw)}
   catch(e){err.textContent=has?'Невірний логін або пароль.':'Помилка: '+e.message;KEY=null;DB=null}finally{$('lk-go').disabled=false}}
-function offerBio(pw){modal('<h2>Вхід через Face ID</h2><p class="note">Щоб не вводити пароль щоразу. Пароль зберігається на телефоні в зашифрованому вигляді і відкривається лише вашим Face ID.</p><div class="row"><button class="btn" id="bo-ok" type="button">Увімкнути</button><button class="btn g" id="bo-x" type="button">Не зараз</button></div><p class="err" id="bo-e"></p>');
+function offerBio(pw){modal('<div class="bioask"><div class="fi">'+FIDG+'</div><h2>Вхід через Face ID</h2><p class="note">Не потрібно щоразу вводити пароль. Він зберігається на телефоні зашифрованим і відкривається лише вашим Face ID.</p><div class="row"><button class="btn" id="bo-ok" type="button">Увімкнути Face ID</button><button class="btn g" id="bo-x" type="button">Не зараз</button></div><p class="err" id="bo-e"></p></div>');
   $('bo-x').onclick=function(){try{localStorage.setItem(BIOASK,'1')}catch(e){}closeModal()};
   $('bo-ok').onclick=async function(){try{await bioEnable(pw);closeModal();toast('Face ID увімкнено')}catch(e){$('bo-e').textContent=e.message||'Не вдалося увімкнути.'}}}
 $('lk-go').onclick=function(){unlock()};$('lk-bio').onclick=function(){bioLogin(false)};
-$('pw-eye').onclick=function(){var t=$('pw').type==='password';$('pw').type=t?'text':'password';$('pw2').type=t?'text':'password';this.textContent=t?'Сховати':'Показати'};$('pw').onkeydown=$('pw2').onkeydown=$('lg').onkeydown=function(e){if(e.key==='Enter')unlock()};
+$('pw-eye').onclick=function(){var t=$('pw').type==='password';$('pw').type=t?'text':'password';$('pw2').type=t?'text':'password';this.innerHTML=t?EYEOFF:EYE;this.setAttribute('aria-label',t?'Сховати пароль':'Показати пароль')};$('pw').onkeydown=$('pw2').onkeydown=$('lg').onkeydown=function(e){if(e.key==='Enter')unlock()};
 $('lk-rest').onchange=async function(){var f=this.files[0];if(!f)return;var pw=prompt('Пароль з цієї копії:');if(!pw)return;try{var v=JSON.parse(await f.text()),o=await openVault(v,pw);localStorage.setItem(LS,JSON.stringify(v));KEY=o.key;SALT=o.salt;DB=o.db;$('lock').hidden=true;$('app').hidden=false;buildTabs();render();toast('Відновлено')}catch(e){$('lk-err').textContent='Невірний пароль або файл.'}};
 document.addEventListener('change',function(e){var t=e.target;if(t.classList&&t.classList.contains('akpick')&&t.value){var i=$(t.dataset.for);i.value=t.value;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));t.value=''}});
 $('lockbtn').onclick=lock;$('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t)go(t.dataset.t)};
