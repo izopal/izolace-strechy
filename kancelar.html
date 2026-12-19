@@ -107,6 +107,13 @@ main{padding-bottom:130px}
 .arc .tb.cen{color:var(--amber);border-color:var(--amber);box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 .langsw{display:flex;gap:0;margin-left:auto}.langsw button{border:1px solid var(--line);background:transparent;color:var(--muted);font:700 12px var(--display);letter-spacing:.08em;padding:6px 10px;cursor:pointer}.langsw button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1b1206}.bar .brand{margin-right:0}.bar .langsw{margin-left:auto}#lock .langsw{margin:0 0 14px auto;width:max-content}
 [hidden]{display:none!important}
+input.cn-lock{background:transparent!important;border-color:transparent!important;color:var(--fg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;caret-color:transparent}
+input.cn-open{outline:2px solid var(--amber);outline-offset:1px}
+.lockbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(255,255,255,.07);font-size:14px;color:var(--muted)}
+.lockbar span{flex:1;min-width:0}
+.lockbar button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:9px 13px;font:600 14px var(--body);background:rgba(255,255,255,.1);color:var(--fg);cursor:pointer}
+.lockbar.on button{background:var(--amber);color:#1b1206}.lockbar.on{color:var(--fg)}
+.lockbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* iPhone styl: přihlášení a okna */
 #lock{max-width:440px;gap:12px}
@@ -274,7 +281,24 @@ var TABS=[['kalk','Калькулятор'],['fakt','Фактура'],['arch','�
 var V={pomM:null,pomD:null,arch:{rok:'',odb:'',st:''},cenQ:'',kalkQ:'',kalkTyp:'',faktDraft:null};
 function buildTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button class="tab" role="tab" data-t="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'</button>'}).join('')}
 function go(t){tab=t;buildTabs();render();window.scrollTo(0,0)}
-function render(){var m=$('main');({kalk:rKalk,fakt:rFakt,arch:rArch,pom:rPom,tyd:rTyd,cen:rCen,fir:rFir,dat:rDat})[tab](m);resetIdle()}
+var EDITALL=false,EDT=0,LASTTAB='',LKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',ULI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-1.9"/></svg>';
+function protect(m){if(LASTTAB!==tab){EDITALL=false;clearTimeout(EDT);LASTTAB=tab}
+  var ins=[].slice.call(m.querySelectorAll('.tw input')).filter(function(i){return ['checkbox','radio','file','button','submit'].indexOf(i.type)<0});
+  if(!ins.length)return;
+  if(!EDITALL)ins.forEach(function(i){i.readOnly=true;i.classList.add('cn-lock')});
+  var bar=document.createElement('div');bar.className='lockbar'+(EDITALL?' on':'');
+  bar.innerHTML='<span>'+(EDITALL?'Редагування увімкнено. Вимкнеться саме через 2 хв.':'Числа захищені від випадкових змін. Утримуйте клітинку 0,6 с або натисніть кнопку.')+'</span><button type="button" id="lk-ed">'+(EDITALL?ULI+'Заблокувати':LKI+'Редагувати')+'</button>';
+  m.insertBefore(bar,m.firstChild);
+  $('lk-ed').onclick=function(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()}}
+(function(){var lp=null,x0=0,y0=0,main=document.getElementById('main');function stop(){clearTimeout(lp);lp=null}
+  main.addEventListener('pointerdown',function(e){var t=e.target;if(!t.classList||!t.classList.contains('cn-lock'))return;x0=e.clientX;y0=e.clientY;stop();lp=setTimeout(function(){lp=null;t.readOnly=false;t.classList.remove('cn-lock');t.classList.add('cn-open');t.dataset.opened='1';if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}toast('Клітинку розблоковано. Торкніться її ще раз, щоб змінити.')},600)});
+  main.addEventListener('pointermove',function(e){if(lp&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8))stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){main.addEventListener(n,stop)});
+  main.addEventListener('contextmenu',function(e){if(e.target.classList&&e.target.classList.contains('cn-lock'))e.preventDefault()});
+  main.addEventListener('click',function(e){var t=e.target;if(t.classList&&t.classList.contains('cn-lock')&&!lp)toast('Числа захищені. Утримуйте клітинку або натисніть «Редагувати».')});
+  main.addEventListener('focusout',function(e){var t=e.target;if(t.classList&&t.classList.contains('cn-open')){t.classList.remove('cn-open');t.classList.add('cn-lock');t.readOnly=true}});
+  main.addEventListener('input',function(){if(EDITALL){clearTimeout(EDT);EDT=setTimeout(function(){EDITALL=false;render()},120000)}},true)})();
+function render(){var m=$('main');({kalk:rKalk,fakt:rFakt,arch:rArch,pom:rPom,tyd:rTyd,cen:rCen,fir:rFir,dat:rDat})[tab](m);protect(m);resetIdle()}
 function opts(arr,sel,empty){return (empty?'<option value="">'+empty+'</option>':'')+arr.map(function(a){var v=Array.isArray(a)?a[0]:a,l=Array.isArray(a)?a[1]:a;return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
 function modal(html){var o=$('ov');o.innerHTML='<div class="box">'+html+'</div>';o.hidden=false}
 function closeModal(){$('ov').hidden=true;$('ov').innerHTML=''}
