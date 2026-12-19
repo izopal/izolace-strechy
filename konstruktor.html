@@ -530,8 +530,19 @@ function autoDrains(){
       cells.forEach(function(c){if(B2.own[ix(c[0],c[1])]!==k)return;var dd=Math.hypot(c[0]-mx,c[1]-my);if(dd<bb){bb=dd;bc=c}});
       if(bc&&(bc[0]!==d.i||bc[1]!==d.j)){d.i=bc[0];d.j=bc[1];moved=true}});
     if(!moved)break}
-  if(!autoDrains.noOpt&&!allRect)optDrains(autoDrains.ms||1200)
+  if(!autoDrains.noOpt){if(allRect)alignGrid(groups);else optDrains(autoDrains.ms||1200)}
 }
+/* obdélník: vpusti do pravidelné mřížky (společné řady a sloupce), pak posun celých řad/sloupců tak, aby byly hřebeny co nejkratší */
+function alignGrid(groups){
+  var bb=groups.map(function(g){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});return [x0,x1,y0,y1]});
+  if(drains.length!==groups.length)return;
+  var gx0=1e9,gx1=-1e9,gy0=1e9,gy1=-1e9;bb.forEach(function(q){gx0=Math.min(gx0,q[0]);gx1=Math.max(gx1,q[1]);gy0=Math.min(gy0,q[2]);gy1=Math.max(gy1,q[3])});
+  var cx=(gx0+gx1)/2,cy=(gy0+gy1)/2;
+  function mid(a,b,c){var m=a+b;if(m%2===0)return m/2;var lo=(m-1)/2,hi=lo+1;return Math.abs(lo-c)<=Math.abs(hi-c)?lo:hi}
+  var ci={},cj={};bb.forEach(function(q){ci[q[0]+'-'+q[1]]=mid(q[0],q[1],cx);cj[q[2]+'-'+q[3]]=mid(q[2],q[3],cy)});
+  var nd=drains.map(function(d,k){return {i:ci[bb[k][0]+'-'+bb[k][1]],j:cj[bb[k][2]+'-'+bb[k][3]]}});
+  if(nd.some(function(d){return !inRoof(d.i,d.j)}))return;
+  drains.forEach(function(d,k){d.i=nd[k].i;d.j=nd[k].j});an=null}
 
 /* ---------- optimalizace vpustí: nejméně klínů ---------- */
 function wedgeCost(){
@@ -542,7 +553,11 @@ function wedgeCost(){
     var rd=rdiag(A,i,j),fo=A.flow[c],dg=fo>=0&&(fo%GW-i)!==0&&((fo/GW|0)-j)!==0;
     if(rd)r[q]++;else if(dg)v[q]++}
   var t=0;for(var u=0;u<NT;u++)t+=cnt[u]-v[u]-r[u]+2*Math.max(v[u],r[u]);
-  return t+pl*.02}
+  /* hřebeny (rozvodí): čím kratší a rovnější, tím méně řezání polystyrenu */
+  var rl=0;for(var j2=0;j2<GH;j2++)for(var i2=0;i2<GW;i2++){var c2=ix(i2,j2);if(!roof[c2])continue;var o2=A.own[c2];
+    if(i2+1<GW&&roof[c2+1]&&A.own[c2+1]!==o2)rl++;if(j2+1<GH&&roof[c2+GW]&&A.own[c2+GW]!==o2)rl++;if(rdiag(A,i2,j2))rl+=1.4}
+  return t+pl*.02+RW*rl}
+var RW=2;
 function optDrains(ms){
   if(!drains.length||!bbox())return null;
   var t0=performance.now(),best=wedgeCost(),start=best,steps=[4,2,1],improved=true;
@@ -1362,7 +1377,7 @@ cv.addEventListener('pointerdown',function(e){$('toast').classList.remove('on');
   if(UL&&UL.edit&&e.button<=0){act={type:'ul',lx:p.x,ly:p.y};return}
   if(e.button===1||(e.button===2&&tool!=='drain')){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button>0)return;
-  if(tool==='drain'&&!roof.some(function(v){return v}))setTool('brush');
+  if(tool==='drain'&&!roof.some(function(v){return v}))setTool('rect');
   if(tool==='pan'){act={type:'pan',lx:p.x,ly:p.y}}
   else if(tool==='brush'||tool==='erase'){pushUndo();act={type:'paint',v:tool==='brush',last:clampC(c),base:roof.slice(),path:[clampC(c)]};stamp(act.last.i,act.last.j,act.v);touch()}
   else if(tool==='rect'){act={type:'rect',a:clampC(c),b:clampC(c)};dirty=true}
