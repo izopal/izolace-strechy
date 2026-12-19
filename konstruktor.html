@@ -303,9 +303,9 @@ var T={
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
   copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
-  tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',
+  tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',r_drain:'Deska pod vpust',
   warnT:'Nejtlustější místo má {t} mm. Přidejte vpust nebo zmenšete vzdálenost od vpusti.',
-  s1:'Nejdřív položte celoplošnou izolaci EPS {f} mm.',s2:'Pokládku klínů začněte u vpusti. Čtverec kolem vpusti je klín I ({d1}).',
+  s1:'Nejdřív položte celoplošnou izolaci EPS {f} mm.',s2:'Pokládku klínů začněte u vpusti. Čtverec kolem vpusti je klín I ({d1}). Pod každou vpust dejte samostatnou desku ({n} ks).',
   s3:'Od vpusti pokládejte po metrových pásech směrem ven: {types}. Každý další pás začíná tam, kde předchozí skončil. Šipky v plánu ukazují směr dolů, tenký konec klínu je u vpusti.',
   s4:'Za pásem {last} začíná znovu klín I, pod něj se přidá podkladní deska {p} mm (u {n} polí). Součet je plynulý, žádná jáma nevzniká.',
   s8:'Diagonální pole: úžlabí {n}, hřeben {r}. Klín se řeže po úhlopříčce na dva trojúhelníky, každé pole potřebuje 2. V úžlabí se použije trojúhelník s tenkou špičkou u vpusti (např. u klínu I 50-50-20), v hřebeni trojúhelník opačný (např. u klínu III 80-80-110). Zbytek jednoho je přesně to, co potřebuje druhé místo, proto se počítá 2 × větší z obou počtů pro každý typ klínu.',s7:'Hřeben ({n} šrafovaných polí): rovný úsek se řeže na míru, 1 kus na pole.',slope:'Sklon klínů',plus2:'podkladní deska',cutl:'řezané ve hřebeni',
@@ -325,9 +325,9 @@ var T={
   note:'Кількість — площа, округлена вгору, (без запасу, обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
   copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
-  tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',
+  tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',r_drain:'Плита під воронку',
   warnT:'Найтовстіше місце має {t} мм. Додайте воронку або зменште відстань до воронки.',
-  s1:'Спершу покладіть суцільну ізоляцію EPS {f} мм.',s2:'Укладання клинів починайте від воронки. Квадрат навколо воронки — клин I ({d1}).',
+  s1:'Спершу покладіть суцільну ізоляцію EPS {f} мм.',s2:'Укладання клинів починайте від воронки. Квадрат навколо воронки — клин I ({d1}). Під кожну воронку покладіть окрему плиту ({n} шт).',
   s3:'Від воронки кладіть метровими смугами назовні: {types}. Кожна наступна смуга починається там, де закінчилась попередня. Стрілки на плані показують напрям вниз, тонкий кінець клина біля воронки.',
   s4:'Після смуги {last} знову починається клин I, під нього додається підкладна плита {p} мм (на {n} клітинках). Сума плавна, ями не виникає.',
   s8:'Діагональні клітинки: ендова {n}, гребінь {r}. Клин розрізають по діагоналі на два трикутники, кожна клітинка потребує 2. В ендові беруть трикутник із тонкою вершиною біля воронки (наприклад для клина I 50-50-20), на гребені протилежний (наприклад для клина III 80-80-110). Залишок одного це саме те, що потрібно іншому, тому рахується 2 × більше з двох чисел для кожного типу клина.',s7:'Гребінь ({n} заштрихованих клітинок): прямий відрізок обрізається за розміром, 1 шт на клітинку.',slope:'Ухил клинів',plus2:'підкладна плита',cutl:'різані в гребені',
@@ -1023,12 +1023,13 @@ function report(){
     if(FO.plate)row(t('r_flat').replace('120',PLATE),PLATE,f2(FO.plate/100),pc(FO.plate/100));if(fl>0)row(t('r_full'),fl,f2(area),pc(area));diagN=FO.diagN;ridN=FO.ridN;cutN=FO.cut}
   else{for(var q=0;q<NT;q++)if(cnt[q]){var pq=cnt[q]-vcnt[q]-rcnt[q]+2*Math.max(vcnt[q],rcnt[q]);totP+=pq;totRaw+=cnt[q]+vcnt[q]+rcnt[q];row(t('r_wedge')+' '+ROM[q],wDim(q),cnt[q],pq)}
   if(flat)row(t('r_flat').replace('120',PLATE),PLATE,flat,pc(flat));if(fl>0)row(t('r_full'),fl,area,pc(area))}
+  if(nd){var trd=document.createElement('tr');trd.innerHTML='<td>'+t('r_drain')+'</td><td>—</td><td>—</td><td>'+nd+'</td>';tb.appendChild(trd);lines.push(t('r_drain')+': '+nd+' ks')}
   if(totP){var trr=document.createElement('tr');trr.innerHTML='<td colspan="3"><b>'+t('tot')+'</b></td><td><b>'+totP+'</b></td>';tb.appendChild(trr);lines.push(t('tot')+': '+totP+' ks')}
   kp.innerHTML=k2(f2(area)+' m²',t('area'))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'))+k2(maxk+1+' '+t('m'),t('maxk'));
   if(maxT>400){wn.textContent=t('warnT').replace('{t}',maxT);wn.hidden=false;hud.innerHTML+='<span class="w">!</span>'}
-  var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
+  var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)).replace('{n}',nd),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
   ss.forEach(function(x){var li=document.createElement('li');li.textContent=x;st.appendChild(li)});
-  lastQ={area:Math.round((useT?trA:area)*100)/100,cells:area,drains:nd,wedge:totP,plate:FO?(FO.plate?pc(FO.plate/100):0):(flat?pc(flat):0),full:fl>0?pc(area):0,maxT:maxT};
+  lastQ={area:Math.round((useT?trA:area)*100)/100,cells:area,drains:nd,drainPlate:nd,wedge:totP,plate:FO?(FO.plate?pc(FO.plate/100):0):(flat?pc(flat):0),full:fl>0?pc(area):0,maxT:maxT};
   lastText=t('title')+' ('+area+' m², '+nd+' '+t('nd').toLowerCase()+')\n'+lines.join('\n');
 }
 
@@ -1138,6 +1139,7 @@ function realRun(){
   function row(nm,d,m2,c){hh+='<tr><td>'+nm+'</td><td>'+d+'</td><td>'+f2(m2)+' m²</td><td><b>'+c+'</b> ks</td></tr>'}
   for(var t2=0;t2<NT;t2++)if(wm[t2])row(Lg('Klín ','Клин ')+ROM[t2],wDim(t2),wm[t2]/100,pcs[t2]);
   if(plate>0)row(Lg('Deska','Плита'),PLATE,plate/100,Math.ceil(plate/100-1e-9));
+  if(dr.length)hh+='<tr><td>'+Lg('Deska pod vpust','Плита під воронку')+'</td><td>—</td><td>—</td><td><b>'+dr.length+'</b> ks</td></tr>';
   if(flv>0)row('EPS',flv,A2,Math.ceil(A2-1e-9));
   hh+='</tbody></table><p>'+f2(A2)+' m², '+dr.length+Lg(' vpusti',' воронок')+', max '+(20+RISE*maxk)+' mm.</p>';
   hh+='<p>'+Lg('Diagonální pole: úžlabí ','Діагональні клітинки: ендова ')+diagN+Lg(', hřeben ',', гребінь ')+ridN+Lg(' (2 klíny na pole, zbytky se vzájemně využijí). Pole oříznutá o okraj nebo hřeben: ','  (2 клини на клітинку). Клітинки, обрізані краєм або гребенем: ')+cut+Lg(' (každé 1 kus, uříznout na míru).',' (кожна 1 шт, обрізати за розміром).')+'</p>';
