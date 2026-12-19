@@ -960,10 +960,16 @@ function ring(a){var p=Math.min(1,(performance.now()-a.t0)/LONG),x=ox+a.d.i*s+s/
 
 /* ---------- výsledky ---------- */
 var lastText='',lastQ=null;
-function updHello(empty){var h=$('hello');if(!h){h=document.createElement('div');h.id='hello';h.style.cssText='position:absolute;left:0;right:0;top:28%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 24px;text-align:center;pointer-events:none';
+var helloGone=false,helloT=0;
+function updHello(empty){var h=$('hello');if(!h){h=document.createElement('div');h.id='hello';h.style.cssText='position:absolute;left:0;right:0;top:28%;z-index:5;display:none;flex-direction:column;align-items:center;gap:12px;padding:0 24px;text-align:center;pointer-events:none;transition:opacity .35s';
   h.innerHTML='<div id="hl1" style="font:700 20px/1.25 system-ui;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)"></div><button class="ghost" id="hb1" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button><button class="ghost" id="hb2" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button>';
-  $('app').appendChild(h);$('hb1').onclick=function(){$('dims').hidden=false};$('hb2').onclick=function(){var b=$('a-under');if(b)b.click()}}
-  $('hl1').textContent=Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');h.hidden=!empty}
+  $('app').appendChild(h);$('hb1').onclick=function(){$('dims').hidden=false};$('hb2').onclick=function(){var b=$('a-under');if(b)b.click()};
+  document.addEventListener('pointerdown',function(){helloGone=true;hideHello()},true)}
+  $('hl1').textContent=Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');
+  if(!empty){helloGone=false;clearTimeout(helloT);helloT=0;h.style.display='none';return}
+  if(helloGone){h.style.display='none';return}
+  if(h.style.display!=='flex'){h.style.display='flex';h.style.opacity='1';clearTimeout(helloT);helloT=setTimeout(function(){helloGone=true;hideHello()},8000)}}
+function hideHello(){var h=$('hello');if(!h||h.style.display==='none')return;clearTimeout(helloT);h.style.opacity='0';setTimeout(function(){h.style.display='none'},350)}
 function report(){
   var A=analyse(),cnt=[0,0,0,0],vcnt=[0,0,0,0],rcnt=[0,0,0,0],diagN=0,ridN=0,flat=0,area=0,maxk=-1,flatCells=0;
   var cutN=0;
