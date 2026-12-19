@@ -291,10 +291,7 @@ function protect(m){if(LASTTAB!==tab){EDITALL=false;clearTimeout(EDT);LASTTAB=ta
   var ins=[].slice.call(m.querySelectorAll('.tw input')).filter(function(i){return ['checkbox','radio','file','button','submit'].indexOf(i.type)<0});
   if(!ins.length)return;
   if(!EDITALL)ins.forEach(function(i){i.readOnly=true;i.classList.add('cn-lock')});
-  var bar=document.createElement('div');bar.className='lockbar'+(EDITALL?' on':'');
-  bar.innerHTML='<span>'+(EDITALL?'Редагування ввімкнено':'Числа захищені')+'</span><button type="button" id="lk-ed">'+(EDITALL?ULI+'Заблокувати':LKI+'Редагувати')+'</button>';
-  m.insertBefore(bar,m.firstChild);
-  $('lk-ed').onclick=function(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()}}
+}
 (function(){var lp=null,x0=0,y0=0,cur=null,main=document.getElementById('main'),hint=null;
   function showHint(t,txt,ok){if(!hint){hint=document.createElement('div');hint.className='cnhint';document.body.appendChild(hint)}
     var r=t.getBoundingClientRect();hint.textContent=txt;hint.classList.toggle('ok',!!ok);hint.style.display='block';hint.style.opacity='1';
