@@ -705,7 +705,7 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
    ['plate','Ploché desky (EPS)','шт',q.plate,/deska|desky|eps|polystyr/i,/klín/i],
    ['full','Souvislá vrstva EPS (plné desky)','шт',q.full,/deska|desky|eps|polystyr/i,/klín/i],
    ['drain','Vpusti','шт',q.drains,/vpust|vtok/i,null]];
-  function guess(re,ng){var best=null;items.forEach(function(i){var t=i.popis+' '+i.typ;if(re.test(t)&&!(ng&&ng.test(t))&&cenaPolozky(i,L)!=null&&!best)best=i});return best?best.kod:''}
+  function guess(re,ng){return ''} /* bez hádání položek ceníku: jen množství, položku si vybere majitel (a zapamatuje se v hoMap) */
   var map=(DB.nast.hoMap=DB.nast.hoMap||{}),n=0,miss=0;
   DB.kalk.radky=DB.kalk.radky.filter(function(r){return !r.auto});
   defs.forEach(function(d){if(!(d[3]>0))return;var kod=map[d[0]]||guess(d[4],d[5]),it=kod?items.filter(function(i){return i.kod===kod})[0]:null,c=it?(cenaPolozky(it,L)||0):0;
@@ -713,7 +713,7 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
     DB.kalk.radky.push({id:uid(),auto:1,kod:it?it.kod:'',popis:it?it.popis:d[1],mj:it?it.mj:d[2],mn:d[3],cena:c,celkem:Math.round(d[3]*c*100)/100});n++});
   if(h.q&&h.q.akce&&!DB.kalk.akce)DB.kalk.akce=h.q.akce;
   try{localStorage.removeItem('izo_handoff')}catch(e){}save();go('kalk');
-  toast('Розрахунок сформовано: '+n+' поз.'+(miss?'. Для '+miss+' поз. введіть ціну або видаліть рядок.':''))}
+  toast('Кількості передано: '+n+' поз.'+(miss?'. Для '+miss+' поз. виберіть позицію з ціннику або введіть ціну.':''))}
 function resetIdle(){clearTimeout(idleT);if(KEY)idleT=setTimeout(lock,10*60*1000)}
 function lock(){KEY=null;DB=null;closeModal();$('app').hidden=true;showLock()}
 function showLock(){var has=!!localStorage.getItem(LS);$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;$('lg').value=loginName();$('pw').type='password';$('pw2').type='password';$('pw-eye').innerHTML=EYE;var br=bioRec()&&has&&bioSupported();$('lk-bio').hidden=!br;
