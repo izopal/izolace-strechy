@@ -784,6 +784,7 @@ function draw(){
     if(te>t+1e-6){ctx.moveTo(ox+x0*s,oy+y0*s);ctx.lineTo(ox+(d.i+.5+v[0]*te)*s,oy+(d.j+.5+v[1]*te)*s)}})});
   ctx.stroke();ctx.restore();
   // rozvodí
+  ctx.save();if(CRV.length)crvClipLines();
   ctx.strokeStyle='#d11fa0';ctx.setLineDash([10,4]);ctx.beginPath();
   rsegs=[];
   if(A.rect&&drains.length>1){
@@ -830,7 +831,7 @@ function draw(){
     if(r>=0&&r!==a4){var cr=A.cut[ix(i4+1,j4)]===1;if(cr&&rdiag(A,i4+1,j4))cr=-1;if(cr!==-1){var xr=ox+(i4+1)*s-(ca&&!cr?s/2:0)+(cr&&!ca?s/2:0);ctx.moveTo(xr,oy+j4*s);ctx.lineTo(xr,oy+(j4+1)*s)}}
     if(d4>=0&&d4!==a4){var cd=A.cut[ix(i4,j4+1)]===1;if(cd&&rdiag(A,i4,j4+1))cd=-1;if(cd!==-1){var yd=oy+(j4+1)*s-(ca&&!cd?s/2:0)+(cd&&!ca?s/2:0);ctx.moveTo(ox+i4*s,yd);ctx.lineTo(ox+(i4+1)*s,yd)}}}
   }
-  ctx.stroke();ctx.setLineDash([]);crvOff(cl);
+  ctx.stroke();ctx.setLineDash([]);ctx.restore();crvOff(cl);
   // obrys
   ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.beginPath();
   for(var j5=j0;j5<=j1;j5++)for(var i5=i0;i5<=i1;i5++)if(roof[ix(i5,j5)]){var X5=ox+i5*s,Y5=oy+j5*s;
