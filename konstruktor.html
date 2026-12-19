@@ -30,7 +30,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
 #app{position:relative;height:100%;overflow:hidden;background:var(--bg)}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none}
+canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none}
 .dock{position:absolute;display:flex;flex-direction:column;gap:var(--gap);z-index:5;max-height:calc(100% - 24px);overflow-y:auto;scrollbar-width:none;padding:6px}
 .dock::-webkit-scrollbar{display:none}
 .l{left:max(6px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
@@ -117,7 +117,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .dockrow .tb{width:60px;height:52px;min-height:0;border-radius:26px;padding:4px 2px;font-size:9.5px;gap:1px}
 .dockrow .tb svg{width:22px;height:22px}
 .dockrow .tb[aria-expanded="true"]{box-shadow:var(--shadow-in);color:var(--amber)}
-.arcbd{position:absolute;inset:0;z-index:7}.arcbd[hidden]{display:none}
+.arcbd{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:7}.arcbd[hidden]{display:none}
 .arc{position:absolute;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:8;transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(8,48,28,0) 0%,rgba(8,48,28,.55) 38%,rgba(6,38,22,.92) 100%);touch-action:none;overflow:hidden}
 .arc.open{transform:none}
 .arc .mark{position:absolute;top:46px;left:50%;margin-left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--amber);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
@@ -125,7 +125,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .arc .tb.cen{color:var(--amber);box-shadow:var(--shadow-in)}
 .zoom{display:none!important}
 .hud{opacity:0;transition:opacity .35s ease}.hud.on{opacity:1}
-html,body{position:fixed;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;inset:0;height:auto;min-height:-webkit-fill-available}
+html,body{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;height:auto;min-height:-webkit-fill-available}
 
 /* ===== virtual-sity vzhled (zelené pozadí) + doplňky ===== */
 :root{--font-ui:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
@@ -1006,7 +1006,7 @@ function Lg(cz,ua){return lang==='ua'?ua:cz}
 function f2(v){return (Math.round(v*100)/100).toString().replace('.',',')}
 (function(){
   var ov=document.createElement('div');ov.id='real';ov.hidden=true;
-  ov.style.cssText='position:absolute;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
+  ov.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
   ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="rh" style="font:700 20px/1.1 system-ui;margin:0"></h2><button class="ghost" id="rx" type="button" style="width:auto;padding:8px 14px">✕</button></div>'
    +'<p class="note" id="rhint"></p><div id="rrows"></div><div style="display:flex;gap:8px;margin:8px 0"><button class="ghost" id="radd" type="button"></button><button class="ghost" id="rauto" type="button"></button><button class="ghost" id="rimp" type="button"></button></div>'
    +'<canvas id="rcv" style="width:100%;height:46vh;background:#143d29;border-radius:10px;touch-action:manipulation"></canvas><div id="rres" class="note" style="margin-top:10px"></div>';
@@ -1362,6 +1362,7 @@ cv.addEventListener('pointerdown',function(e){$('toast').classList.remove('on');
   if(UL&&UL.edit&&e.button<=0){act={type:'ul',lx:p.x,ly:p.y};return}
   if(e.button===1||(e.button===2&&tool!=='drain')){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button>0)return;
+  if(tool==='drain'&&!roof.some(function(v){return v}))setTool('brush');
   if(tool==='pan'){act={type:'pan',lx:p.x,ly:p.y}}
   else if(tool==='brush'||tool==='erase'){pushUndo();act={type:'paint',v:tool==='brush',last:clampC(c),base:roof.slice(),path:[clampC(c)]};stamp(act.last.i,act.last.j,act.v);touch()}
   else if(tool==='rect'){act={type:'rect',a:clampC(c),b:clampC(c)};dirty=true}
@@ -1436,7 +1437,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
   function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
   function lsSet(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
   var ov=document.createElement('div');ov.id='proj';ov.hidden=true;
-  ov.style.cssText='position:absolute;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
+  ov.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
   ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="ph" style="font:700 20px/1.1 system-ui;margin:0"></h2><button class="ghost" id="px" type="button" style="width:auto;padding:8px 14px">✕</button></div>'
    +'<p class="note" id="pn"></p><label style="display:block;margin:8px 0"><span id="pnl" style="font:600 13px system-ui"></span><input id="pname" type="text" maxlength="60" style="margin-top:4px"></label>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="ghost" id="psave" type="button"></button><button class="ghost" id="pexp" type="button"></button><button class="ghost" id="pimp" type="button"></button></div>'
