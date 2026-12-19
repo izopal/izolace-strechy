@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izolace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <meta name="theme-color" content="#1b3050">
 <title>Konstruktér střechy · Izolace střechy</title>
 <meta name="description" content="Konstruktér střechy se spádovými klíny pro ploché střechy: nakreslíte střechu, rozmístíte vpusti a získáte plán pokládky klínů EPS, materiál a PDF k odeslání.">
@@ -952,10 +959,15 @@ function ring(a){var p=Math.min(1,(performance.now()-a.t0)/LONG),x=ox+a.d.i*s+s/
 
 /* ---------- výsledky ---------- */
 var lastText='',lastQ=null;
+function updHello(empty){var h=$('hello');if(!h){h=document.createElement('div');h.id='hello';h.style.cssText='position:absolute;left:0;right:0;top:28%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 24px;text-align:center;pointer-events:none';
+  h.innerHTML='<div id="hl1" style="font:700 20px/1.25 system-ui;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)"></div><button class="ghost" id="hb1" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button><button class="ghost" id="hb2" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button>';
+  $('app').appendChild(h);$('hb1').onclick=function(){$('dims').hidden=false};$('hb2').onclick=function(){var b=$('a-under');if(b)b.click()}}
+  $('hl1').textContent=Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');h.hidden=!empty}
 function report(){
   var A=analyse(),cnt=[0,0,0,0],vcnt=[0,0,0,0],rcnt=[0,0,0,0],diagN=0,ridN=0,flat=0,area=0,maxk=-1,flatCells=0;
   var cutN=0;
   for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){area++;var k=A.dist[ix(i,j)];if(k>=0&&A.cut[ix(i,j)])cutN++;if(k>0){cnt[(k-1)%NT]++;var f=Math.floor((k-1)/NT);var fo=A.flow[ix(i,j)];var rd=rdiag(A,i,j),dg=fo>=0&&(fo%GW-i)!==0&&((fo/GW|0)-j)!==0;if(rd){ridN++;rcnt[(k-1)%NT]++}else if(dg){diagN++;vcnt[(k-1)%NT]++}}if(k>=0){f=k>0?Math.floor((k-1)/NT):0;flat+=f;if(f>0)flatCells++;if(k>maxk)maxk=k}}
+  updHello(!area&&!(typeof UL!=='undefined'&&UL&&UL.show));
   var FO=OFF.length&&drains.length?fineForOff():null;if(FO&&!FO.ponds){area=FO.area;maxk=FO.maxk}else FO=null;
   var fl=Math.max(0,+$('fl').value||0),nd=drains.length,tb=$('tb'),st=$('steps'),kp=$('kp'),wn=$('warn'),hud=$('hud');
   tb.innerHTML='';st.innerHTML='';kp.innerHTML='';wn.hidden=true;lastText='';lastQ=null;
