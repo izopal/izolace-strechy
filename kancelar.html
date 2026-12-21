@@ -888,6 +888,15 @@ function fcCard(Y){
   if(weak.length&&weak.length<=4&&av>0)R.push('Найслабші місяці: '+weak.join(', ')+'. Заплануйте на них ремонти, обстеження й дрібні замовлення.');
   R=R.slice(0,3);
   h+='<h3 style="margin:16px 0 6px;font-size:16px">Як заробити більше</h3>'+(R.length?R.map(function(t){return '<p style="margin:7px 0;font-size:15px;line-height:1.4"><span style="color:var(--amber)">•</span> '+t+'</p>'}).join(''):'<p class="note" style="margin:0">Явних проблем у даних не видно. Тримайте темп.</p>');
+  // акценти: куди вкласти зусилля
+  var avgI=nA?tot/nA:(nB?sB/nB:0);
+  if(avgI>0){var hs=tot>0&&Zp>0?Zp/tot:.3,hsT=tot>0&&Zp>0?'за вашою часткою помічників '+Math.round(hs*100)+' %':'з урахуванням оплати помічника ≈30 %';
+    var Z=[{n:'Ціна',v:mid*.05,t:'Підняти ціни на 5 % без додаткової роботи. Почніть з позицій, де ви нижче ринку (Аналітика → Ринок).'},
+     {n:'Реклама',v:avgI*4,t:'Ще 1 об’єкт щоквартал — це 4 нових замовлення на рік (середня фактура '+kk(avgI)+' Kč).'+(weak.length?' Запускайте рекламу за місяць до слабких: '+weak.join(', ')+'.':' Google профіль, Bazoš і Firmy.cz дешеві й працюють постійно.')},
+     {n:'Помічник',v:avgI*6*(1-hs),t:'Другий об’єкт паралельно: +1 об’єкт раз на два місяці, '+hsT+'. Підключайте, коли замовлень уже більше, ніж ви встигаєте.'}];
+    Z.sort(function(a,b){return b.v-a.v});
+    h+='<h3 style="margin:16px 0 6px;font-size:16px">На чому зробити акцент</h3>'+Z.map(function(z,i){return '<div style="margin:8px 0;padding:9px 11px;border-radius:12px;background:rgba(0,8,24,.32)'+(i===0?';border:1px solid rgba(232,137,28,.55)':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:15px">'+z.n+'</b><b style="color:var(--amber);white-space:nowrap">+≈ '+kk(z.v)+' Kč/рік</b></div><div class="note" style="font-size:13px;margin-top:3px;line-height:1.35">'+z.t+'</div></div>'}).join('')+
+     '<p class="note" style="font-size:12px;margin:4px 0 0">Це сценарії для порівняння, не обіцянка. Реально вийде менше чи більше залежно від ринку.</p>'}
   return h+'</div>'}
 function yoyCard(Fa,Fb,Y,py){var GP=yoyOne(Fa,Fb,Y,py,'?');if(typeof GP==='string')return GP;var L=[''].concat(GRP.concat(['Інше']).filter(function(g){return GP.indexOf(g)>=0}));
   return '<div class="card"><h3 style="margin-top:0">Краще чи гірше, ніж торік?</h3><p class="note" style="margin:0 0 10px">'+Y+' проти '+py+' за той самий період по рахунках з розписом робіт.'+(L.length>1?' Гортайте вбік: по категоріях.':'')+'</p>'+swp(L.map(function(g){return yoyOne(Fa,Fb,Y,py,g)})).replace('<div class="sw">','<div class="sw" id="yoy-sw">')+'</div>'}
