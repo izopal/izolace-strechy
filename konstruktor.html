@@ -1640,7 +1640,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
       UL={img:im,src:src,x:i0,y:j0,w:w,a:.5,show:true,edit:false};
       if(!b){var uw=30,uh=uw*im.naturalHeight/im.naturalWidth;UL.w=uw;UL.x=60-uw/2;UL.y=60-uh/2;
         var hh=Math.max(8,VH-(VH>760?260:300)),ns=Math.max(6,Math.min(48,Math.min((VW-40)/uw,hh/uh)));s=ns;ox=VW/2-60*s;oy=22+hh/2-60*s+(VH>0?64:0)}
-      utexts();umsg(Lg('Nastavte šířku podkladu podle skutečné šířky střechy na výkrese a posuňte ho prstem.','Задайте ширину підкладки за справжньою шириною даху на кресленні та зсуньте її пальцем.'));dirty=true;if(!b)setTimeout(traceUL,40);ugAuto()};
+      utexts();umsg(Lg('Nastavte šířku podkladu podle skutečné šířky střechy na výkrese a posuňte ho prstem.','Задайте ширину підкладки за справжньою шириною даху на кресленні та зсуньте її пальцем.'));dirty=true;if(!b)setTimeout(traceUL,40);toast(Lg('Podklad nahrán.','Підкладку завантажено.'))};
     im.onerror=function(){umsg(Lg('Obrázek se nepodařilo načíst.','Не вдалося завантажити зображення.'))};im.src=src}
   function shrink(canvasOrImg,w,h){var k=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(canvasOrImg,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
   function loadPdfJs(cb,err){if(window.pdfjsLib)return cb(window.pdfjsLib);
@@ -1657,7 +1657,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth-50,y:innerHeight-60}}
   function ugVec(){var pr=up.getBoundingClientRect(),t=ugTarget();return {dx:t.x-(pr.left+pr.width/2),dy:t.y-(pr.top+pr.height/2)}}
   function ugStop(){clearTimeout(ugT);if(ugA){try{ugA.cancel()}catch(e){}ugA=null}}
-  function ugOpen(){ugStop();utexts();up.hidden=false;if(ugRM||!up.animate)return;var v=ugVec();
+  function ugOpen(){return;ugStop();utexts();up.hidden=false;if(ugRM||!up.animate)return;var v=ugVec();
     ugA=up.animate([{transform:'translate('+v.dx+'px,'+v.dy+'px) scale(.04)',opacity:0},{transform:'translate('+v.dx*.35+'px,'+v.dy*.35+'px) scale(.6,.75)',opacity:.9,offset:.55},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'});ugA.onfinish=function(){ugA=null}}
   function ugClose(){clearTimeout(ugT);if(UL)UL.edit=false;if(up.hidden)return;if(ugRM||!up.animate){up.hidden=true;return}
     if(ugA)ugA.cancel();var v=ugVec();up.style.pointerEvents='none';
