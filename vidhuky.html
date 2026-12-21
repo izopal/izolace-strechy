@@ -60,6 +60,7 @@ details summary{cursor:pointer;font-weight:700}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
 .sw{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:2px 0 6px;scrollbar-width:none;width:100%}
 .sw::-webkit-scrollbar{display:none}
+.sw>.it,.sw>.em{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .sw>.box{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .dots{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:14px;font-weight:600}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--ln);display:inline-block}
@@ -104,7 +105,8 @@ details.tx{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}detail
     <label class="aut"><input type="checkbox" id="f-auto" checked> Перевіряти пошту при відкритті розділу</label>
     <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
   </details>
-  <div id="list" class="w"></div>
+  <div class="dots" id="ldots" hidden></div>
+  <div id="list" class="sw"></div>
 </div>
 
 <div class="w" id="M" hidden>
@@ -174,8 +176,20 @@ function render(){
      +'</div><button class="x" type="button" data-d="'+ix+'" aria-label="Видалити">×</button></label>';
   });
   $('list').innerHTML=h||'<div class="em">Список порожній. Скопіюйте блок зі звіту агента й натисніть «Оновити».</div>';
-  upd();
+  upd();lrefresh();
 }
+var lidx=0;
+function lcur(){var o=$('list'),c=o.firstElementChild,n=items.length;if(!c||!n)return 0;var i=Math.round(o.scrollLeft/(c.offsetWidth+12));if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=n-1;return Math.max(0,Math.min(n-1,i))}
+function lfit(){var o=$('list'),c=o.children[lcur()];if(c&&c.offsetHeight>0)o.style.height=(c.offsetHeight+6)+'px'}
+function ldots(i){var n=items.length,d=$('ldots');d.hidden=n<2;if(n<2)return;var h='',k;if(n<=10)for(k=0;k<n;k++)h+='<i'+(k===i?' class="on"':'')+'></i>';d.innerHTML=h+'<span>'+(i+1)+' / '+n+'</span>'}
+function lrefresh(){
+  var o=$('list');o.style.height='auto';
+  lidx=Math.max(0,Math.min(items.length-1,lidx||0));
+  var c=o.firstElementChild;if(c&&c.offsetWidth>0)o.scrollLeft=lidx*(c.offsetWidth+12);
+  ldots(lidx);lfit();
+}
+$('list').addEventListener('scroll',function(){if($('L').hidden||!items.length)return;lidx=lcur();ldots(lidx);lfit()});
+window.addEventListener('resize',function(){if(!$('L').hidden)lrefresh()});
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n}
 $('list').addEventListener('click',function(e){
   var d=e.target&&e.target.getAttribute&&e.target.getAttribute('data-d');
@@ -203,7 +217,7 @@ function mk(it){
   sms='Dobrý den, reaguji na inzerát „'+T+'“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. '+nm+(tel?', '+tel:'');
   return{subj:subj,body:body,sms:sms};
 }
-function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
+function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';if(v==='L')lrefresh();$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
 function links(id,it){
   var s=$('s-'+id).value,sb=$('u-'+id).value,b=$('e-'+id).value;
   var a=$('a-s-'+id),e=$('a-e-'+id);
