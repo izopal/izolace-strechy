@@ -61,7 +61,7 @@ canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height
 .toast.on{opacity:1}
 .toast b{color:var(--amber)}
 .card#dims[hidden]{display:none}
-.exbtn[hidden]{display:none!important}
+.exbtn[hidden],#steps[hidden]{display:none!important}
 .card#dims{left:10px;right:10px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:none;width:auto;display:grid;grid-template-columns:1fr auto 1fr auto auto;align-items:center;gap:8px;padding:10px}
 .card#dims input{min-width:0;text-align:center;font-weight:700}.card#dims .dx{color:var(--muted);font-weight:700}.card#dims .go{padding:0 14px;min-height:46px;white-space:nowrap;font-size:14px}.dxb{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;color:#c9d6e8;cursor:pointer}
 .card{position:absolute;z-index:7;right:calc(max(6px,env(safe-area-inset-right,0px)) + var(--btn) + 22px);top:50%;transform:translateY(-50%);width:min(250px,calc(100% - 160px));padding:14px;border-radius:14px;background:var(--panel);box-shadow:var(--shadow);display:grid;gap:10px}
@@ -249,8 +249,8 @@ html.dopen body{background:transparent}
     <label><span data-i="maxd"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label>
     <label><span data-i="flat"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label>
     <button class="ghost" id="ropen" type="button" hidden>Skutečný tvar a rozměry / Реальна форма і розміри</button>
-    <h3 data-i="lay"></h3>
-    <ol id="steps"></ol>
+    <button class="ghost" id="laytg" type="button" aria-expanded="false"><span data-i="lay"></span> ▾</button>
+    <ol id="steps" hidden></ol>
     <div class="legend">
       <span><i style="background:#f8e6c6"></i>I 20/50</span><span><i style="background:#f2c987"></i>II 50/80</span><span><i style="background:#e9a645"></i>III 80/110</span><span><i style="background:#d08020"></i>IIII 110/140</span>
       <span><em style="border-color:#1f4fd8"></em><span data-i="valley"></span></span><span><em style="border-color:#d11fa0"></em><span data-i="ridge"></span></span>
@@ -1840,6 +1840,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
 })();
 
 $('dc').onclick=function(){$('drawer').hidden=true};
+$('laytg').onclick=function(){var o=$('steps'),h=o.hidden;o.hidden=!h;this.setAttribute('aria-expanded',String(h));this.lastChild.textContent=h?' ▴':' ▾'};
 $('dx').onclick=function(){$('dims').hidden=true};
 $('mk').onclick=function(){var w=Math.max(2,Math.min(MAXR,Math.round(+$('w').value)||2)),l=Math.max(2,Math.min(MAXR,Math.round(+$('l').value)||2));
   $('w').value=w;$('l').value=l;
