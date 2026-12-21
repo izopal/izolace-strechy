@@ -114,6 +114,7 @@ details summary{cursor:pointer;font-weight:700}
   <div class="rw"><button class="go" id="pok" type="button">Додати</button><button class="g2" id="pdemo" type="button">Завантажити приклад</button><span class="ok" id="pmsg"></span></div>
 </div>
 
+<div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді список очиститься</span><button class="go" id="done" type="button">Готово</button></div></div>
 <div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
 
 <script>
@@ -193,7 +194,7 @@ function mk(it){
   sms='Dobrý den, reaguji na inzerát „'+T+'“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. '+nm+(tel?', '+tel:'');
   return{subj:subj,body:body,sms:sms};
 }
-function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';window.scrollTo(0,0)}
+function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
 function links(id,it){
   var s=$('s-'+id).value,sb=$('u-'+id).value,b=$('e-'+id).value;
   var a=$('a-s-'+id),e=$('a-e-'+id);
@@ -239,6 +240,12 @@ $('out').addEventListener('click',function(e){
   try{navigator.clipboard.writeText(el.value).then(function(){done('Скопійовано')},fb)}catch(x){fb()}
 });
 $('back').addEventListener('click',function(){show('L')});
+$('done').addEventListener('click',function(){
+  var b=$('done');
+  if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Так, очистити';$('dn').textContent='Усі оголошення зі списку зникнуть';setTimeout(function(){b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді список очиститься'},4000);return}
+  b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді список очиститься';
+  items=[];sel={};fresh={};save();render();show('L');gst('Список очищено');
+});
 $('pback').addEventListener('click',function(){show('L')});
 function afterAdd(n){fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L')}
 $('pok').addEventListener('click',function(){
