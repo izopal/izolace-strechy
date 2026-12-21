@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .go{background:var(--blu);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-weight:700;font-size:16px}
 .go[disabled]{opacity:.4}
 .g2{background:transparent;color:#8fb0dc;border:1.5px solid #3d6498;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;display:inline-block}
-.g2.s{background:var(--grn);border-color:var(--grn);color:#fff}
+.g2.s{background:#175a3a;border-color:#23804f;color:#d6f1e1}
 .g2[aria-disabled=true]{opacity:.4;pointer-events:none}
 .box{background:var(--bg2);border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px}
 .box label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
@@ -113,6 +113,19 @@ a.c.m{border-color:var(--blu)}
 .br .ch{width:30px;height:44px;flex:none;fill:none;stroke:#8fb0dc;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.2)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.8))}
 .br .bl{width:96px;aspect-ratio:360/198;background:#3b5f93;-webkit-mask:url(logo-bull.png) center/contain no-repeat;mask:url(logo-bull.png) center/contain no-repeat;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.15)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.7))}
 .br:active .ch{stroke:var(--acc)}
+#tpt{margin-top:10px}
+#tpsw{gap:12px}
+#tpsw>.box{flex:0 0 100%}
+.sw #tpsw textarea,#tpsw textarea{min-height:120px;overflow:auto;resize:none}
+#tpsw textarea[readonly]{background:#0e1d31;color:#c9d7ea;border-color:transparent}
+#tpsw textarea:not([readonly]){border-color:var(--acc);color:var(--ink)}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bh b{font-size:15px;color:#cfe0f7}
+.pen{width:38px;height:38px;border-radius:11px;border:1.5px solid #3d6498;background:transparent;color:#8fb0dc;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.pen svg{width:20px;height:20px;fill:currentColor}
+.pen .pc{display:none}
+.pen.on{border-color:var(--acc);color:var(--acc)}
+.pen.on .pp{display:none}.pen.on .pc{display:inline}
 </style>
 </head>
 <body>
@@ -136,12 +149,17 @@ a.c.m{border-color:var(--blu)}
     <label for="f-web">Сайт</label><input type="text" id="f-web" autocomplete="off" placeholder="https://...">
     <p class="hint">Зберігається лише в цьому телефоні.</p>
   </div>
-  <div class="box" id="tp" hidden>
-    <div class="rw" id="tpt" style="margin-top:10px"><button class="g2 s" type="button" data-t="job">Вакансія</button><button class="g2" type="button" data-t="tender">Тендер</button><button class="g2" type="button" data-t="order">Замовлення</button></div>
-    <label for="tp-sms">SMS</label><textarea id="tp-sms"></textarea>
-    <label for="tp-subj">Тема листа</label><textarea id="tp-subj" style="min-height:60px"></textarea>
-    <label for="tp-body">Текст листа</label><textarea id="tp-body" style="min-height:220px"></textarea>
-    <p class="hint">Вставляються автоматично: {назва} (назва оголошення), {підпис} (ім’я й телефон), {візитка} (вся візитка). Зміни зберігаються самі й діють для всіх нових відповідей цього типу.</p>
+  <div id="tp" hidden>
+    <div class="rw" id="tpt"><button class="g2 s" type="button" data-t="job">Вакансія</button><button class="g2" type="button" data-t="tender">Тендер</button><button class="g2" type="button" data-t="order">Замовлення</button></div>
+    <div class="dots" id="tpdots" style="margin:12px 0 8px"><i class="on"></i><i></i><span>1 / 2</span></div>
+    <div class="sw" id="tpsw">
+      <div class="box" id="tpb1"><div class="bh"><b>SMS</b><button class="pen" type="button" data-pen="1" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>
+        <textarea id="tp-sms" readonly></textarea></div>
+      <div class="box" id="tpb2"><div class="bh"><b>Лист</b><button class="pen" type="button" data-pen="2" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>
+        <label for="tp-subj">Тема</label><textarea id="tp-subj" readonly style="min-height:60px"></textarea>
+        <label for="tp-body">Текст</label><textarea id="tp-body" readonly style="min-height:220px"></textarea></div>
+    </div>
+    <p class="hint">Підставляється автоматично: {назва} (оголошення), {підпис} (ім’я й телефон), {візитка} (вся візитка). Щоб змінити текст, натисніть олівець.</p>
     <div class="rw"><button class="g2" type="button" id="tp-reset">Скинути цей тип до стандартного</button><span class="ok" id="tp-ok"></span></div>
   </div>
   <div class="box" id="gm" hidden>
@@ -236,7 +254,7 @@ function render(){
 }
 var lidx=0;
 function swFade(o){var c=o.children,w=(c[0]?c[0].offsetWidth:0)+12;if(w<=12)return;for(var i=0;i<c.length;i++){var d=Math.abs(i*w-o.scrollLeft)/w;c[i].style.opacity=d<.02?'':Math.max(0,1-d*1.2).toFixed(2)}}
-['list','out'].forEach(function(id){var o=$(id),t=0;o.addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;swFade(o)})},{passive:true})});
+['list','out','tpsw'].forEach(function(id){var o=$(id),t=0;o.addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;swFade(o)})},{passive:true})});
 function lcur(){var o=$('list'),c=o.firstElementChild,n=items.length;if(!c||!n)return 0;var i=Math.round(o.scrollLeft/(c.offsetWidth+12));if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=n-1;return Math.max(0,Math.min(n-1,i))}
 function lfit(){var o=$('list'),c=o.children[lcur()];if(c&&c.offsetHeight>0)o.style.height=(c.offsetHeight+6)+'px'}
 function ldots(i){var n=items.length,d=$('ldots');d.hidden=n<2;if(n<2)return;var h='',k;if(n<=10)for(k=0;k<n;k++)h+='<i'+(k===i?' class="on"':'')+'></i>';d.innerHTML=h+'<span>'+(i+1)+' / '+n+'</span>'}
@@ -262,7 +280,10 @@ var TT='job';
 function tpFill(){var t=tpl(TT);$('tp-sms').value=t.sms;$('tp-subj').value=t.subj;$('tp-body').value=t.body}
 function tpSave(){TPL[TT]=TPL[TT]||{};TPL[TT].sms=$('tp-sms').value;TPL[TT].subj=$('tp-subj').value;TPL[TT].body=$('tp-body').value;try{localStorage.setItem('ohl_tpl',JSON.stringify(TPL))}catch(e){}}
 ['tp-sms','tp-subj','tp-body'].forEach(function(i){$(i).addEventListener('input',tpSave)});
-$('tpt').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-t');if(!t)return;TT=t;Array.prototype.forEach.call($('tpt').children,function(b){b.classList.toggle('s',b.getAttribute('data-t')===t)});tpFill()});
+function tpEdit(n,on){var ids=n==='1'?['tp-sms']:['tp-subj','tp-body'];ids.forEach(function(i){$(i).readOnly=!on});var b=document.querySelector('[data-pen="'+n+'"]');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати');if(on){try{$(ids[0]).focus()}catch(e){}}else{ids.forEach(function(i){try{$(i).blur()}catch(e){}})}}
+Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-pen');tpEdit(n,!b.classList.contains('on'))})});
+$('tpsw').addEventListener('scroll',function(){var o=$('tpsw'),w=o.firstElementChild.offsetWidth+12,i=o.scrollLeft+o.clientWidth>=o.scrollWidth-4?1:Math.round(o.scrollLeft/w);$('tpdots').innerHTML='<i'+(i===0?' class="on"':'')+'></i><i'+(i===1?' class="on"':'')+'></i><span>'+(i+1)+' / 2</span>'},{passive:true});
+$('tpt').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-t');if(!t)return;tpEdit('1',false);tpEdit('2',false);TT=t;Array.prototype.forEach.call($('tpt').children,function(b){b.classList.toggle('s',b.getAttribute('data-t')===t)});tpFill()});
 $('tp-reset').addEventListener('click',function(){delete TPL[TT];try{localStorage.setItem('ohl_tpl',JSON.stringify(TPL))}catch(e){}tpFill();$('tp-ok').textContent='Скинуто';setTimeout(function(){$('tp-ok').textContent=''},2000)});
 var FIELDS=['f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
 try{FIELDS.forEach(function(i){var v=localStorage.getItem('ohl_'+i);if(v!==null)$(i).value=v})}catch(e){}
