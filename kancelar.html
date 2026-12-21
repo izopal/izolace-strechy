@@ -228,7 +228,7 @@ th{color:var(--emb2)}
  <div class="ib" id="pw2w" hidden><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pw2" type="password" placeholder=" " autocomplete="new-password" autocapitalize="off"><label for="pw2">Повторіть пароль</label></div>
  <p class="err" id="lk-err"></p>
  <div class="lkrow"><button class="btn" id="lk-go" type="button">Увійти</button><button class="btn" id="lk-bio" type="button" aria-label="Увійти через Face ID" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c.9.9 1.9 1.3 3 1.3s2.1-.4 3-1.3"/></svg></button></div>
- <p class="note lklinks"><label style="cursor:pointer;text-decoration:underline;color:var(--muted)">Копія або файл гостя<input id="lk-rest" type="file" accept=".json,application/json" hidden></label><a href="./" style="color:var(--muted)">← На сайт</a></p>
+ <p class="note lklinks"><label style="cursor:pointer;text-decoration:underline;color:var(--muted)">Копія або файл гостя<input id="lk-rest" type="file" accept=".json,application/json" hidden></label><a href="#" id="lk-cl" style="color:var(--muted)">Відновити з хмари</a><a href="./" style="color:var(--muted)">← На сайт</a></p>
 </section>
 <div id="app" hidden>
  <header class="top">
@@ -290,6 +290,7 @@ async function clPush(){await save(true);var v=localStorage.getItem(LS);if(!v)th
   await clReq('/rest/v1/vaults?on_conflict=user_id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{user_id:c.uid,blob:v,updated_at:new Date().toISOString()}},c.at)}
 async function clRow(){var c=await clTok(),r=await clReq('/rest/v1/vaults?select=blob,updated_at',{},c.at);return r&&r[0]||null}
 async function clDelData(){var c=await clTok();await clReq('/rest/v1/vaults?user_id=eq.'+encodeURIComponent(c.uid),{m:'DELETE',h:{Prefer:'return=minimal'}},c.at)}
+async function clReset(email){var ru=location.origin+location.pathname;await clReq('/auth/v1/recover?redirect_to='+encodeURIComponent(ru),{m:'POST',b:{email:email}})}
 async function clDelAcc(){var c=await clTok();await clReq('/rest/v1/rpc/delete_my_account',{m:'POST',b:{}},c.at)}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},3200)}
 function num(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null}
@@ -1461,8 +1462,8 @@ function rDat(m){var c=function(a){return a.length};
     $('cl-out').onclick=function(){clSet(null);clDraw();toast('Вийшли з хмари')};
     $('cl-dd').onclick=function(){clRun(async function(){if(!await askC('Видалити копію з хмари? Дані на цьому пристрої залишаться.','Видалити',1))return;await clDelData()},'Копію з хмари видалено')};
     $('cl-da').onclick=function(){clRun(async function(){if(!await askC('Видалити хмарний акаунт разом з копією? Дані на цьому пристрої залишаться.','Видалити',1))return;try{await clDelAcc()}catch(e){if(e.st===404)throw new Error('Видалення акаунта ще не налаштовано на сервері');throw e}clSet(null);toast('Акаунт видалено')})}}
-  function clForm(){modal('<h2>Хмарний акаунт</h2><label>Пошта<input id="cl-e" type="email" autocapitalize="off" autocomplete="email" inputmode="email"></label><label>Пароль акаунта (мінімум 8 символів, не такий, як пароль сейфа)<input id="cl-p" type="password" autocomplete="current-password"></label><div class="row"><button class="btn" id="cl-si" type="button">Увійти</button><button class="btn g" id="cl-su" type="button">Створити акаунт</button><button class="btn g" id="cl-x" type="button">Скасувати</button></div><p class="err" id="cl-er"></p>');
-    $('cl-x').onclick=closeModal;
+  function clForm(){modal('<h2>Хмарний акаунт</h2><label>Пошта<input id="cl-e" type="email" autocapitalize="off" autocomplete="email" inputmode="email"></label><label>Пароль акаунта (мінімум 8 символів, не такий, як пароль сейфа)<input id="cl-p" type="password" autocomplete="current-password"></label><div class="row"><button class="btn" id="cl-si" type="button">Увійти</button><button class="btn g" id="cl-su" type="button">Створити акаунт</button><button class="btn g" id="cl-x" type="button">Скасувати</button></div><p class="err" id="cl-er"></p><p class="note"><a href="#" id="cl-fg">Забули пароль акаунта?</a></p>');
+    $('cl-x').onclick=closeModal;$('cl-fg').onclick=function(ev){ev.preventDefault();clForgot('cl-e','cl-er')};
     var go=async function(mode){var e=$('cl-e').value.trim().toLowerCase(),p=$('cl-p').value,er=$('cl-er');er.textContent='';if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Перевірте пошту.';return}if(p.length<8){er.textContent='Пароль: мінімум 8 символів.';return}
       try{await openVault(JSON.parse(localStorage.getItem(LS)),p);er.textContent='Пароль акаунта має відрізнятися від пароля сейфа.';return}catch(x){}
       $('cl-si').disabled=$('cl-su').disabled=true;try{await clAuth(mode,e,p);closeModal();clDraw();toast(mode==='up'?'Акаунт створено':'Ви увійшли')}catch(x){er.textContent=x.message||'Помилка зв\u2019язку';$('cl-si').disabled=$('cl-su').disabled=false}};
@@ -1724,7 +1725,7 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
   toast('Передано '+K.radky.filter(function(r){return r.auto}).length+' поз. у 3 етапах'+(miss?'. ⚠ '+miss+' без ціни: натисніть ⇄ і виберіть позицію з ціннику.':''))}
 function resetIdle(){clearTimeout(idleT);if(KEY||GUEST)idleT=setTimeout(lock,10*60*1000)}
 function lock(){document.documentElement.classList.remove('noscroll');var wasG=GUEST;KEY=null;DB=null;GUEST=false;VIEW=false;document.body.classList.remove('guest');document.body.classList.remove('view');TABS=TABS_ALL;tab='kalk';if(wasG&&window.__gd)window.__gd();closeModal();$('app').hidden=true;showLock()}
-function showLock(){var has=!!(localStorage.getItem(LS)||localStorage.getItem(GLS));$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;$('lg').value=has?loginName():'';$('lg-l').textContent=has?'Логін':'Придумайте логін';$('pw').type='password';$('pw2').type='password';$('pw-eye').innerHTML=EYE;var br=bioRec()&&has&&bioSupported();$('lk-bio').hidden=!br;
+function showLock(){var has=!!(localStorage.getItem(LS)||localStorage.getItem(GLS));$('lock').hidden=false;$('pw').value='';$('pw2').value='';$('lk-err').textContent='';$('pw2w').hidden=has;$('lg').value=has?loginName():'';$('lk-cl').hidden=has;$('lg-l').textContent=has?'Логін':'Придумайте логін';$('pw').type='password';$('pw2').type='password';$('pw-eye').innerHTML=EYE;var br=bioRec()&&has&&bioSupported();$('lk-bio').hidden=!br;
   $('lk-note').textContent=has?'Введіть пароль, щоб відкрити дані.':'Перший вхід: придумайте пароль (мінімум 8 символів). Дані зберігаються лише в цьому браузері, зашифровано. Якщо забути пароль, дані не відновити (окрім резервної копії).';
   $('lk-go').textContent=has?'Увійти':'Створити і увійти';$('pw').autocomplete=has?'current-password':'new-password';if(br)setTimeout(function(){bioLogin(true)},250);else setTimeout(function(){$('pw').focus()},50)}
 var EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEOFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',FIDG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c.9.9 1.9 1.3 3 1.3s2.1-.4 3-1.3"/></svg>',BIO='izo_bio_v1',LGK='izo_login',BIOASK='izo_bio_ask';
@@ -1814,7 +1815,23 @@ window.__dock={rebuild:rebuild};
 $('ov').onclick=function(e){if(e.target===$('ov'))closeModal()};
 ['pointerdown','keydown'].forEach(function(ev){document.addEventListener(ev,resetIdle,{passive:true})});
 window.__dbg={get db(){return DB},go:go,render:render,buildInvoicePdf:buildInvoicePdf,buildPricePdf:buildPricePdf,buildPriceXlsx:buildPriceXlsx,priceCfg:priceCfg,V:V,faktObj:faktObj};
-if(!window.crypto||!crypto.subtle){document.body.innerHTML='<p style="padding:20px">Для шифрування потрібне безпечне підключення (https).</p>'}else showLock();
+async function clForgot(ie,ier){var e=($(ie).value||'').trim().toLowerCase(),er=$(ier);if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Введіть пошту акаунта.';return}er.textContent='';
+  try{await clReset(e);er.textContent='Якщо такий акаунт є, лист із посиланням надіслано. Відкрийте його на цьому пристрої.'}catch(x){er.textContent=x.st===429?'Забагато спроб, спробуйте пізніше.':(x.message||'Не вдалося надіслати лист')}}
+$('lk-cl').onclick=function(ev){ev.preventDefault();
+  modal('<h2>Відновити з хмари</h2><label>Пошта акаунта<input id="rc-e" type="email" autocapitalize="off" autocomplete="email" inputmode="email"></label><label>Пароль хмарного акаунта<input id="rc-p" type="password" autocomplete="current-password"></label><label>Логін для входу на цьому пристрої<input id="rc-l" autocapitalize="off" autocomplete="username"></label><div class="row"><button class="btn" id="rc-go" type="button">Відновити</button><button class="btn g" id="rc-x" type="button">Скасувати</button></div><p class="err" id="rc-er"></p><p class="note"><a href="#" id="rc-fg">Забули пароль акаунта?</a></p>');
+  $('rc-x').onclick=closeModal;$('rc-fg').onclick=function(e2){e2.preventDefault();clForgot('rc-e','rc-er')};
+  $('rc-go').onclick=async function(){var e=$('rc-e').value.trim().toLowerCase(),p=$('rc-p').value,l=$('rc-l').value.trim(),er=$('rc-er');er.textContent='';
+    if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Перевірте пошту.';return}if(p.length<8){er.textContent='Пароль акаунта: мінімум 8 символів.';return}if(!l){er.textContent='Придумайте логін для цього пристрою.';return}
+    $('rc-go').disabled=true;var w;try{await clAuth('in',e,p);w=await clRow()}catch(x){er.textContent=x.message||'Помилка зв\u2019язку';$('rc-go').disabled=false;return}
+    if(!w){er.textContent='У хмарі для цього акаунта ще немає копії.';$('rc-go').disabled=false;return}
+    closeModal();var vp=await askP('Пароль сейфа цієї копії:',1);if(!vp){return}
+    try{var o=await openVault(JSON.parse(w.blob),vp);localStorage.setItem(LS,w.blob);try{localStorage.setItem(LGK,l)}catch(x){}KEY=o.key;SALT=o.salt;DB=o.db;$('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();toast('Відновлено з хмари');introOnce(false)}
+    catch(x){$('lk-err').textContent='Невірний пароль сейфа.'}}};
+function clRecovery(){var h=location.hash||'';if(h.indexOf('type=recovery')<0)return;var q=new URLSearchParams(h.replace(/^#/,'')),tk=q.get('access_token');try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}if(!tk)return;
+  modal('<h2>Новий пароль акаунта</h2><label>Новий пароль (мінімум 8 символів, не такий, як пароль сейфа)<input id="np-p" type="password" autocomplete="new-password"></label><div class="row"><button class="btn" id="np-go" type="button">Зберегти</button><button class="btn g" id="np-x" type="button">Скасувати</button></div><p class="err" id="np-er"></p>');
+  $('np-x').onclick=closeModal;$('np-go').onclick=async function(){var p=$('np-p').value,er=$('np-er');er.textContent='';if(p.length<8){er.textContent='Пароль: мінімум 8 символів.';return}$('np-go').disabled=true;
+    try{await clReq('/auth/v1/user',{m:'PUT',b:{password:p}},tk);closeModal();toast('Пароль змінено. Увійдіть у хмару з новим паролем.')}catch(x){er.textContent=x.message||'Не вдалося змінити пароль';$('np-go').disabled=false}}}
+if(!window.crypto||!crypto.subtle){document.body.innerHTML='<p style="padding:20px">Для шифрування потрібне безпечне підключення (https).</p>'}else{showLock();clRecovery()}
 })();
 /* --- без «гумового» розтягування сторінки зверху і знизу --- */
 (function(){var x0=0,y0=0;document.addEventListener('touchstart',function(e){if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
