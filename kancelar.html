@@ -549,7 +549,7 @@ async function deliver(file,text,share){var fl=[].concat(file);
 ST.textContent='.ai,.dr{touch-action:pan-y;-webkit-user-select:none;user-select:none}.sd-b{position:absolute;left:100%;top:0;bottom:0;width:'+ACT+'px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-left:1px solid rgba(255,255,255,.12);border-radius:0 12px 12px 0;background:#1b3050;color:#e8891c;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.sd-b svg{width:26px;height:26px;fill:currentColor}.sd-b span{font-size:12px;color:#c9d7ea}.sd-b:active{background:#243d63}';
 document.head.appendChild(ST);
 function mk(r){var b=r.querySelector('.sd-b');if(b)return b;b=document.createElement('button');b.type='button';b.className='sd-b';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg><span>Видалити</span>';r.appendChild(b);return b}
-function setX(r,x,an){r.style.transition=an?'transform .44s cubic-bezier(.2,.85,.25,1.07),opacity .26s':'none';r.style.transform=x?'translateX('+x+'px)':''}
+function setX(r,x,an){r.style.transition=an?'transform .4s cubic-bezier(.22,.9,.3,1),opacity .26s':'none';r.style.transform=x?'translateX('+x+'px)':''}
 function close(r){if(!r)return;setX(r,0,true);r._open=0;if(openR===r)openR=null;setTimeout(function(){if(!r._open){var b=r.querySelector('.sd-b');if(b)b.remove();r.style.position=r._p0||''}},290)}
 function doDel(r){
   if(r.classList.contains('dr')){var bt=r.querySelector('[data-del]');close(r);if(bt)setTimeout(function(){bt.click()},120);return}
