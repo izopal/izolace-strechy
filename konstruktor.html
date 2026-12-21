@@ -413,7 +413,7 @@ function makeArc(items,opt){
   function go(target,ms,silent){cancelAnimationFrame(anim);target=pos+wrapd(target-pos);var from=pos,t0=performance.now();ms=ms||260;
     (function step(now){var k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);pos=from+(target-from)*e;render();
       if(k<1)anim=requestAnimationFrame(step);else{pos=target;render();if(!silent&&opt.onSettle)opt.onSettle(mod(Math.round(target)))}})(t0)}
-  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now();(function st(now){var dt=Math.min(.05,Math.max(0,(now-tp)/1000));tp=now;pos+=v*dt;v*=Math.exp(-1.5*dt);render();if(Math.abs(v)>1)anim=requestAnimationFrame(st);else go(Math.round(pos),420)})(tp)}
+  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now(),t00=tp;(function st(now){var dt=Math.min(.03,Math.max(0,(now-tp)/1000));tp=now;v+=-2*Math.PI*.5*Math.sin(2*Math.PI*pos)*dt;v*=Math.exp(-(1.5+(Math.abs(v)<2.2?3.2:0))*dt);pos+=v*dt;render();if(now-t00<7000&&(Math.abs(v)>.12||Math.abs(pos-Math.round(pos))>.025))anim=requestAnimationFrame(st);else go(Math.round(pos),160)})(tp)}
   D.to=function(i,silent){go(i,240,silent)};D.index=function(){return mod(Math.round(pos))};D.size=render;D.panel=panel;
   panel.addEventListener('pointerdown',function(e){cancelAnimationFrame(anim);drag={x:e.clientX,p0:pos,moved:false,lastX:e.clientX,lastT:performance.now(),v:0,id:e.pointerId}});
   panel.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x;
