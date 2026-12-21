@@ -270,6 +270,27 @@ function save(now){clearTimeout(saveT);var run=async function(){if(!KEY)return;t
   if(now)return run();saveT=setTimeout(run,350)}
 function newDB(){return {v:1,cenik:{lists:[],items:[]},struktura:{},firmy:[],faktury:[],pom:{zaznamy:[]},nast:{splatnost:14,dph:'Neplátce DPH',platba:'Převodem',ks:'308',dod:0},kalk:{radky:[],firma:'',cenik:'',akce:'',sleva:0,prirazka:0}}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+/*cloud*/
+var SBU='https://tfcqnzjbznhstmvaszev.supabase.co',SBK='sb_publishable_Tr7OhpocVX8v1sH6y1rdAw_s1VxsO1q',CLK='izo_cloud_v1';
+function clGet(){try{return JSON.parse(localStorage.getItem(CLK)||'null')}catch(e){return null}}
+function clSet(o){try{if(o)localStorage.setItem(CLK,JSON.stringify(o));else localStorage.removeItem(CLK)}catch(e){}}
+async function clReq(path,o,tok){o=o||{};var h={apikey:SBK,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;if(o.h)for(var k in o.h)h[k]=o.h[k];
+  var r=await fetch(SBU+path,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined}),t=await r.text(),j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){var er=new Error((j&&(j.msg||j.error_description||j.message||j.error))||('HTTP '+r.status));er.st=r.status;throw er}return j}
+function clStore(j,email){var u=j.user||{};clSet({email:email||u.email,uid:u.id||(clGet()||{}).uid,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000})}
+async function clTok(){var c=clGet();if(!c)throw new Error('Спочатку увійдіть у хмару');if(c.exp>Date.now()+60000)return c;
+  try{var j=await clReq('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:c.rt}});clStore(j,c.email);return clGet()}catch(e){clSet(null);throw new Error('Сеанс завершився, увійдіть знову')}}
+async function clAuth(mode,email,pw){var j;
+  if(mode==='up'){try{j=await clReq('/auth/v1/signup',{m:'POST',b:{email:email,password:pw}})}catch(e){if(e.st===422||/already/i.test(e.message))throw new Error('Такий акаунт уже є: натисніть «Увійти»');throw e}
+    if(!j||!j.access_token){throw new Error('Акаунт створено, але потрібне підтвердження пошти. Вимкніть Confirm email на сервері або підтвердьте лист.')}}
+  else{try{j=await clReq('/auth/v1/token?grant_type=password',{m:'POST',b:{email:email,password:pw}})}catch(e){if(e.st===400||e.st===401)throw new Error('Невірна пошта або пароль');throw e}}
+  clStore(j,email)}
+async function clPush(){await save(true);var v=localStorage.getItem(LS);if(!v)throw new Error('Немає даних для відправки');var c=await clTok();
+  await clReq('/rest/v1/vaults?on_conflict=user_id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{user_id:c.uid,blob:v,updated_at:new Date().toISOString()}},c.at)}
+async function clRow(){var c=await clTok(),r=await clReq('/rest/v1/vaults?select=blob,updated_at',{},c.at);return r&&r[0]||null}
+async function clDelData(){var c=await clTok();await clReq('/rest/v1/vaults?user_id=eq.'+encodeURIComponent(c.uid),{m:'DELETE',h:{Prefer:'return=minimal'}},c.at)}
+async function clDelAcc(){var c=await clTok();await clReq('/rest/v1/rpc/delete_my_account',{m:'POST',b:{}},c.at)}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},3200)}
 function num(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null}
 function gpct(n){var v=(n||0)/GB*100,a=Math.abs(v),r=a<10?Math.round(v*10)/10:Math.round(v);return String(r).replace('-','−').replace('.',',')+' %'}
@@ -1407,6 +1428,7 @@ function rDat(m){var c=function(a){return a.length};
   '<div class="card"><h3 style="margin-top:0">Де завантажувати файли</h3><p class="note">Швидкі завантаження тепер у розділах, кнопка «Дії» → стрілка вгору: «Аналіт.» → Ринок (ринкові ціни), «Ціни» → Прайс (оновити ціни), «Архів» → Розпис (старі фактури). Тут залишились Excel, резервна копія і Viber.</p></div>'+
   '<div class="card"><h3 style="margin-top:0">Гостьовий доступ</h3><p class="note" id="g-st"></p><div id="g-l"></div><div class="row"><button class="btn g" id="g-on" type="button">+ Додати гостя</button><button class="btn g" id="g-fl" type="button">Файл для гостя</button></div></div>'+
   '<div class="card"><h3 style="margin-top:0">Вхід через Face ID</h3><p class="note" id="bio-st"></p><button class="btn g" id="bio-b" type="button"></button></div>'+
+  '<div class="card"><h3 style="margin-top:0">Хмара</h3><p class="note" id="cl-st"></p><div class="row" id="cl-r"></div><p class="note">Дані йдуть у хмару вже зашифровані паролем сейфа, сервер їх прочитати не може. Забули пароль сейфа: дані не відновити. Пароль хмарного акаунта має відрізнятися від пароля сейфа.</p></div>'+
   '<div class="card"><h3 style="margin-top:0">Резервна копія</h3><p class="note">Файл зашифрований вашим паролем. Робіть копію регулярно і зберігайте в «Файли» або iCloud. Дані живуть лише в цьому браузері; iOS може стерти їх, якщо сайт довго не відкривати.</p><div class="row"><button class="btn" id="d-bk" type="button">Зберегти копію</button><label class="btn g" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:16px;color:var(--fg)">Відновити<input id="d-rs" type="file" accept=".json" hidden></label></div><p class="note" id="d-st"></p></div>'+
   '<div class="card"><h3 style="margin-top:0">Налаштування</h3><div class="g2"><label>Строк сплати за замовчуванням, днів<input id="s-sp" type="number" value="'+DB.nast.splatnost+'"></label><label>Конст. символ<input id="s-ks" value="'+esc(DB.nast.ks)+'"></label></div><div class="row" style="margin-top:12px"><button class="btn g" id="d-pw" type="button">Змінити пароль</button><button class="btn r" id="d-wipe" type="button">Стерти всі дані</button></div></div>';
   $('s-sp').oninput=function(){DB.nast.splatnost=num(this.value)||14;save()};$('s-ks').oninput=function(){DB.nast.ks=this.value;save()};
@@ -1427,6 +1449,25 @@ function rDat(m){var c=function(a){return a.length};
       return '<div style="margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(0,8,24,.35)"><div style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">'+h+'</div>'+(ph.length?'<div class="row" style="margin-top:8px">'+ph.map(function(d){return '<a class="btn g s" href="tel:'+esc(d)+'">Дзвінок '+esc(d)+'</a>'+(d[0]==='+'?'<a class="btn g s" href="viber://chat?number='+encodeURIComponent(d)+'">Viber</a>':'')}).join('')+'</div>':'<div class="note" style="margin-top:6px">Телефону в тексті немає. Напиши автору в групі.</div>')+'</div>'}).join(''):'<p class="note">Нічого схожого не знайдено. Перевір, чи вставлено текст повністю.</p>'};
   $('d-bk').onclick=async function(){await save(true);var v=localStorage.getItem(LS);deliver(new File([v],'Kancelar-zaloha-'+today()+'.json',{type:'application/json'}),'Záloha',false);localStorage.setItem('izo_lastbk',today());rDat($('main'))};
   $('d-rs').onchange=async function(){var f=this.files[0];if(!f)return;if(!await askC('Відновити з копії? Поточні дані буде замінено (потрібен пароль з копії).','Відновити',1))return;var pw=await askP('Пароль з цієї копії:',1);if(!pw)return;try{var v=JSON.parse(await f.text()),o=await openVault(v,pw);KEY=o.key;SALT=o.salt;DB=o.db;await save(true);toast('Відновлено');render()}catch(e){toast('Невірний пароль або файл')}};
+
+  var clBusy=0,clRun=async function(f,ok){if(clBusy)return;clBusy=1;try{await f();if(ok)toast(ok)}catch(e){toast(e.message||'Помилка зв\u2019язку')}clBusy=0;clDraw()};
+  function clDraw(){var c=clGet(),st=$('cl-st'),r=$('cl-r');if(!st||!r)return;
+    if(!c){st.textContent='Не ввійшли. Хмара потрібна, щоб мати дані на кількох пристроях.';r.innerHTML='<button class="btn" id="cl-in" type="button">Увійти або створити акаунт</button>';$('cl-in').onclick=clForm;return}
+    st.textContent='Акаунт: '+c.email+'. Копія в хмарі: перевіряю…';
+    r.innerHTML='<button class="btn" id="cl-up" type="button">Надіслати в хмару</button><button class="btn g" id="cl-dn" type="button">Завантажити</button><button class="btn g" id="cl-out" type="button">Вийти</button><button class="btn g" id="cl-dd" type="button">Видалити з хмари</button><button class="btn g" id="cl-da" type="button">Видалити акаунт</button>';
+    clRow().then(function(w){var e=$('cl-st');if(e)e.textContent='Акаунт: '+c.email+'. '+(w?'Копія в хмарі від '+new Date(w.updated_at).toLocaleString('uk-UA',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':'У хмарі ще немає копії.')}).catch(function(){var e=$('cl-st');if(e)e.textContent='Акаунт: '+c.email+'. Не вдалося перевірити хмару.'});
+    $('cl-up').onclick=function(){clRun(async function(){var w=await clRow();if(w&&!await askC('У хмарі вже є копія. Замінити її поточними даними з цього пристрою?','Замінити',1))return;await clPush()},'Надіслано в хмару')};
+    $('cl-dn').onclick=function(){clRun(async function(){var w=await clRow();if(!w){toast('У хмарі ще немає копії');return}if(!await askC('Замінити дані на цьому пристрої копією з хмари? Потрібен пароль сейфа, яким її зашифровано.','Завантажити',1))return;var pw=await askP('Пароль сейфа цієї копії:',1);if(!pw)return;var o;try{o=await openVault(JSON.parse(w.blob),pw)}catch(e){toast('Невірний пароль сейфа');return}KEY=o.key;SALT=o.salt;DB=o.db;await save(true);toast('Завантажено з хмари');render()})};
+    $('cl-out').onclick=function(){clSet(null);clDraw();toast('Вийшли з хмари')};
+    $('cl-dd').onclick=function(){clRun(async function(){if(!await askC('Видалити копію з хмари? Дані на цьому пристрої залишаться.','Видалити',1))return;await clDelData()},'Копію з хмари видалено')};
+    $('cl-da').onclick=function(){clRun(async function(){if(!await askC('Видалити хмарний акаунт разом з копією? Дані на цьому пристрої залишаться.','Видалити',1))return;try{await clDelAcc()}catch(e){if(e.st===404)throw new Error('Видалення акаунта ще не налаштовано на сервері');throw e}clSet(null);toast('Акаунт видалено')})}}
+  function clForm(){modal('<h2>Хмарний акаунт</h2><label>Пошта<input id="cl-e" type="email" autocapitalize="off" autocomplete="email" inputmode="email"></label><label>Пароль акаунта (мінімум 8 символів, не такий, як пароль сейфа)<input id="cl-p" type="password" autocomplete="current-password"></label><div class="row"><button class="btn" id="cl-si" type="button">Увійти</button><button class="btn g" id="cl-su" type="button">Створити акаунт</button><button class="btn g" id="cl-x" type="button">Скасувати</button></div><p class="err" id="cl-er"></p>');
+    $('cl-x').onclick=closeModal;
+    var go=async function(mode){var e=$('cl-e').value.trim().toLowerCase(),p=$('cl-p').value,er=$('cl-er');er.textContent='';if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Перевірте пошту.';return}if(p.length<8){er.textContent='Пароль: мінімум 8 символів.';return}
+      try{await openVault(JSON.parse(localStorage.getItem(LS)),p);er.textContent='Пароль акаунта має відрізнятися від пароля сейфа.';return}catch(x){}
+      $('cl-si').disabled=$('cl-su').disabled=true;try{await clAuth(mode,e,p);closeModal();clDraw();toast(mode==='up'?'Акаунт створено':'Ви увійшли')}catch(x){er.textContent=x.message||'Помилка зв\u2019язку';$('cl-si').disabled=$('cl-su').disabled=false}};
+    $('cl-si').onclick=function(){go('in')};$('cl-su').onclick=function(){go('up')}}
+  clDraw();
   var bs=function(){var on=!!bioRec();$('bio-st').textContent=bioSupported()?(on?'Увімкнено: вхід за Face ID.':'Вимкнено. Увімкніть, щоб не вводити пароль.'):'Цей браузер не підтримує Face ID для входу.';$('bio-b').textContent=on?'Вимкнути Face ID':'Увімкнути Face ID';$('bio-b').disabled=!bioSupported()};bs();
   function gl(){if(DB.guest){(DB.guests=DB.guests||[]).push({login:'test',salt:DB.guest.salt,raw:DB.guest.raw});delete DB.guest}return DB.guests||(DB.guests=[])}
   function gs(){var G=gl();$('g-st').textContent=G.length?'Перегляд усього: бачить усі розділи з сумами, нічого змінити не може. Обмежений: калькулятор, фактури, аналітика у відсотках, ціни. Вхід без Face ID.':'Немає гостей. Гість входить зі своїм логіном і паролем, без Face ID.';
