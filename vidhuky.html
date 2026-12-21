@@ -139,6 +139,12 @@ a.c.m{border-color:var(--blu)}
 .ab1.fl{background:#ef9444}.ab1.dl{background:#ea4a47}
 .it.on{border-color:#ef9444}
 .flg{display:inline-flex;vertical-align:middle;margin-left:6px;color:#ef9444}.flg svg{width:18px;height:18px;fill:currentColor}
+.box label.lp{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lp .pen{width:34px;height:34px;border-radius:10px}
+[readonly]{pointer-events:none;-webkit-user-select:none;user-select:none}
+#tpsw textarea,#tpsw textarea[readonly]{min-height:46px;overflow:hidden}
+input[readonly]{background:#0e1d31;color:#c9d7ea;border-color:transparent}
+input:not([readonly]):focus,textarea:not([readonly]):focus{outline:none}
 </style>
 </head>
 <body>
@@ -166,11 +172,11 @@ a.c.m{border-color:var(--blu)}
     <div class="rw" id="tpt"><button class="g2 s" type="button" data-t="job">Вакансія</button><button class="g2" type="button" data-t="tender">Тендер</button><button class="g2" type="button" data-t="order">Замовлення</button></div>
     <div class="dots" id="tpdots" style="margin:12px 0 8px"><i class="on"></i><i></i><span>1 / 2</span></div>
     <div class="sw" id="tpsw">
-      <div class="box" id="tpb1"><div class="bh"><b>SMS</b><button class="pen" type="button" data-pen="1" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>
+      <div class="box" id="tpb1"><div class="bh"><b>SMS</b><button class="pen" type="button" data-pen="tp-sms" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>
         <textarea id="tp-sms" readonly></textarea></div>
-      <div class="box" id="tpb2"><div class="bh"><b>Лист</b><button class="pen" type="button" data-pen="2" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button></div>
-        <label for="tp-subj">Тема</label><textarea id="tp-subj" readonly style="min-height:60px"></textarea>
-        <label for="tp-body">Текст</label><textarea id="tp-body" readonly style="min-height:220px"></textarea></div>
+      <div class="box" id="tpb2"><div class="bh"><b>Лист</b></div>
+        <label for="tp-subj">Тема</label><textarea id="tp-subj" readonly></textarea>
+        <label for="tp-body">Текст</label><textarea id="tp-body" readonly></textarea></div>
     </div>
     <p class="hint">Підставляється автоматично: {назва} (оголошення), {підпис} (ім’я й телефон), {візитка} (вся візитка). Щоб змінити текст, натисніть олівець.</p>
     <div class="rw"><button class="g2" type="button" id="tp-reset">Скинути цей тип до стандартного</button><span class="ok" id="tp-ok"></span></div>
@@ -305,13 +311,20 @@ $('list').addEventListener('click',function(e){
 document.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('#list'))closeRows(null)});
 
 var TT='job';
-function tpFill(){var t=tpl(TT);$('tp-sms').value=t.sms;$('tp-subj').value=t.subj;$('tp-body').value=t.body}
+function tpFill(){var t=tpl(TT);$('tp-sms').value=t.sms;$('tp-subj').value=t.subj;$('tp-body').value=t.body;['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))})}
 function tpSave(){TPL[TT]=TPL[TT]||{};TPL[TT].sms=$('tp-sms').value;TPL[TT].subj=$('tp-subj').value;TPL[TT].body=$('tp-body').value;try{localStorage.setItem('ohl_tpl',JSON.stringify(TPL))}catch(e){}}
 ['tp-sms','tp-subj','tp-body'].forEach(function(i){$(i).addEventListener('input',tpSave)});
-function tpEdit(n,on){var ids=n==='1'?['tp-sms']:['tp-subj','tp-body'];ids.forEach(function(i){$(i).readOnly=!on});var b=document.querySelector('[data-pen="'+n+'"]');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати');if(on){try{$(ids[0]).focus()}catch(e){}}else{ids.forEach(function(i){try{$(i).blur()}catch(e){}})}}
-Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-pen');tpEdit(n,!b.classList.contains('on'))})});
+var PENH='<button class="pen" type="button" data-pen="%s" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/><path class="pc" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button>';
+var LOCKS=['tp-sms','tp-subj','tp-body','f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
+function tgrow(el){if(el.tagName!=='TEXTAREA')return;el.style.height='auto';if(el.offsetParent!==null)el.style.height=(el.scrollHeight+2)+'px'}
+function lockEl(id,on){var el=$(id),b=document.querySelector('[data-pen="'+id+'"]');el.readOnly=!on;if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати')}if(on){try{el.focus()}catch(e){}}else{try{el.blur()}catch(e){}}tgrow(el)}
+LOCKS.forEach(function(id){var el=$(id);el.readOnly=true;
+  if(!document.querySelector('[data-pen="'+id+'"]')){var lb=document.querySelector('label[for="'+id+'"]');if(lb){lb.classList.add('lp');var sp=document.createElement('span');sp.textContent=lb.textContent;lb.textContent='';lb.appendChild(sp);var tmp=document.createElement('div');tmp.innerHTML=PENH.replace('%s',id);lb.appendChild(tmp.firstChild)}}});
+Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-pen');lockEl(id,!b.classList.contains('on'))})});
+function lockAll(){LOCKS.forEach(function(id){if(!$(id).readOnly)lockEl(id,false)})}
+['tp-sms','tp-subj','tp-body'].forEach(function(i){$(i).addEventListener('input',function(){tgrow($(i))})});
 $('tpsw').addEventListener('scroll',function(){var o=$('tpsw'),w=o.firstElementChild.offsetWidth+12,i=o.scrollLeft+o.clientWidth>=o.scrollWidth-4?1:Math.round(o.scrollLeft/w);$('tpdots').innerHTML='<i'+(i===0?' class="on"':'')+'></i><i'+(i===1?' class="on"':'')+'></i><span>'+(i+1)+' / 2</span>'},{passive:true});
-$('tpt').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-t');if(!t)return;tpEdit('1',false);tpEdit('2',false);TT=t;Array.prototype.forEach.call($('tpt').children,function(b){b.classList.toggle('s',b.getAttribute('data-t')===t)});tpFill()});
+$('tpt').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-t');if(!t)return;lockAll();TT=t;Array.prototype.forEach.call($('tpt').children,function(b){b.classList.toggle('s',b.getAttribute('data-t')===t)});tpFill()});
 $('tp-reset').addEventListener('click',function(){delete TPL[TT];try{localStorage.setItem('ohl_tpl',JSON.stringify(TPL))}catch(e){}tpFill();$('tp-ok').textContent='Скинуто';setTimeout(function(){$('tp-ok').textContent=''},2000)});
 var FIELDS=['f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
 try{FIELDS.forEach(function(i){var v=localStorage.getItem('ohl_'+i);if(v!==null)$(i).value=v})}catch(e){}
@@ -350,6 +363,7 @@ function tab(n){
   $('bar').hidden=$('L').hidden||n!=='list';
   $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
   if(n==='list')lrefresh();
+  if(n==='tp')['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))});
 }
 $('tabs').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-p');if(t)tab(t)});
 $('nx2').addEventListener('click',function(){if(!$('next').disabled)$('next').click()});
