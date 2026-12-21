@@ -82,8 +82,7 @@ details summary{cursor:pointer;font-weight:700}
 #tabs,#bar{display:none!important}
 .dockrow{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:20;display:flex;gap:10px}
 .dockrow{gap:8px;align-items:center}
-#dock::before{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(14,29,49,0),#0e1d31 62%)}
-.dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:82px;min-width:124px;padding:4px 14px 6px;border:0;border-radius:16px;background:transparent;color:#8fb0dc;box-shadow:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;font:400 20px/1 'Marck Script','Snell Roundhand','Segoe Script','Brush Script MT',cursive;letter-spacing:.07em;text-shadow:-1px -1px 0 rgba(255,255,255,.22),1.5px 2px 1.2px rgba(0,6,20,.8)}
+.dk{min-width:150px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:82px;min-width:124px;padding:4px 14px 6px;border:0;border-radius:16px;background:transparent;color:#8fb0dc;box-shadow:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;font:400 20px/1 'Marck Script','Snell Roundhand','Segoe Script','Brush Script MT',cursive;letter-spacing:.07em;text-shadow:-1px -1px 0 rgba(255,255,255,.22),1.5px 2px 1.2px rgba(0,6,20,.8)}
 .dk svg{width:40px;height:40px;fill:currentColor;flex:none;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.22)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.8))}
 .dk[aria-expanded=true],.dk:active{color:#6f93c4;background:rgba(0,8,24,.3);box-shadow:inset 2px 3px 6px rgba(0,6,20,.75),inset -1px -1px 2px rgba(255,255,255,.12)}
 .dk[aria-expanded=true]::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px rgba(232,137,28,.8)}
@@ -170,8 +169,7 @@ a.c.m{border-color:var(--blu)}
 
 <div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді список очиститься</span><button class="go" id="done" type="button">Готово</button></div></div>
 <div class="dockrow" id="dock">
-  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
-  <button class="dk" id="bAct" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Дії</span><b class="bd0" id="bAb" hidden></b></button>
+  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span><b class="bd0" id="bAb" hidden></b></button>
 </div>
 <div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
 
@@ -498,21 +496,21 @@ var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візит
 var ACTS=[['up','Оновити'],['nx','Далі'],['cl','Очистити']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var actTiles=ACTS.map(function(x){return mkTile('a-'+x[0],x[0],x[1])});
-var clArm=0,clT=0;
-var arcS=makeArc(secTiles,{start:0,onSettle:function(i){tab(SEC[i][0])},onTap:function(i){tab(SEC[i][0])}});
-var arcA=makeArc(actTiles,{start:0,onTap:function(i){
-  var k=ACTS[i][0];
+var allTiles=secTiles.concat(actTiles),NS=SEC.length,clArm=0,clT=0;
+var arcS=makeArc(allTiles,{start:0,onSettle:function(i){if(i<NS)tab(SEC[i][0])},onTap:function(i){
+  if(i<NS){tab(SEC[i][0]);return}
+  var j=i-NS,k=ACTS[j][0];
   if(k==='up'){tab('list');$('bUpd').click()}
   else if(k==='nx'){if($('next').disabled)return false;tab('list');$('next').click()}
   else{
-    if(!clArm){clArm=1;actTiles[i].querySelector('span').textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;actTiles[i].querySelector('span').textContent='Очистити'},3000);return false}
-    clArm=0;clearTimeout(clT);actTiles[i].querySelector('span').textContent='Очистити';
+    var sp=allTiles[i].querySelector('span');
+    if(!clArm){clArm=1;sp.textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;sp.textContent='Очистити'},3000);return false}
+    clArm=0;clearTimeout(clT);sp.textContent='Очистити';
     items=[];sel={};fresh={};save();render();tab('list');gst('Список очищено');
   }}});
-var bSecEl=$('bSec'),bActEl=$('bAct'),bAb=$('bAb');
-bSecEl.addEventListener('click',function(){arcS.to(SEC.map(function(x){return x[0]}).indexOf(TABN),true);arcS.open(bSecEl)});
-bActEl.addEventListener('click',function(){arcA.open(bActEl)});
-window.addEventListener('resize',function(){arcS.size();arcA.size()});
+var bSecEl=$('bSec'),bAb=$('bAb');
+bSecEl.addEventListener('click',function(){arcS.to(Math.max(0,SEC.map(function(x){return x[0]}).indexOf(TABN)),true);arcS.open(bSecEl)});
+window.addEventListener('resize',function(){arcS.size()});
 function dockUi(){
   if(!bAb)return;
   var n=Object.keys(sel).filter(function(k){return sel[k]}).length;
