@@ -39,7 +39,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .m{color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
 .vd{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f5a94a;vertical-align:middle}
 .hs{font-size:12px;color:var(--mut);margin-left:6px}.hs.un{color:#f5a94a}
-.ds{color:#c9d7ea;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
+.bd{position:relative}
+.xp{position:absolute;top:-8px;right:-10px;width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:#e8891c;-webkit-tap-highlight-color:transparent}
+.xp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.it.ex .xp svg{transform:rotate(180deg)}
+body.selm .xp{display:none}
+.dsw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.it.ex .dsw{grid-template-rows:1fr}
+.dsw>.ds{min-height:0;overflow:hidden;color:#c9d7ea;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.it.ex .dsw>.ds{padding-top:8px}
+.ds .no{color:var(--mut);font-style:italic}
+@media(prefers-reduced-motion:reduce){.dsw,.xp svg{transition:none}}
 .cl{color:#e0907c;font-weight:600}
 .m a{color:#8fb0dc}
 .x{flex:none;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:4px 6px}
@@ -251,7 +261,7 @@ body.selm #dock{display:none!important}
 <script>
 (function(){
 var KEY='ohl_items',TL={job:'Вакансія',tender:'Тендер',order:'Замовлення'};
-var items=[],sel={},fresh={},chk={},selm=false;
+var items=[],sel={},fresh={},chk={},selm=false,xo={};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){items=[]}
@@ -300,12 +310,12 @@ function render(){
   items.forEach(function(it,ix){
     var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date,it.rate].filter(Boolean).join(' · ');
     h+='<div class="row" data-ix="'+ix+'"><div class="acts"><button type="button" class="ab1 fl" data-flag="'+ix+'">'+FLAG+'<span>'+(sel[ix]?'Зняти':'Мітка')+'</span></button><button type="button" class="ab1 dl" data-d="'+ix+'">'+TRASH+'<span>Видалити</span></button></div>'
-     +'<div class="it'+(sel[ix]?' on':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
+     +'<div class="it'+(sel[ix]?' on':'')+(xo[it.k]?' ex':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><button type="button" class="xp" data-xp="'+ix+'" aria-label="Короткий опис" aria-expanded="'+(xo[it.k]?'true':'false')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
      +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
-     +(it.desc?'<div class="ds">'+esc(it.desc)+'</div>':'')
+     +'<div class="dsw"><div class="ds">'+(it.desc?esc(it.desc):'<span class="no">Опису ще немає. З’явиться в новому звіті.</span>')+'</div></div>'
      +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
-     +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · не з відомих сайтів, перевірте адресу')+'</span></div>'})()
+     +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span></div>'})()
      +'</div></div></div>';
   });
   $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Оновити» у меню внизу.</div>';
@@ -361,6 +371,8 @@ $('list').addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clie
 function endDrag(){if(!dr)return;var d=dr;dr=null;if(!d.mv)return;d.r._nc=true;setTimeout(function(){d.r._nc=false},0);var x=d.cx==null?d.b:d.cx;if(x<-ACTW/2){d.r.classList.add('open');setRow(d.r,-ACTW,true);openRow=d.r}else{d.r.classList.remove('open');setRow(d.r,0,true);openRow=null;setTimeout(function(){if(!d.r.classList.contains('open'))d.r.classList.remove('rv')},260)}}
 $('list').addEventListener('pointerup',endDrag);$('list').addEventListener('pointercancel',endDrag);
 $('list').addEventListener('click',function(e){
+  var xp=e.target.closest&&e.target.closest('[data-xp]');
+  if(xp){var xr=xp.closest('.row'),xi=+xp.getAttribute('data-xp'),xk=items[xi]&&items[xi].k,it2=xr.querySelector('.it');var on=!it2.classList.contains('ex');it2.classList.toggle('ex',on);xp.setAttribute('aria-expanded',on?'true':'false');if(xk){if(on)xo[xk]=1;else delete xo[xk]}setTimeout(lrefresh,60);setTimeout(lrefresh,300);return}
   var fl=e.target.closest&&e.target.closest('[data-flag]');
   if(fl){var ix=fl.getAttribute('data-flag');sel[ix]=!sel[ix];if(!sel[ix])delete sel[ix];render();return}
   var dl=e.target.closest&&e.target.closest('[data-d]');
