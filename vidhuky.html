@@ -511,19 +511,22 @@ var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візит
 var ACTS=[['up','Оновити'],['cl','Очистити']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var actTiles=ACTS.map(function(x){return mkTile('a-'+x[0],x[0],x[1])});
-var allTiles=secTiles.concat(actTiles),NS=SEC.length,clArm=0,clT=0;
-var arcS=makeArc(allTiles,{start:0,onSettle:function(i){if(i<NS)tab(SEC[i][0])},onTap:function(i){
-  if(i<NS){tab(SEC[i][0]);return}
-  var j=i-NS,k=ACTS[j][0];
-  if(k==='up'){tab('list');$('bUpd').click()}
-  else{
-    var sp=allTiles[i].querySelector('span');
-    if(!clArm){clArm=1;sp.textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;sp.textContent='Очистити'},3000);return false}
-    clArm=0;clearTimeout(clT);sp.textContent='Очистити';
-    items=[];sel={};fresh={};save();render();tab('list');gst('Список очищено');
-  }}});
+var allTiles=[actTiles[0]].concat(secTiles,[actTiles[1]]),firstOpen=1,clArm=0,clT=0;
+function tileId(i){return allTiles[i].id}
+var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){
+  var id=tileId(i);firstOpen=0;
+  if(id.indexOf('s-')===0){tab(id.slice(2));return}
+  if(id==='a-up'){tab('list');$('bUpd').click();return}
+  var sp=allTiles[i].querySelector('span');
+  if(!clArm){clArm=1;sp.textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;sp.textContent='Очистити'},3000);return false}
+  clArm=0;clearTimeout(clT);sp.textContent='Очистити';
+  items=[];sel={};fresh={};save();render();tab('list');gst('Список очищено');
+}});
 var bSecEl=$('bSec'),bAb=$('bAb');
-bSecEl.addEventListener('click',function(){arcS.to(Math.max(0,SEC.map(function(x){return x[0]}).indexOf(TABN)),true);arcS.open(bSecEl)});
+bSecEl.addEventListener('click',function(){
+  var id=firstOpen?'a-up':'s-'+TABN,k=0;
+  allTiles.forEach(function(t,i){if(t.id===id)k=i});
+  arcS.to(k,true);arcS.open(bSecEl)});
 window.addEventListener('resize',function(){arcS.size()});
 function dockUi(){
   if(!bAb)return;
