@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izolace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#12263f">
 <style>
 :root{--bg:#12263f;--bg2:#1b3050;--ink:#f3f6fa;--mut:#9fb0c6;--acc:#e8891c;--blu:#3b7dd8;--grn:#1f9d55;--ln:rgba(255,255,255,.12)}
@@ -94,6 +96,7 @@ details summary{cursor:pointer;font-weight:700}
 
 :root{--btn:66px;--ih:60px}
 #tabs,#bar{display:none!important}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom,0px));z-index:19;pointer-events:none;background:linear-gradient(to top,#12263f 40%,rgba(18,38,63,0))}
 .dockrow{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:20;display:flex;gap:10px}
 .dockrow{gap:8px;align-items:center}
 .dk{min-width:150px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:82px;min-width:124px;padding:4px 14px 6px;border:0;border-radius:16px;background:transparent;color:#8fb0dc;box-shadow:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;font:400 20px/1 'Marck Script','Snell Roundhand','Segoe Script','Brush Script MT',cursive;letter-spacing:.07em;text-shadow:-1px -1px 0 rgba(255,255,255,.22),1.5px 2px 1.2px rgba(0,6,20,.8)}
@@ -829,5 +832,6 @@ window.fxReveal=function(list){if(!window.IntersectionObserver)return;var io=new
 })();
 try{[].forEach.call(document.querySelectorAll('[id^="pn-"]'),function(p){window.fxPanel&&fxPanel(p)});
 window.fxIn&&fxIn(document.querySelectorAll('#list .row'),{max:6})}catch(e){}</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>
