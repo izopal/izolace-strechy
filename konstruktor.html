@@ -450,7 +450,27 @@ function cleanOff(){if(!OFF.length)return;var R=getRuns();
     function meets(L){return OFF.some(function(g){return g.o!==f.o&&g.line===L&&g.a<=c&&c<=g.b})}
     if(f.b<r.b&&meets(r.b+1))f.b=r.b;if(f.a>r.a&&meets(r.a))f.a=r.a;
     return f.a<=f.b})}
-function touch(){crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
+/* části střechy blíž než 3 m (1–3 buňky) se spojí do jedné: mezera se vyplní; dál = samostatné střechy */
+function bridgeGaps(){
+  var N=GW*GH,total=0,MAXG=3;
+  for(var pass=0;pass<4;pass++){
+    var lab=new Int32Array(N),n=0,st=[];
+    for(var c=0;c<N;c++){if(roof[c]!==1||lab[c])continue;n++;lab[c]=n;st.length=0;st.push(c);
+      while(st.length){var q=st.pop(),qi=q%GW,qj=(q/GW)|0;
+        if(qi>0&&roof[q-1]===1&&!lab[q-1]){lab[q-1]=n;st.push(q-1)}
+        if(qi<GW-1&&roof[q+1]===1&&!lab[q+1]){lab[q+1]=n;st.push(q+1)}
+        if(qj>0&&roof[q-GW]===1&&!lab[q-GW]){lab[q-GW]=n;st.push(q-GW)}
+        if(qj<GH-1&&roof[q+GW]===1&&!lab[q+GW]){lab[q+GW]=n;st.push(q+GW)}}}
+    if(n<2)break;
+    var fill=[];
+    for(var j=0;j<GH;j++){var last=-1;for(var i=0;i<GW;i++){var k=ix(i,j);
+      if(roof[k]===1){if(last>=0&&i-last-1>=1&&i-last-1<=MAXG&&lab[ix(last,j)]!==lab[k])for(var x=last+1;x<i;x++)fill.push(ix(x,j));last=i}}}
+    for(var i2=0;i2<GW;i2++){var last2=-1;for(var j2=0;j2<GH;j2++){var k2=ix(i2,j2);
+      if(roof[k2]===1){if(last2>=0&&j2-last2-1>=1&&j2-last2-1<=MAXG&&lab[ix(i2,last2)]!==lab[k2])for(var y=last2+1;y<j2;y++)fill.push(ix(i2,y));last2=j2}}}
+    if(!fill.length)break;
+    var added=0;fill.forEach(function(f){if(roof[f]!==1){roof[f]=1;added++}});total+=added;if(!added)break}
+  return total}
+function touch(){var bg=bridgeGaps();if(bg&&typeof toast==='function')toast(Lg('Mezera do 3 m mezi částmi střechy vyplněna ('+bg+' m²).','Проміжок до 3 м між частинами даху заповнено ('+bg+' м²).'));crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
 function bbox(){var a=1e9,b=1e9,c=-1,d=-1;for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){if(i<a)a=i;if(i>c)c=i;if(j<b)b=j;if(j>d)d=j}return c<0?null:{i0:a,j0:b,i1:c,j1:d}}
 var NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function canMove(ci,cj,dx,dy){var ni=ci+dx,nj=cj+dy;if(!inRoof(ni,nj))return false;return dx===0||dy===0||(inRoof(ci+dx,cj)&&inRoof(ci,cj+dy))}
