@@ -452,12 +452,13 @@ $('f-auto').checked=AUTO;
 $('f-auto').addEventListener('change',function(){try{localStorage.setItem('ohl_auto',this.checked?'1':'0')}catch(e){}});
 $('f-cid').addEventListener('input',ui);
 /* повернення з Google */
+var BG=false;try{BG=window.top!==window&&location.search.indexOf('bg=1')>=0}catch(e){BG=true}
 var RET=null;
 (function(){
-  var h=location.hash||'';var m=/state=(ohlchk|ohl)(&|$)/.exec(h);if(!m)return;
+  var h=location.hash||'';var m=/state=(ohlchk|ohlbg|ohl)(&|$)/.exec(h);if(!m)return;
   var P={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  RET={mode:m[1],tok:P.access_token||'',err:P.error||''};
+  RET={mode:m[1],tok:P.access_token||'',err:P.error||''};if(RET.mode==='ohlbg')BG=true;
   if(RET.tok){TOK=RET.tok;TEXP=Date.now()+((parseInt(P.expires_in,10)||3600)*1000);try{sessionStorage.setItem('ohl_tok',JSON.stringify({t:TOK,e:TEXP}))}catch(e){}}
 })();
 
@@ -534,6 +535,11 @@ function dockUi(){
 }
 
 /* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
+if(BG){load();var pst=function(){try{parent.postMessage({izoPend:PEND},location.origin)}catch(e){}};
+  if(RET){if(RET.tok)checkNew(TOK).then(pst)}
+  else if($('f-cid').value.trim()){if(haveTok())checkNew(TOK).then(pst);else go('ohlbg',true)}
+  return;
+}
 load();items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();render();ui();
 if(location.hash==='#zk'){try{history.replaceState(null,'',location.pathname)}catch(e){}tab('zk')}
 if(RET){
