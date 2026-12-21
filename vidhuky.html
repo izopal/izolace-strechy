@@ -81,11 +81,13 @@ details summary{cursor:pointer;font-weight:700}
 :root{--btn:66px;--ih:60px}
 #tabs,#bar{display:none!important}
 .dockrow{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:20;display:flex;gap:10px}
-.dk{position:relative;display:flex;align-items:center;gap:9px;height:56px;min-width:132px;padding:0 18px;border-radius:16px;border:1.5px solid rgba(255,255,255,.16);background:rgba(27,48,80,.94);color:var(--ink);font:700 17px/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
-.dk svg{width:24px;height:24px;fill:currentColor;flex:none}
-.dk[aria-expanded=true]{box-shadow:inset 2px 3px 6px rgba(0,0,0,.5);color:var(--acc)}
-.dk[aria-expanded=true]::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:2px;background:var(--acc)}
-.bd0{position:absolute;top:-8px;right:-6px;min-width:24px;height:24px;line-height:24px;border-radius:12px;padding:0 7px;background:var(--blu);color:#fff;font-size:13px;font-weight:800;text-align:center}
+.dockrow{gap:8px;align-items:center}
+#dock::before{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(14,29,49,0),#0e1d31 62%)}
+.dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:82px;min-width:124px;padding:4px 14px 6px;border:0;border-radius:16px;background:transparent;color:#8fb0dc;box-shadow:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;font:400 20px/1 'Marck Script','Snell Roundhand','Segoe Script','Brush Script MT',cursive;letter-spacing:.07em;text-shadow:-1px -1px 0 rgba(255,255,255,.22),1.5px 2px 1.2px rgba(0,6,20,.8)}
+.dk svg{width:40px;height:40px;fill:currentColor;flex:none;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.22)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.8))}
+.dk[aria-expanded=true],.dk:active{color:#6f93c4;background:rgba(0,8,24,.3);box-shadow:inset 2px 3px 6px rgba(0,6,20,.75),inset -1px -1px 2px rgba(255,255,255,.12)}
+.dk[aria-expanded=true]::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px rgba(232,137,28,.8)}
+.bd0{position:absolute;top:2px;right:8px;text-shadow:none;font-family:system-ui,-apple-system,sans-serif;min-width:24px;height:24px;line-height:24px;border-radius:12px;padding:0 7px;background:var(--blu);color:#fff;font-size:13px;font-weight:800;text-align:center}
 .bd0[hidden]{display:none}
 .bd0.hot{background:var(--acc);color:#1a1205;animation:pl 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.bd0.hot{animation:none}.arc{transition:none}}
@@ -168,7 +170,7 @@ a.c.m{border-color:var(--blu)}
 
 <div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді список очиститься</span><button class="go" id="done" type="button">Готово</button></div></div>
 <div class="dockrow" id="dock">
-  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
+  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
   <button class="dk" id="bAct" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Дії</span><b class="bd0" id="bAb" hidden></b></button>
 </div>
 <div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
@@ -286,7 +288,7 @@ function tab(n){
   ['list','zk','vz','tp','gm'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
   $('bar').hidden=$('L').hidden||n!=='list';
-  $('secT').textContent=(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
+  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
   if(n==='list')lrefresh();
 }
 $('tabs').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-p');if(t)tab(t)});
