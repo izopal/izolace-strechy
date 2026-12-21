@@ -868,11 +868,15 @@ function fcCard(Y,inn){
   else if(sA>0&&act>=3)base=sA;
   if(!base)return head+'<p class="note" style="margin:0">Замало даних для прогнозу. Потрібні фактури хоча б за 3 місяці.</p></div>';
   var g=0;if(pytd>0&&ytd>0){g=Math.max(-.25,Math.min(.25,ytd/pytd-1))*.5}
-  var mid=base*(1+g),lo=mid*.85,hi=mid*1.15,mx=Math.max(sB,base,hi,1);
+  var UP=(function(){var byK={},lists=(DB.cenik&&DB.cenik.lists)||[],last=lists[lists.length-1],tt=0,den=0,num=0;((DB.cenik&&DB.cenik.items)||[]).forEach(function(i){byK[String(i.kod)]=i});
+    var src=DB.faktury.filter(function(x){return String(x.datum||'').slice(0,4)===Y});if(src.length<2)src=DB.faktury.filter(function(x){return String(x.datum||'').slice(0,4)===py});
+    src.forEach(function(fa){var fm=firmaBy(fa.odb),L=(fm&&fm.cenik)||last;((fa.soupis||fa.radky)||[]).forEach(function(r){if(r.adj||!(r.celkem>0)||!(r.mn>0)||!anaU(r))return;tt+=r.celkem;var it=r.kod&&byK[String(r.kod)],p=it&&it.ceny&&L?it.ceny[L]:null;if(p>0){den+=r.celkem;num+=p*r.mn}})});
+    if(!(tt>0)||den/tt<.3)return null;return {u:Math.max(.85,Math.min(1.35,num/den)),cov:Math.round(den/tt*100)}})();
+  var uf=UP?UP.u:1,mid=base*(1+g)*uf,lo=mid*.85,hi=mid*1.15,mx=Math.max(sB,base,hi,1);
   function bar(l,v,c,t){return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>'+l+'</span><b>'+(v>0?kk(v)+' Kč':'—')+'</b></div><div style="height:12px;border-radius:6px;background:rgba(0,8,24,.4);margin-top:4px"><div style="height:100%;width:'+Math.max(v/mx*100,v>0?2:0).toFixed(1)+'%;border-radius:6px;background:'+c+'"></div></div>'+(t?'<div class="note" style="font-size:12px;margin-top:2px">'+t+'</div>':'')+'</div>'}
   var h=head+'<div style="text-align:center;margin:2px 0 6px"><div style="font-size:28px;font-weight:800;color:var(--amber)">≈ '+kk(mid)+' Kč</div><div class="note" style="font-size:13px">ймовірно від '+kk(lo)+' до '+kk(hi)+' Kč</div></div>';
   h+=(sB>0?bar(py,sB,'#6f8fbd',''):'')+bar(Y,isCur?base:sA,'#8fb3e0',isCur?'оцінка до кінця року':'')+bar(ny,mid,'var(--amber)','прогноз');
-  h+='<p class="note" style="font-size:12px;margin:6px 0 0">Оцінка за вашими фактурами з урахуванням сезону. Це орієнтир, не гарантія.</p>';
+  h+='<p class="note" style="font-size:12px;margin:6px 0 0">Оцінка за вашими фактурами з урахуванням сезону'+(UP?' і нового прайсу: ціни '+(UP.u>=1?'+':'')+((UP.u-1)*100).toFixed(1).replace('.',',')+' % проти виконаних робіт (охоплено '+UP.cov+' % за сумою)':'. Новий прайс не враховано: у фактурах немає розпису робіт з кодами позицій')+'. Це орієнтир, не гарантія.</p>';
   // рекомендації
   var R=[],F=DB.faktury.filter(function(x){return String(x.datum||'').slice(0,4)===Y}),tot=sm(A);
   var late=F.filter(function(x){return stavF(x)==='bad'}),lateS=late.reduce(function(p,x){return p+(x.castka||0)-(x.zaloha||0)},0);
