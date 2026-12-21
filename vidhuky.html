@@ -109,11 +109,15 @@ a.c.m{border-color:var(--blu)}
 .nx2:active{background:rgba(255,255,255,.1)}
 .nx2[hidden]{display:none}
 .nx2{border-color:#e8891c;color:#ffd9a0;background:rgba(232,137,28,.12)}
+.bk.br{display:flex;align-items:center;gap:2px;padding:2px 0;line-height:0;-webkit-tap-highlight-color:transparent}
+.br .ch{width:30px;height:44px;flex:none;fill:none;stroke:#8fb0dc;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.2)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.8))}
+.br .bl{width:96px;aspect-ratio:360/198;background:#3b5f93;-webkit-mask:url(logo-bull.png) center/contain no-repeat;mask:url(logo-bull.png) center/contain no-repeat;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.15)) drop-shadow(1.5px 2px 1.2px rgba(0,6,20,.7))}
+.br:active .ch{stroke:var(--acc)}
 </style>
 </head>
 <body>
 <div class="w" id="L">
-  <div class="hrow"><a class="bk" href="app.html">‹ Головна</a></div>
+  <div class="hrow"><a class="bk br" href="app.html" aria-label="Головна"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></a></div>
   <button class="pill p act" id="bUpd" type="button" hidden>Оновити</button>
   <h1 id="h">Відгуки</h1>
   <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-p="list" aria-selected="true">Список</button><button class="tab" role="tab" data-p="vz" aria-selected="false">Візитка</button><button class="tab" role="tab" data-p="tp" aria-selected="false">Тексти</button><button class="tab" role="tab" data-p="gm" aria-selected="false">Налаштування</button></nav>
@@ -159,7 +163,7 @@ a.c.m{border-color:var(--blu)}
 </div>
 
 <div class="w" id="M" hidden>
-  <button class="bk" id="back" type="button">‹ Назад до списку</button>
+  <button class="bk br" id="back" type="button" aria-label="Назад до списку"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></button>
   <h1>Готові повідомлення</h1>
   <p class="n">Свайпайте вліво-вправо й тапніть SMS або Лист. Текст береться з розділу «Тексти повідомлень».</p>
   <div class="dots" id="dots" hidden></div>
@@ -167,7 +171,7 @@ a.c.m{border-color:var(--blu)}
 </div>
 
 <div class="w" id="P" hidden>
-  <button class="bk" id="pback" type="button">‹ Назад</button>
+  <button class="bk br" id="pback" type="button" aria-label="Назад"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></button>
   <h1>Вставити зі звіту</h1>
   <p class="n">Скопіюйте з Claude блок «@@OHLASY … @@KONEC» з кінця щоденного звіту й вставте сюди.</p>
   <textarea id="pt" style="min-height:220px" placeholder="@@OHLASY&#10;[...]&#10;@@KONEC"></textarea>
