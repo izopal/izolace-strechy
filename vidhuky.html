@@ -746,7 +746,7 @@ function makeArc(items,opt){
   function go(target,ms,silent){cancelAnimationFrame(anim);target=pos+wrapd(target-pos);var from=pos,t0=performance.now();ms=ms||260;
     (function step(now){var k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);pos=from+(target-from)*e;render();
       if(k<1)anim=requestAnimationFrame(step);else{pos=target;render();if(!silent&&opt.onSettle)opt.onSettle(mod(Math.round(target)))}})(t0)}
-  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now();(function st(now){var dt=Math.min(.05,Math.max(0,(now-tp)/1000));tp=now;pos+=v*dt;v*=Math.exp(-3*dt);render();if(Math.abs(v)>1.4)anim=requestAnimationFrame(st);else go(Math.round(pos),300)})(tp)}
+  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now();(function st(now){var dt=Math.min(.05,Math.max(0,(now-tp)/1000));tp=now;pos+=v*dt;v*=Math.exp(-1.5*dt);render();if(Math.abs(v)>1)anim=requestAnimationFrame(st);else go(Math.round(pos),420)})(tp)}
   D.to=function(i,silent){go(i,240,silent)};D.index=function(){return mod(Math.round(pos))};D.size=render;D.panel=panel;
   panel.addEventListener('pointerdown',function(e){cancelAnimationFrame(anim);drag={x:e.clientX,p0:pos,moved:false,lastX:e.clientX,lastT:performance.now(),v:0,id:e.pointerId}});
   panel.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x;
@@ -755,7 +755,7 @@ function makeArc(items,opt){
     var now=performance.now(),dt=Math.max(1,now-drag.lastT);drag.v=.8*drag.v+.2*(-(e.clientX-drag.lastX)/pitch/dt*1000);drag.lastX=e.clientX;drag.lastT=now;render()});
   function end(){if(!drag)return;var d=drag;drag=null;if(!d.moved)return;
     panel._noClick=true;setTimeout(function(){panel._noClick=false},0);
-    var vv=Math.max(-36,Math.min(36,d.v*1.8));if(Math.abs(vv)>3.5)spin(vv);else go(Math.round(pos+Math.max(-6,Math.min(6,d.v))*.15),320)}
+    var vv=Math.max(-32,Math.min(32,d.v*1.6));if(Math.abs(vv)>3.5)spin(vv);else go(Math.round(pos+Math.max(-6,Math.min(6,d.v))*.15),320)}
   panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
   panel.addEventListener('click',function(e){if(panel._noClick){e.stopPropagation();e.preventDefault();return}
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){D.to(i,true);var keep=opt.onTap&&opt.onTap(i)===false;if(!keep)setTimeout(closeArc,230)}}},true);
