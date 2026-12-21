@@ -1110,7 +1110,7 @@ function report(){
   function k2(v,l){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>'}
   if(!area){hud.innerHTML=t('empty');kp.innerHTML=k2('0 m²',t('area'))+k2(nd,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('empty')+'</td></tr>';return}
   if(!nd){hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span class="w">'+t('noDrain')+'</span>';kp.innerHTML=k2(area+' m²',t('area'))+k2(0,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('noDrain')+'</td></tr>';return}
-  var maxT=maxk<0?0:20+RISE*maxk,lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'');
+  var maxT=(+$('fl').value||0)+(maxk<0?0:20+RISE*maxk),lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'');
   var trA=(CRV.length&&!FO)?crvBuild().tr:0,useT=trA&&Math.abs(trA-area)>=.5,aHud=useT?'<span>'+Lg('plocha podle obrysu ','площа за контуром ')+'<b>'+f2(trA)+' m²</b></span><span>'+Lg('materiál po polích ','матеріал по клітинках ')+'<b>'+f2(area)+' m²</b></span>':'<span><b>'+f2(area)+' m²</b></span>';
   hud.innerHTML=aHud+'<span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
   function pc(m2){return Math.ceil(m2-1e-9)}
@@ -1122,7 +1122,7 @@ function report(){
   if(flat)row(t('r_flat').replace('120',PLATE),PLATE,flat,pc(flat));if(fl>0)row(t('r_full'),fl,area,pc(area))}
   if(nd){var trd=document.createElement('tr');trd.innerHTML='<td>'+t('r_drain')+'</td><td>—</td><td>—</td><td>'+nd+'</td>';tb.appendChild(trd);lines.push(t('r_drain')+': '+nd+' ks')}
   if(totP){var trr=document.createElement('tr');trr.innerHTML='<td colspan="3"><b>'+t('tot')+'</b></td><td><b>'+totP+'</b></td>';tb.appendChild(trr);lines.push(t('tot')+': '+totP+' ks')}
-  kp.innerHTML=k2(f2(useT?trA:area)+' m²',t('area')+(useT?Lg(' (podle obrysu)',' (за контуром)'):''))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'))+k2(maxk+1+' '+t('m'),t('maxk'));
+  kp.innerHTML=k2(f2(useT?trA:area)+' m²',t('area')+(useT?Lg(' (podle obrysu)',' (за контуром)'):''))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'));
   if(maxT>400){wn.textContent=t('warnT').replace('{t}',maxT);wn.hidden=false;hud.innerHTML+='<span class="w">!</span>'}
   var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)).replace('{n}',nd),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
   ss.forEach(function(x){var li=document.createElement('li');li.textContent=x;st.appendChild(li)});
@@ -1241,7 +1241,7 @@ function realRun(){
   if(plate>0)row(Lg('Deska','Плита'),PLATE,plate/100,Math.ceil(plate/100-1e-9));
   if(dr.length)hh+='<tr><td>'+Lg('Deska pod vpust','Плита під воронку')+'</td><td>—</td><td>—</td><td><b>'+dr.length+'</b> ks</td></tr>';
   if(flv>0)row('EPS',flv,A2,Math.ceil(A2-1e-9));
-  hh+='</tbody></table><p>'+f2(A2)+' m², '+dr.length+Lg(' vpusti',' воронок')+', max '+(20+RISE*maxk)+' mm.</p>';
+  hh+='</tbody></table><p>'+f2(A2)+' m², '+dr.length+Lg(' vpusti',' воронок')+', max '+((+$('fl').value||0)+20+RISE*maxk)+' mm.</p>';
   hh+='<p>'+Lg('Diagonální pole: úžlabí ','Діагональні клітинки: ендова ')+diagN+Lg(', hřeben ',', гребінь ')+ridN+Lg(' (2 klíny na pole, zbytky se vzájemně využijí). Pole oříznutá o okraj nebo hřeben: ','  (2 клини на клітинку). Клітинки, обрізані краєм або гребенем: ')+cut+Lg(' (každé 1 kus, uříznout na míru).',' (кожна 1 шт, обрізати за розміром).')+'</p>';
   if(ponds)hh+='<p style="color:var(--warn)">⚠ '+ponds+Lg(' dm² bez odtoku (vzdálenost se nedá změřit).',' дм² без стоку.')+'</p>';
   R.innerHTML=hh;realDraw()}
