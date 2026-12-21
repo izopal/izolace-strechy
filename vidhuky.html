@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .new{background:var(--acc);color:#1a1205;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
 .t{font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .m{color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.vd{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f5a94a;vertical-align:middle}
 .ds{color:#c9d7ea;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
 .cl{color:#e0907c;font-weight:600}
 .m a{color:#8fb0dc}
@@ -258,7 +259,7 @@ function okUrl(u){return /^https?:\/\//i.test(u||'')}
 function clean(o){
   if(!o||typeof o!=='object')return null;
   var t=({job:1,tender:1,order:1})[o.t]?o.t:'order';
-  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),desc:String(o.desc||'').replace(/\s+/g,' ').slice(0,260).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
+  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),ver:({yes:1,maybe:1})[o.ver]?o.ver:'',rate:String(o.rate||'').slice(0,50).trim(),desc:String(o.desc||'').replace(/\s+/g,' ').slice(0,260).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
   if(!r.title&&!r.ua)return null;
   if(!r.ua)r.ua=r.title;if(!r.title)r.title=r.ua;
   r.k=r.link||(r.title+'|'+r.firm);
@@ -285,9 +286,9 @@ var FLAG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h
 function render(){
   var h='';
   items.forEach(function(it,ix){
-    var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date].filter(Boolean).join(' · ');
+    var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date,it.rate].filter(Boolean).join(' · ');
     h+='<div class="row" data-ix="'+ix+'"><div class="acts"><button type="button" class="ab1 fl" data-flag="'+ix+'">'+FLAG+'<span>'+(sel[ix]?'Зняти':'Мітка')+'</span></button><button type="button" class="ab1 dl" data-d="'+ix+'">'+TRASH+'<span>Видалити</span></button></div>'
-     +'<div class="it'+(sel[ix]?' on':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')
+     +'<div class="it'+(sel[ix]?' on':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
      +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
      +(it.desc?'<div class="ds">'+esc(it.desc)+'</div>':'')
