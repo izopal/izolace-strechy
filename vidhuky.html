@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odpovědi</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12263f">
+<style>
+:root{--bg:#12263f;--bg2:#1b3050;--ink:#f3f6fa;--mut:#9fb0c6;--acc:#e8891c;--blu:#3b7dd8;--grn:#1f9d55;--ln:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg)) fixed}
+.w{width:min(560px,100%);margin:0 auto;display:grid;gap:12px}
+.bk{color:var(--mut);text-decoration:none;font-size:15px;padding:8px 0;display:inline-block;background:none;border:0;font-family:inherit}
+h1{margin:0;font-size:24px}p.n{margin:0;color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--bg2);border:1.5px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.pill.p{border-color:var(--blu)}
+.it{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px;min-width:0}
+.it.on{border-color:var(--blu)}
+.it input{flex:none;width:28px;height:28px;margin-top:2px;accent-color:var(--blu)}
+.bd{min-width:0;flex:1}
+.ch{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:4px}
+.ch.job{background:#254a80;color:#bcd3f5}.ch.tender{background:#6a4510;color:#f6cf8e}.ch.order{background:#175a3a;color:#a6e6c4}
+.new{background:var(--acc);color:#1a1205;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
+.t{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.m{color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.cl{color:#e0907c;font-weight:600}
+.m a{color:#8fb0dc}
+.x{flex:none;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:4px 6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0e1d31;border-top:1px solid var(--ln);padding:10px max(18px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.bar .in{width:min(560px,100%);margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .c{flex:1;color:var(--mut);font-size:15px}
+.go{background:var(--blu);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-weight:700;font-size:16px}
+.go[disabled]{opacity:.4}
+.g2{background:transparent;color:#8fb0dc;border:1.5px solid #3d6498;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;display:inline-block}
+.g2.s{background:var(--grn);border-color:var(--grn);color:#fff}
+.g2[aria-disabled=true]{opacity:.4;pointer-events:none}
+.box{background:var(--bg2);border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px}
+.box label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input[type=text],input[type=tel],input[type=email],textarea{width:100%;font:inherit;color:var(--ink);background:#0e1d31;border:1.5px solid var(--ln);border-radius:10px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+.rw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ok{color:#7fd3a1;font-size:13.5px;font-weight:600}
+h4{margin:12px 0 4px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.em{color:var(--mut);text-align:center;padding:26px 8px}
+details summary{cursor:pointer;font-weight:700}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="w" id="L">
+  <a class="bk" href="app.html">‹ Головна</a>
+  <h1 id="h">Відгуки</h1>
+  <p class="n">Знайдені оголошення. Відмітьте потрібні й натисніть «Далі».</p>
+  <div class="top"><button class="pill p" id="bPaste" type="button">Вставити зі звіту</button><button class="pill" id="bClr" type="button">Очистити</button></div>
+  <details class="box" id="vz">
+    <summary>Візитка</summary>
+    <label for="f-name">Ім'я</label><input type="text" id="f-name" autocomplete="off" placeholder="Ім'я та прізвище">
+    <label for="f-prof">Спеціалізація</label><input type="text" id="f-prof" autocomplete="off" value="izolatér plochých střech">
+    <label for="f-ico">IČO</label><input type="text" id="f-ico" autocomplete="off" inputmode="numeric">
+    <label for="f-tel">Телефон</label><input type="tel" id="f-tel" autocomplete="off" placeholder="+420 ...">
+    <label for="f-mail">Email</label><input type="email" id="f-mail" autocomplete="off">
+    <label for="f-web">Сайт</label><input type="text" id="f-web" autocomplete="off" placeholder="https://...">
+    <p class="hint">Зберігається лише в цьому телефоні.</p>
+  </details>
+  <div id="list" class="w"></div>
+</div>
+
+<div class="w" id="M" hidden>
+  <button class="bk" id="back" type="button">‹ Назад до списку</button>
+  <h1>Готові повідомлення</h1>
+  <p class="n">Текст можна поправити. Кнопки відкривають ваші «Повідомлення» чи пошту, надсилаєте ви самі.</p>
+  <div id="out" class="w"></div>
+</div>
+
+<div class="w" id="P" hidden>
+  <button class="bk" id="pback" type="button">‹ Назад</button>
+  <h1>Вставити зі звіту</h1>
+  <p class="n">Скопіюйте з Claude блок «@@OHLASY … @@KONEC» з кінця щоденного звіту й вставте сюди.</p>
+  <textarea id="pt" style="min-height:220px" placeholder="@@OHLASY&#10;[...]&#10;@@KONEC"></textarea>
+  <div class="rw"><button class="go" id="pok" type="button">Додати</button><button class="g2" id="pdemo" type="button">Завантажити приклад</button><span class="ok" id="pmsg"></span></div>
+</div>
+
+<div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
+
+<script>
+(function(){
+var KEY='ohl_items',TL={job:'Вакансія',tender:'Тендер',order:'Замовлення'};
+var items=[],sel={},fresh={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){items=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function okUrl(u){return /^https?:\/\//i.test(u||'')}
+function clean(o){
+  if(!o||typeof o!=='object')return null;
+  var t=({job:1,tender:1,order:1})[o.t]?o.t:'order';
+  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
+  if(!r.title&&!r.ua)return null;
+  if(!r.ua)r.ua=r.title;if(!r.title)r.title=r.ua;
+  r.k=r.link||(r.title+'|'+r.firm);
+  return r;
+}
+function addAll(arr){
+  var n=0,have={};items.forEach(function(x){have[x.k]=1});
+  arr.forEach(function(o){var c=clean(o);if(!c||have[c.k])return;have[c.k]=1;c.n=1;c.at=Date.now();items.unshift(c);n++});
+  save();return n;
+}
+function parse(txt){
+  var s=String(txt||''),a=s.indexOf('@@OHLASY'),b=s.indexOf('@@KONEC');
+  if(a>=0)s=s.slice(a+8,b>a?b:s.length);
+  var i=s.indexOf('['),j=s.lastIndexOf(']');if(i<0||j<i)return null;
+  try{var v=JSON.parse(s.slice(i,j+1));return Array.isArray(v)?v:null}catch(e){return null}
+}
+var DEMO=[
+ {t:'job',title:'Izolatér plochých střech',ua:'Ізолювальник плоских дахів',firm:'Ukázková firma s.r.o.',place:'Praha',pay:'45 tis. Kč',kind:'штат (HPP)',date:'приклад',link:'https://example.com/prace-1'},
+ {t:'tender',title:'Oprava ploché střechy školy',ua:'Ремонт плоского даху школи',firm:'Ukázková městská část',place:'Praha 4',date:'приклад',link:'https://example.com/tender-1',email:'podatelna@example.cz'},
+ {t:'order',title:'Hydroizolace terasy',ua:'Гідроізоляція тераси',firm:'приватна особа',place:'Praha-východ',date:'приклад',link:'https://example.com/poptavka-1',phone:'+420000000000',closed:'приклад закритого'}
+];
+
+function render(){
+  var h='';
+  items.forEach(function(it,ix){
+    var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date].filter(Boolean).join(' · ');
+    h+='<label class="it'+(sel[ix]?' on':'')+'"><input type="checkbox" data-i="'+ix+'"'+(sel[ix]?' checked':'')+'>'
+     +'<div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(fresh[it.k]?'<span class="new">нове</span>':'')
+     +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
+     +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
+     +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+     +(it.link?'<div class="m"><a href="'+esc(it.link)+'" target="_blank" rel="noopener">Відкрити оголошення</a></div>':'')
+     +'</div><button class="x" type="button" data-d="'+ix+'" aria-label="Видалити">×</button></label>';
+  });
+  $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Вставити зі звіту».</div>';
+  upd();
+}
+function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n}
+$('list').addEventListener('click',function(e){
+  var d=e.target&&e.target.getAttribute&&e.target.getAttribute('data-d');
+  if(d!==null&&d!==undefined){e.preventDefault();var ix=+d;items.splice(ix,1);sel={};save();render();}
+});
+$('list').addEventListener('change',function(e){
+  var i=e.target&&e.target.getAttribute&&e.target.getAttribute('data-i');if(i===null||i===undefined)return;
+  sel[i]=e.target.checked;var c=e.target.closest('.it');if(c)c.classList.toggle('on',e.target.checked);upd();
+});
+
+var FIELDS=['f-name','f-prof','f-ico','f-tel','f-mail','f-web'];
+try{FIELDS.forEach(function(i){var v=localStorage.getItem('ohl_'+i);if(v!==null)$(i).value=v})}catch(e){}
+FIELDS.forEach(function(i){$(i).addEventListener('input',function(){try{localStorage.setItem('ohl_'+i,$(i).value)}catch(e){}})});
+function vizit(){
+  var l=[$('f-name').value.trim(),$('f-prof').value.trim()],ico=$('f-ico').value.trim(),t=$('f-tel').value.trim(),m=$('f-mail').value.trim(),w=$('f-web').value.trim();
+  if(ico)l.push('IČO '+ico);if(t)l.push('tel. '+t);if(m)l.push(m);if(w)l.push(w);
+  return l.filter(Boolean).join('\n');
+}
+function mk(it){
+  var T=it.title,v=vizit(),nm=$('f-name').value.trim(),tel=$('f-tel').value.trim(),subj,body,sms;
+  var intro='Jsem OSVČ, izolatér plochých střech (asfaltové pásy SBS/APP, hydroizolace teras a základů, opravy a rekonstrukce střech) a pracuji v Praze a okolí.';
+  if(it.t==='job'){subj='Reakce na inzerát – '+T;body='Dobrý den,\n\nnarazil jsem na Váš inzerát „'+T+'“ a mám zájem o spolupráci. '+intro+'\n\nRád bych se dozvěděl více o podmínkách a zda je možná spolupráce formou živnosti nebo subdodávky. Rád si s Vámi zavolám nebo se sejdu, kdykoli se Vám to hodí.\n\nS pozdravem\n'+v}
+  else if(it.t==='tender'){subj='Zájem o zakázku – '+T;body='Dobrý den,\n\nzaujala mě zakázka „'+T+'“ a zvažuji podání nabídky. '+intro+'\n\nProsím o zaslání zadávací dokumentace a informaci o termínu pro podání nabídky, případně o možnosti prohlídky místa.\n\nS pozdravem\n'+v}
+  else{subj='Reakce na poptávku – '+T;body='Dobrý den,\n\nreaguji na Vaši poptávku „'+T+'“. '+intro+'\n\nRád si prohlédnu místo a připravím nezávaznou kalkulaci. Stačí se ozvat a domluvíme termín.\n\nS pozdravem\n'+v}
+  sms='Dobrý den, reaguji na inzerát „'+T+'“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. '+nm+(tel?', '+tel:'');
+  return{subj:subj,body:body,sms:sms};
+}
+function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';window.scrollTo(0,0)}
+function links(id,it){
+  var s=$('s-'+id).value,sb=$('u-'+id).value,b=$('e-'+id).value;
+  var a=$('a-s-'+id),e=$('a-e-'+id);
+  if(a){a.href='sms:'+it.phone+'&body='+encodeURIComponent(s)}
+  if(e){e.href='mailto:'+it.email+'?subject='+encodeURIComponent(sb)+'&body='+encodeURIComponent(b)}
+}
+$('next').addEventListener('click',function(){
+  var h='',ids=[];
+  items.forEach(function(it,ix){
+    if(!sel[ix])return;var m=mk(it);ids.push([ix,it]);
+    h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+     +'<h4>SMS</h4><textarea id="s-'+ix+'" style="min-height:90px">'+esc(m.sms)+'</textarea>'
+     +'<div class="rw">'+(it.phone?'<a class="g2 s" id="a-s-'+ix+'" href="#">Відкрити SMS на '+esc(it.phone)+'</a>':'<span class="m">Телефону в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="s-'+ix+'">Копіювати</button><span class="ok" id="k-s-'+ix+'"></span></div>'
+     +'<h4>Email: тема</h4><input type="text" id="u-'+ix+'" value="'+esc(m.subj)+'">'
+     +'<h4>Email: текст</h4><textarea id="e-'+ix+'">'+esc(m.body)+'</textarea>'
+     +'<div class="rw">'+(it.email?'<a class="g2 s" id="a-e-'+ix+'" href="#">Відкрити лист до '+esc(it.email)+'</a>':'<span class="m">Email в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="e-'+ix+'">Копіювати текст</button><span class="ok" id="k-e-'+ix+'"></span></div>'
+     +'</div>';
+  });
+  $('out').innerHTML=h;
+  ids.forEach(function(p){
+    var ix=p[0],it=p[1];links(ix,it);
+    ['s-','u-','e-'].forEach(function(px){var el=$(px+ix);if(el)el.addEventListener('input',function(){links(ix,it)})});
+  });
+  show('M');
+});
+$('out').addEventListener('click',function(e){
+  var id=e.target&&e.target.getAttribute&&e.target.getAttribute('data-copy');if(!id)return;
+  var el=$(id),ok=$('k-'+id);
+  function done(t){ok.textContent=t;setTimeout(function(){ok.textContent=''},2500)}
+  function fb(){try{el.focus();el.select();document.execCommand('copy');done('Скопійовано')}catch(x){done('Не вдалось')}}
+  try{navigator.clipboard.writeText(el.value).then(function(){done('Скопійовано')},fb)}catch(x){fb()}
+});
+$('back').addEventListener('click',function(){show('L')});
+$('bPaste').addEventListener('click',function(){$('pmsg').textContent='';show('P')});
+$('pback').addEventListener('click',function(){show('L')});
+function afterAdd(n){fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L')}
+$('pok').addEventListener('click',function(){
+  var a=parse($('pt').value);
+  if(!a){$('pmsg').textContent='Не вдалось прочитати. Скопіюйте блок повністю.';return}
+  var n=addAll(a);$('pt').value='';afterAdd(n);
+});
+$('pdemo').addEventListener('click',function(){addAll(DEMO);afterAdd()});
+$('bClr').addEventListener('click',function(){
+  if($('bClr').getAttribute('data-c')!=='1'){$('bClr').setAttribute('data-c','1');$('bClr').textContent='Точно очистити?';setTimeout(function(){$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити'},3000);return}
+  items=[];sel={};save();$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити';render();
+});
+/* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
+load();items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();render();
+})();
+</script>
+<script>(function(){var n=location.pathname.split('/').pop()||'app.html';function sv(){try{localStorage.setItem('izo_where',JSON.stringify({p:n,t:Date.now()}))}catch(e){}}addEventListener('pagehide',sv);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sv()})})()</script>
+</body>
+</html>
