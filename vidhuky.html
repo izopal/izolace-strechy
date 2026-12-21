@@ -66,6 +66,11 @@ details summary{cursor:pointer;font-weight:700}
 .dots i.on{background:var(--blu);width:22px;border-radius:6px}
 .dots span{margin-left:6px}
 .sw .box textarea{min-height:0;resize:none;overflow:hidden;display:block}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;border-radius:12px;padding:14px 8px;font-size:17px;font-weight:700;color:#fff;text-decoration:none;text-align:center}
+.ab small{font-size:12px;font-weight:500;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab.sm{background:var(--grn)}.ab.ml{background:var(--blu)}.ab.cp{background:transparent;color:#8fb0dc;border:1.5px solid #3d6498}
+details.tx{margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}details.tx summary{font-size:14px;color:var(--mut);font-weight:600}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .ed{padding:6px 12px;font-size:13px}
 .box textarea[readonly]{border-color:transparent;background:#0e1d31;cursor:default}
@@ -105,7 +110,7 @@ details summary{cursor:pointer;font-weight:700}
 <div class="w" id="M" hidden>
   <button class="bk" id="back" type="button">‹ Назад до списку</button>
   <h1>Готові повідомлення</h1>
-  <p class="n">Свайпайте вліво-вправо. Щоб поправити текст, натисніть «Редагувати».</p>
+  <p class="n">Свайпайте вліво-вправо й тапніть SMS або Пошта. Текст можна переглянути й поправити внизу картки.</p>
   <div class="dots" id="dots" hidden></div>
   <div id="out" class="sw"></div>
 </div>
@@ -210,6 +215,7 @@ function curIdx(){var o=$('out'),c=o.firstElementChild;if(!c)return 0;var i=Math
 function fit(){var o=$('out'),c=o.children[curIdx()];if(c)o.style.height=(c.offsetHeight+6)+'px'}
 function growAll(){var o=$('out');o.style.height='auto';Array.prototype.forEach.call(o.querySelectorAll('textarea'),grow);fit()}
 window.addEventListener('resize',function(){if(!$('M').hidden)growAll()});
+$('out').addEventListener('toggle',function(){growAll()},true);
 $('out').addEventListener('input',function(e){if(e.target&&e.target.tagName==='TEXTAREA'){grow(e.target);fit()}});
 function dots(i){
   var o=$('out'),n=o.children.length,d=$('dots');
@@ -225,12 +231,18 @@ $('next').addEventListener('click',function(){
   var h='',ids=[];
   items.forEach(function(it,ix){
     if(!sel[ix])return;var m=mk(it);ids.push([ix,it]);
-    h+='<div class="box"><div class="hd"><span class="ch '+it.t+'">'+TL[it.t]+'</span><button class="g2 ed" type="button" data-ed="1">Редагувати</button></div><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+    var fp=[it.firm,it.place].filter(Boolean).join(' · ');
+    h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(fp?'<div class="m">'+esc(fp)+'</div>':'')+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+     +'<div class="act">'
+     +(it.phone?'<a class="ab sm" id="a-s-'+ix+'" href="#">SMS<small>'+esc(it.phone)+'</small></a>':'<button class="ab cp" type="button" data-copy="s-'+ix+'">Копіювати SMS<small>номера немає</small></button>')
+     +(it.email?'<a class="ab ml" id="a-e-'+ix+'" href="#">Пошта<small>'+esc(it.email)+'</small></a>':'<button class="ab cp" type="button" data-copy="e-'+ix+'">Копіювати лист<small>пошти немає</small></button>')
+     +'</div><div class="rw" style="justify-content:center;margin-top:6px"><span class="ok" id="k-s-'+ix+'"></span><span class="ok" id="k-e-'+ix+'"></span></div>'
+     +'<details class="tx"><summary>Текст повідомлення</summary>'
+     +'<div class="rw" style="margin:8px 0 0"><button class="g2 ed" type="button" data-ed="1">Редагувати</button></div>'
      +'<h4>SMS</h4><textarea readonly id="s-'+ix+'">'+esc(m.sms)+'</textarea>'
-     +'<div class="rw">'+(it.phone?'<a class="g2 s" id="a-s-'+ix+'" href="#">Відкрити SMS на '+esc(it.phone)+'</a>':'<span class="m">Телефону в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="s-'+ix+'">Копіювати</button><span class="ok" id="k-s-'+ix+'"></span></div>'
      +'<h4>Email: тема</h4><textarea readonly id="u-'+ix+'">'+esc(m.subj)+'</textarea>'
      +'<h4>Email: текст</h4><textarea readonly id="e-'+ix+'">'+esc(m.body)+'</textarea>'
-     +'<div class="rw">'+(it.email?'<a class="g2 s" id="a-e-'+ix+'" href="#">Відкрити лист до '+esc(it.email)+'</a>':'<span class="m">Email в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="e-'+ix+'">Копіювати текст</button><span class="ok" id="k-e-'+ix+'"></span></div>'
+     +'</details>'
      +'</div>';
   });
   $('out').innerHTML=h;$('out').className='sw'+(ids.length<2?' one':'');$('out').scrollLeft=0;dots(0);
