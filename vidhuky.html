@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .new{background:var(--acc);color:#1a1205;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
 .t{font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .m{color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.ds{color:#c9d7ea;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
 .cl{color:#e0907c;font-weight:600}
 .m a{color:#8fb0dc}
 .x{flex:none;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:4px 6px}
@@ -257,7 +258,7 @@ function okUrl(u){return /^https?:\/\//i.test(u||'')}
 function clean(o){
   if(!o||typeof o!=='object')return null;
   var t=({job:1,tender:1,order:1})[o.t]?o.t:'order';
-  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
+  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),desc:String(o.desc||'').replace(/\s+/g,' ').slice(0,260).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
   if(!r.title&&!r.ua)return null;
   if(!r.ua)r.ua=r.title;if(!r.title)r.title=r.ua;
   r.k=r.link||(r.title+'|'+r.firm);
@@ -265,7 +266,7 @@ function clean(o){
 }
 function addAll(arr){
   var n=0,have={};items.forEach(function(x){have[x.k]=1});
-  arr.forEach(function(o){var c=clean(o);if(!c||have[c.k])return;have[c.k]=1;c.n=1;c.at=Date.now();items.unshift(c);n++});
+  arr.forEach(function(o){var c=clean(o);if(!c)return;if(have[c.k]){if(c.desc)items.forEach(function(x){if(x.k===c.k&&!x.desc)x.desc=c.desc});return}have[c.k]=1;c.n=1;c.at=Date.now();items.unshift(c);n++});
   save();return n;
 }
 function parse(txt){
@@ -275,7 +276,7 @@ function parse(txt){
   try{var v=JSON.parse(s.slice(i,j+1));return Array.isArray(v)?v:null}catch(e){return null}
 }
 var DEMO=[
- {t:'job',title:'Izolatér plochých střech',ua:'Ізолювальник плоских дахів',firm:'Ukázková firma s.r.o.',place:'Praha',pay:'45 tis. Kč',kind:'штат (HPP)',date:'приклад',link:'https://example.com/prace-1'},
+ {t:'job',title:'Izolatér plochých střech',ua:'Ізолювальник плоских дахів',desc:'Шукають ізолювальника плоских дахів для наплавлення бітумних поясів.',firm:'Ukázková firma s.r.o.',place:'Praha',pay:'45 tis. Kč',kind:'штат (HPP)',date:'приклад',link:'https://example.com/prace-1'},
  {t:'tender',title:'Oprava ploché střechy školy',ua:'Ремонт плоского даху школи',firm:'Ukázková městská část',place:'Praha 4',date:'приклад',link:'https://example.com/tender-1',email:'podatelna@example.cz'},
  {t:'order',title:'Hydroizolace terasy',ua:'Гідроізоляція тераси',firm:'приватна особа',place:'Praha-východ',date:'приклад',link:'https://example.com/poptavka-1',phone:'+420000000000',closed:'приклад закритого'}
 ];
@@ -289,6 +290,7 @@ function render(){
      +'<div class="it'+(sel[ix]?' on':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')
      +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
+     +(it.desc?'<div class="ds">'+esc(it.desc)+'</div>':'')
      +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
      +(it.link?'<div class="m"><a href="'+esc(it.link)+'" target="_blank" rel="noopener">Відкрити оголошення</a></div>':'')
      +'</div></div></div>';
