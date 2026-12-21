@@ -1121,7 +1121,7 @@ function report(){
   if(nd){var trd=document.createElement('tr');trd.innerHTML='<td>'+t('r_drain')+'</td><td>—</td><td>—</td><td>'+nd+'</td>';tb.appendChild(trd);lines.push(t('r_drain')+': '+nd+' ks')}
   if(totP){var trr=document.createElement('tr');trr.innerHTML='<td colspan="3"><b>'+t('tot')+'</b></td><td><b>'+totP+'</b></td>';tb.appendChild(trr);lines.push(t('tot')+': '+totP+' ks')}
   kp.innerHTML=k2(f2(useT?trA:area)+' m²',t('area')+(useT?Lg(' (podle obrysu)',' (за контуром)'):''))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'));
-  var wedgeT=maxT-(+$('fl').value||0);if(wedgeT>400){wn.textContent=t('warnT').replace('{t}',wedgeT);wn.hidden=false;hud.innerHTML+='<span class="w">!</span>'}
+
   var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)).replace('{n}',nd),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
   ss.forEach(function(x){var li=document.createElement('li');li.textContent=x;st.appendChild(li)});
   var perim=0;
