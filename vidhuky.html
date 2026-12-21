@@ -104,6 +104,10 @@ details summary{cursor:pointer;font-weight:700}
 a.c{display:block;padding:16px 18px;border-radius:16px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1.5px solid var(--ln);-webkit-tap-highlight-color:transparent}
 a.c:active{transform:scale(.98)}a.c b{display:block;font-size:17px}a.c span{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
 a.c.m{border-color:var(--blu)}
+.nx2{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:9px 22px;border-radius:11px;border:1.5px solid rgba(59,125,216,.65);background:rgba(255,255,255,.04);color:#8db8f2;font:600 16px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+.nx2 svg{width:20px;height:20px;fill:currentColor}
+.nx2:active{background:rgba(255,255,255,.1)}
+.nx2:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -116,6 +120,7 @@ a.c.m{border-color:var(--blu)}
   <p class="n" id="gst"></p>
   <div class="dots" id="ldots" hidden></div>
   <div id="list" class="sw"></div>
+  <button type="button" class="nx2" id="nx2" disabled>Далі<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg></button>
   </div>
   <div class="box" id="vz" hidden>
     <label for="f-name">Ім'я</label><input type="text" id="f-name" autocomplete="off" placeholder="Ім'я та прізвище">
@@ -238,7 +243,7 @@ function lrefresh(){
 }
 $('list').addEventListener('scroll',function(){if($('L').hidden||!items.length)return;lidx=lcur();ldots(lidx);lfit()});
 window.addEventListener('resize',function(){if(!$('L').hidden)lrefresh()});
-function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;dockUi()}
+function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;$('nx2').disabled=!n;$('nx2').firstChild.nodeValue=n?('Далі ('+n+')'):'Далі';dockUi()}
 $('list').addEventListener('click',function(e){
   var d=e.target&&e.target.getAttribute&&e.target.getAttribute('data-d');
   if(d!==null&&d!==undefined){e.preventDefault();var ix=+d;items.splice(ix,1);sel={};save();render();}
@@ -293,6 +298,7 @@ function tab(n){
   if(n==='list')lrefresh();
 }
 $('tabs').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-p');if(t)tab(t)});
+$('nx2').addEventListener('click',function(){if(!$('next').disabled)$('next').click()});
 function show(v){closeArc();$('dock').hidden=v!=='L';$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L'||TABN!=='list';if(v==='L'&&TABN==='list')lrefresh();$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
 function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function curIdx(){var o=$('out'),c=o.firstElementChild;if(!c)return 0;var i=Math.round(o.scrollLeft/(c.offsetWidth+12));if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=o.children.length-1;return Math.max(0,Math.min(o.children.length-1,i))}
@@ -496,7 +502,7 @@ function makeArc(items,opt){
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
 var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['gm','Опції']];
-var ACTS=[['up','Оновити'],['nx','Далі'],['cl','Очистити']];
+var ACTS=[['up','Оновити'],['cl','Очистити']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var actTiles=ACTS.map(function(x){return mkTile('a-'+x[0],x[0],x[1])});
 var allTiles=secTiles.concat(actTiles),NS=SEC.length,clArm=0,clT=0;
@@ -504,7 +510,6 @@ var arcS=makeArc(allTiles,{start:0,onSettle:function(i){if(i<NS)tab(SEC[i][0])},
   if(i<NS){tab(SEC[i][0]);return}
   var j=i-NS,k=ACTS[j][0];
   if(k==='up'){tab('list');$('bUpd').click()}
-  else if(k==='nx'){if($('next').disabled)return false;tab('list');$('next').click()}
   else{
     var sp=allTiles[i].querySelector('span');
     if(!clArm){clArm=1;sp.textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;sp.textContent='Очистити'},3000);return false}
@@ -521,8 +526,7 @@ function dockUi(){
   else if(n>0){bAb.textContent=n;bAb.className='bd0';bAb.hidden=false}
   else bAb.hidden=true;
   function bd(t,v,hot){var b=t.querySelector('.bd0');if(v>0){b.textContent=v;b.hidden=false;b.className='bd0'+(hot?' hot':'')}else b.hidden=true}
-  bd(actTiles[0],PEND,true);bd(actTiles[1],n,false);
-  actTiles[1].classList.toggle('off',!n);
+  bd(actTiles[0],PEND,true);
   actTiles[0].querySelector('span').textContent=NEEDLOGIN?'Увійти':'Оновити';
 }
 
