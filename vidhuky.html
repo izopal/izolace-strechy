@@ -107,7 +107,8 @@ a.c.m{border-color:var(--blu)}
 .nx2{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:9px 22px;border-radius:11px;border:1.5px solid rgba(59,125,216,.65);background:rgba(255,255,255,.04);color:#8db8f2;font:600 16px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 .nx2 svg{width:20px;height:20px;fill:currentColor}
 .nx2:active{background:rgba(255,255,255,.1)}
-.nx2:disabled{opacity:.35}
+.nx2[hidden]{display:none}
+.nx2{border-color:#e8891c;color:#ffd9a0;background:rgba(232,137,28,.12)}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ function lrefresh(){
 }
 $('list').addEventListener('scroll',function(){if($('L').hidden||!items.length)return;lidx=lcur();ldots(lidx);lfit()});
 window.addEventListener('resize',function(){if(!$('L').hidden)lrefresh()});
-function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;$('nx2').disabled=!n;$('nx2').firstChild.nodeValue=n?('Далі ('+n+')'):'Далі';dockUi()}
+function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;$('nx2').disabled=!n;$('nx2').hidden=!n;$('nx2').firstChild.nodeValue=n?('Далі ('+n+')'):'Далі';dockUi()}
 $('list').addEventListener('click',function(e){
   var d=e.target&&e.target.getAttribute&&e.target.getAttribute('data-d');
   if(d!==null&&d!==undefined){e.preventDefault();var ix=+d;items.splice(ix,1);sel={};save();render();}
