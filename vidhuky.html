@@ -58,6 +58,13 @@ h4{margin:12px 0 4px;font-size:12.5px;color:var(--mut);text-transform:uppercase;
 .em{color:var(--mut);text-align:center;padding:26px 8px}
 details summary{cursor:pointer;font-weight:700}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mut);font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:10px 8px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+#pn-list{display:grid;gap:12px;width:100%}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill.act{font-size:15px;padding:9px 16px}
 .sw{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:2px 0 6px;scrollbar-width:none;width:100%}
 .sw::-webkit-scrollbar{display:none}
 .sw>.it,.sw>.em{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
@@ -75,13 +82,15 @@ details summary{cursor:pointer;font-weight:700}
 </head>
 <body>
 <div class="w" id="L">
-  <a class="bk" href="app.html">‹ Головна</a>
+  <div class="hrow"><a class="bk" href="app.html">‹ Головна</a><button class="pill p act" id="bUpd" type="button">Оновити</button></div>
   <h1 id="h">Відгуки</h1>
-  <p class="n">Знайдені оголошення. Відмітьте потрібні й натисніть «Далі».</p>
-  <div class="top"><button class="pill p" id="bUpd" type="button" style="flex:1;text-align:center;font-size:16px">Оновити</button></div>
+  <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-p="list" aria-selected="true">Список</button><button class="tab" role="tab" data-p="vz" aria-selected="false">Візитка</button><button class="tab" role="tab" data-p="tp" aria-selected="false">Тексти</button><button class="tab" role="tab" data-p="gm" aria-selected="false">Налаштування</button></nav>
+  <div id="pn-list" class="w">
   <p class="n" id="gst"></p>
-  <details class="box" id="vz">
-    <summary>Візитка</summary>
+  <div class="dots" id="ldots" hidden></div>
+  <div id="list" class="sw"></div>
+  </div>
+  <div class="box" id="vz" hidden>
     <label for="f-name">Ім'я</label><input type="text" id="f-name" autocomplete="off" placeholder="Ім'я та прізвище">
     <label for="f-prof">Спеціалізація</label><input type="text" id="f-prof" autocomplete="off" value="izolatér plochých střech">
     <label for="f-ico">IČO</label><input type="text" id="f-ico" autocomplete="off" inputmode="numeric">
@@ -89,27 +98,23 @@ details summary{cursor:pointer;font-weight:700}
     <label for="f-mail">Email</label><input type="email" id="f-mail" autocomplete="off">
     <label for="f-web">Сайт</label><input type="text" id="f-web" autocomplete="off" placeholder="https://...">
     <p class="hint">Зберігається лише в цьому телефоні.</p>
-  </details>
-  <details class="box" id="tp">
-    <summary>Тексти повідомлень</summary>
+  </div>
+  <div class="box" id="tp" hidden>
     <div class="rw" id="tpt" style="margin-top:10px"><button class="g2 s" type="button" data-t="job">Вакансія</button><button class="g2" type="button" data-t="tender">Тендер</button><button class="g2" type="button" data-t="order">Замовлення</button></div>
     <label for="tp-sms">SMS</label><textarea id="tp-sms"></textarea>
     <label for="tp-subj">Тема листа</label><textarea id="tp-subj" style="min-height:60px"></textarea>
     <label for="tp-body">Текст листа</label><textarea id="tp-body" style="min-height:220px"></textarea>
     <p class="hint">Вставляються автоматично: {назва} (назва оголошення), {підпис} (ім’я й телефон), {візитка} (вся візитка). Зміни зберігаються самі й діють для всіх нових відповідей цього типу.</p>
     <div class="rw"><button class="g2" type="button" id="tp-reset">Скинути цей тип до стандартного</button><span class="ok" id="tp-ok"></span></div>
-  </details>
-  <details class="box" id="gm">
-    <summary>Налаштування</summary>
+  </div>
+  <div class="box" id="gm" hidden>
     <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
     <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
     <div class="rw"><button class="pill" id="bClr" type="button">Очистити список</button></div>
     <label class="aut"><input type="checkbox" id="f-auto" checked> Перевіряти пошту при відкритті розділу</label>
     <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
-  </details>
-  <div class="dots" id="ldots" hidden></div>
-  <div id="list" class="sw"></div>
-</div>
+  </div>
+  </div>
 
 <div class="w" id="M" hidden>
   <button class="bk" id="back" type="button">‹ Назад до списку</button>
@@ -237,7 +242,16 @@ function mk(it){
   var T=it.title,v=vizit(),nm=$('f-name').value.trim(),tel=$('f-tel').value.trim(),sig=nm+(tel?(nm?', ':'')+tel:''),t=tpl(it.t);
   return{subj:fillT(t.subj,T,sig,v),body:fillT(t.body,T,sig,v),sms:fillT(t.sms,T,sig,v)};
 }
-function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L';if(v==='L')lrefresh();$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
+var TABN='list';
+function tab(n){
+  TABN=n;
+  ['list','vz','tp','gm'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
+  Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
+  $('bar').hidden=$('L').hidden||n!=='list';
+  if(n==='list')lrefresh();
+}
+$('tabs').addEventListener('click',function(e){var t=e.target&&e.target.getAttribute&&e.target.getAttribute('data-p');if(t)tab(t)});
+function show(v){$('L').hidden=v!=='L';$('M').hidden=v!=='M';$('P').hidden=v!=='P';$('bar').hidden=v!=='L'||TABN!=='list';if(v==='L'&&TABN==='list')lrefresh();$('bar2').hidden=v!=='M';window.scrollTo(0,0)}
 function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
 function curIdx(){var o=$('out'),c=o.firstElementChild;if(!c)return 0;var i=Math.round(o.scrollLeft/(c.offsetWidth+12));if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=o.children.length-1;return Math.max(0,Math.min(o.children.length-1,i))}
 function fit(){var o=$('out'),c=o.children[curIdx()];if(c)o.style.height=(c.offsetHeight+6)+'px'}
