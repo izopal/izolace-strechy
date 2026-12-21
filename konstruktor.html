@@ -403,7 +403,7 @@ function makeArc(items,opt){
   var mk=document.createElement('i');mk.className='mark';panel.appendChild(mk);
   items.forEach(function(e){panel.appendChild(e)});
   function wrapd(d){return ((d+N/2)%N+N)%N-N/2}function mod(i){return ((i%N)+N)%N}
-  function render(){var half=(window.innerWidth||390)/2+50;
+  var li=Math.round(pos);function render(){var ci=Math.round(pos);if(ci!==li){li=ci;try{window.fxSnd&&fxSnd('tick')}catch(e){}}var half=(window.innerWidth||390)/2+50;
     items.forEach(function(e,i){var d=wrapd(i-pos),th=d*STEP,x=R*Math.sin(th),y=R*(1-Math.cos(th));
       if(Math.abs(x)>half){e.style.visibility='hidden';return}
       e.style.visibility='visible';
