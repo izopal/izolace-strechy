@@ -754,7 +754,7 @@ function makeArc(items,opt){
     var now=performance.now(),dt=Math.max(1,now-drag.lastT);drag.v=.8*drag.v+.2*(-(e.clientX-drag.lastX)/pitch/dt*1000);drag.lastX=e.clientX;drag.lastT=now;render()});
   function end(){if(!drag)return;var d=drag;drag=null;if(!d.moved)return;
     panel._noClick=true;setTimeout(function(){panel._noClick=false},0);
-    var vv=Math.max(-16,Math.min(16,d.v)),av=Math.abs(vv);go(Math.round(pos+vv*.32),av<2?300:Math.min(1500,380+av*95))}
+    go(Math.round(pos+Math.max(-6,Math.min(6,d.v))*.15),320)}
   panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
   panel.addEventListener('click',function(e){if(panel._noClick){e.stopPropagation();e.preventDefault();return}
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){D.to(i,true);var keep=opt.onTap&&opt.onTap(i)===false;if(!keep)setTimeout(closeArc,230)}}},true);
