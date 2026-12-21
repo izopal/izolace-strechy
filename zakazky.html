@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zakázky</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12263f">
+<style>
+:root{--bg:#12263f;--bg2:#1b3050;--ink:#f3f6fa;--mut:#9fb0c6;--blu:#3b7dd8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg))}
+.w{width:min(520px,100%);margin:0 auto;display:grid;gap:14px}
+.bk{color:var(--mut);text-decoration:none;font-size:15px;padding:8px 0;display:inline-block}
+h1{margin:0;font-size:24px}p.n{margin:0;color:var(--mut);font-size:14px}
+a.c{display:block;padding:16px 18px;border-radius:16px;text-decoration:none;color:var(--ink);background:var(--bg2);border:1.5px solid rgba(255,255,255,.12);-webkit-tap-highlight-color:transparent}
+a.c:active{transform:scale(.98)}a.c b{display:block;font-size:17px}a.c span{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+a.c.m{border-color:var(--blu)}
+</style>
+</head>
+<body>
+<div class="w">
+<a class="bk" href="app.html" id="bk"></a>
+<h1 id="h"></h1><p class="n" id="n"></p>
+<a class="c m" href="https://www.e-poptavka.cz/" target="_blank" rel="noopener"><b>e-Poptávka</b><span id="s1"></span></a>
+<a class="c" href="https://nen.nipez.cz/" target="_blank" rel="noopener"><b>NEN</b><span id="s2"></span></a>
+<a class="c" href="https://vvz.nipez.cz/" target="_blank" rel="noopener"><b>Věstník veřejných zakázek</b><span id="s3"></span></a>
+<a class="c" href="https://ted.europa.eu/" target="_blank" rel="noopener"><b>TED</b><span id="s4"></span></a>
+<a class="c" href="https://www.hlidacstatu.cz/" target="_blank" rel="noopener"><b>Hlídač státu</b><span id="s5"></span></a>
+</div>
+<script>
+(function(){var T={ua:{bk:'‹ Головна',h:'Замовлення',n:'Швидкий доступ до джерел. Щоденний список нових тендерів приходить від Claude окремо.',s1:'Ваш акаунт, запити на роботи',s2:'Національний електронний інструмент, держзакупівлі',s3:'Оголошення про закупівлі',s4:'Європейські тендери',s5:'Договори й закупівлі, пошук за замовником'},cz:{bk:'‹ Domů',h:'Zakázky',n:'Rychlý přístup ke zdrojům. Denní přehled nových zakázek přichází od Claude zvlášť.',s1:'Váš účet, poptávky prací',s2:'Národní elektronický nástroj, veřejné zakázky',s3:'Oznámení o zakázkách',s4:'Evropské tendry',s5:'Smlouvy a zakázky, hledání podle zadavatele'}},L='ua';
+try{L=localStorage.getItem('lang')==='cz'?'cz':'ua'}catch(e){}
+var t=T[L];Object.keys(t).forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=t[k]});document.documentElement.lang=L==='ua'?'uk':'cs'})();
+</script>
+<script>(function(){var n=location.pathname.split('/').pop()||'app.html';function sv(){try{localStorage.setItem('izo_where',JSON.stringify({p:n,t:Date.now()}))}catch(e){}}addEventListener('pagehide',sv);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sv()})})()</script>
+</body>
+</html>

@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izolace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});(function(){var st=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);window.__APP=!!st;if(st)addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="./"],a[href="./#kliny"]').forEach(function(a){a.setAttribute("href","app.html")})})})()</script>
 <meta name="theme-color" content="#1b3050">
 <title>Konstruktér střechy · Izolace střechy</title>
 <meta name="description" content="Konstruktér střechy se spádovými klíny pro ploché střechy: nakreslíte střechu, rozmístíte vpusti a získáte plán pokládky klínů EPS, materiál a PDF k odeslání.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Marck+Script&display=swap" rel="stylesheet">
 <style>
 /* Layout: celoobrazovkové plátno, vlevo svislý panel nástrojů, vpravo panel akcí, dole zoom. Vzhled převzatý z projektu virtual-sity (zelené pozadí, měkké stíny tlačítek). */
 :root{
@@ -23,7 +30,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
 #app{position:relative;height:100%;overflow:hidden;background:var(--bg)}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none}
+canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none}
 .dock{position:absolute;display:flex;flex-direction:column;gap:var(--gap);z-index:5;max-height:calc(100% - 24px);overflow-y:auto;scrollbar-width:none;padding:6px}
 .dock::-webkit-scrollbar{display:none}
 .l{left:max(6px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%)}
@@ -31,7 +38,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:var(--btn);min-height:var(--btn);padding:6px 2px;border:0;border-radius:12px;background:rgba(10,60,35,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;font:600 10px/1.1 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:.02em;text-align:center}
 .tb svg{width:26px;height:26px;fill:currentColor;flex:none}
 .tb[aria-pressed="true"],.tb:active{box-shadow:var(--shadow-in);color:var(--amber)}
-.tb:focus-visible,.zb:focus-visible,.lang:focus-visible,input:focus-visible,.close:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.tb:focus-visible,.zb:focus-visible,.lang:focus-visible,input:focus-visible,.cx:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .sep{height:1px;background:var(--line);margin:2px 8px}
 .hud{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 170px);padding:7px 14px;border-radius:14px;background:rgba(10,60,35,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);font-variant-numeric:tabular-nums;font-size:14px;pointer-events:none}
 .hud b{font-weight:700}.hud .w{color:var(--warn);font-weight:700}
@@ -42,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:var(--gap)}
 .zb{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(10,60,35,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .zb svg{width:26px;height:26px;fill:currentColor}.zb:active{box-shadow:var(--shadow-in);color:var(--amber)}
-.size{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 52px + 12px);z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(10,60,35,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);font-size:13px}
+.size{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 86px + 12px);z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(10,60,35,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);font-size:13px}
 .size[hidden]{display:none}
 .size{flex-wrap:wrap;max-width:calc(100% - 128px)}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
@@ -50,9 +57,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .chk[hidden]{display:none}
 .size input[type=range]{width:min(34vw,150px);accent-color:var(--amber)}
 .size output{min-width:3.4em;font-variant-numeric:tabular-nums;font-weight:700}
-.toast{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 52px + 76px);transform:translateX(-50%);z-index:6;max-width:min(92%,520px);padding:9px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--shadow);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 86px + 76px);transform:translateX(-50%);z-index:6;max-width:min(92%,520px);padding:9px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--shadow);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 .toast b{color:var(--amber)}
+.card#dims[hidden]{display:none}
+.card#dims{left:10px;right:10px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:none;width:auto;display:grid;grid-template-columns:1fr auto 1fr auto auto;align-items:center;gap:8px;padding:10px}
+.card#dims input{min-width:0;text-align:center;font-weight:700}.card#dims .dx{color:var(--muted);font-weight:700}.card#dims .go{padding:0 14px;min-height:46px;white-space:nowrap;font-size:14px}.dxb{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;color:#c9d6e8;cursor:pointer}
 .card{position:absolute;z-index:7;right:calc(max(6px,env(safe-area-inset-right,0px)) + var(--btn) + 22px);top:50%;transform:translateY(-50%);width:min(250px,calc(100% - 160px));padding:14px;border-radius:14px;background:var(--panel);box-shadow:var(--shadow);display:grid;gap:10px}
 .card[hidden],.drawer[hidden]{display:none}
 .card label,.drawer label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
@@ -66,7 +76,7 @@ input[type=number]{font:600 16px system-ui,sans-serif;color:var(--ink);backgroun
 .drawer h2{font:700 24px/1.05 system-ui,sans-serif;margin:0}
 .drawer h3{font:700 16px/1.1 system-ui,sans-serif;margin:0;color:var(--amber);letter-spacing:.03em;text-transform:uppercase}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.close{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:var(--ink);font-size:22px;cursor:pointer}
+.cx{position:absolute;top:env(safe-area-inset-top,0px);right:0;width:46px;height:46px;min-width:46px;padding:0;display:grid;place-items:center;cursor:pointer;background:transparent;color:#c9d6e8;border:0;border-left:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);border-radius:0 var(--r,0) 0 20px;z-index:5}.cx svg{transition:transform .18s ease,color .18s ease}.cx:active{background:rgba(232,137,28,.16);color:#e8891c}.cx:active svg{transform:rotate(90deg) scale(1.15)}@media(hover:hover){.cx:hover{color:#e8891c}.cx:hover svg{transform:rotate(90deg) scale(1.15)}}@media(prefers-reduced-motion:reduce){.cx svg{transition:none}}.cx:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
 .slsel button{flex:1;font:700 14px system-ui,sans-serif;padding:10px 6px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;margin-left:-1px}
 .slsel button[aria-pressed="true"]{background:var(--amber);color:#1b2a1f;border-color:var(--amber)}
 .slsel{display:flex}
@@ -95,7 +105,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .size{flex-wrap:nowrap!important;max-width:calc(100% - 128px)!important;gap:8px!important;padding:8px 12px!important;position:absolute}
 .size input[type=range]{width:min(26vw,110px)!important}.size output{min-width:2.6em!important}
-.size #bsl{font-size:12px;opacity:.85}
+.size #bsl,.size #bs,.size #bso{display:none!important}
 .size .chk{margin-left:auto}.size #autol{display:none}
 .size .chk input{width:24px;height:24px;margin:0;accent-color:var(--amber)}
 .size .tip{position:absolute;right:0;bottom:calc(100% + 8px);max-width:230px;padding:8px 12px;border-radius:12px;background:rgba(8,40,24,.95);color:#fff;font-size:13px;line-height:1.35;box-shadow:var(--shadow)}
@@ -106,18 +116,25 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .hud b{color:#073a1a!important}
 @media (max-width:360px){.hud{font-size:13px!important}}
 .dock{display:none!important}
-.dockrow{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:6;display:flex;gap:8px}
-.dockrow .tb{width:60px;height:52px;min-height:0;border-radius:26px;padding:4px 2px;font-size:9.5px;gap:1px}
-.dockrow .tb svg{width:22px;height:22px}
-.dockrow .tb[aria-expanded="true"]{box-shadow:var(--shadow-in);color:var(--amber)}
-.arcbd{position:absolute;inset:0;z-index:7}.arcbd[hidden]{display:none}
-.arc{position:absolute;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:8;transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(8,48,28,0) 0%,rgba(8,48,28,.55) 38%,rgba(6,38,22,.92) 100%);touch-action:none;overflow:hidden}
+.dockrow{align-items:center;position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 8px));z-index:6;display:flex;gap:8px}
+.dockrow .tb{width:auto;min-width:120px;height:56px;min-height:0;border-radius:16px;padding:6px 16px;font:400 26px/1 'Marck Script','Snell Roundhand','Segoe Script','Brush Script MT',cursive;letter-spacing:.09em;word-spacing:.12em;gap:0;white-space:nowrap;color:#33b063;-webkit-text-stroke:0;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;text-shadow:-1px -1px 0 rgba(255,255,255,.6),1.5px 2px 1.2px rgba(0,55,25,.65)}
+.dockrow .tb svg:not(.emb){display:none}
+.dockrow #b-tool,.dockrow #b-act{height:82px;min-width:124px;padding:4px 14px 6px;gap:7px}
+.dockrow svg.emb{display:block;width:40px;height:40px;fill:currentColor;stroke:none;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.6)) drop-shadow(1.5px 2px 1.2px rgba(0,55,25,.65))}
+.dockrow #b-tool span,.dockrow #b-act span{font-size:20px;letter-spacing:.07em}
+.dockrow .tb[aria-expanded="true"],.dockrow .tb:active{color:#1f8a47;background:rgba(0,60,25,.16);box-shadow:inset 2px 3px 6px rgba(0,45,20,.55),inset -1px -1px 2px rgba(255,255,255,.35);text-shadow:1px 1px 0 rgba(255,255,255,.5),-1px -1px 1.2px rgba(0,55,25,.7)}
+.dockrow .tb[aria-expanded="true"] svg.emb,.dockrow .tb:active svg.emb{filter:drop-shadow(1px 1px 0 rgba(255,255,255,.5)) drop-shadow(-1px -1px 1.2px rgba(0,55,25,.7))}
+.dockrow .tb[aria-expanded="true"]::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:2px;background:#e8a02a;box-shadow:0 0 6px rgba(232,160,42,.8)}
+.dockrow .tb{position:relative}
+.arcbd{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:7}.arcbd[hidden]{display:none}
+.arc{position:absolute;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:8;transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(8,48,28,0) 0%,rgba(8,48,28,.55) 38%,rgb(15,70,40) 100%);touch-action:none;overflow:hidden}
 .arc.open{transform:none}
 .arc .mark{position:absolute;top:46px;left:50%;margin-left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--amber);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .arc .tb{position:absolute;left:50%;top:76px;margin-left:calc(var(--btn) / -2);height:var(--ih);min-height:0;padding:4px 1px;font-size:10px;will-change:transform,opacity}
 .arc .tb.cen{color:var(--amber);box-shadow:var(--shadow-in)}
 .zoom{display:none!important}
 .hud{opacity:0;transition:opacity .35s ease}.hud.on{opacity:1}
+html,body{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;height:auto;min-height:-webkit-fill-available}
 
 /* ===== virtual-sity vzhled (zelené pozadí) + doplňky ===== */
 :root{--font-ui:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
@@ -180,6 +197,11 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
 .logo .mv{animation:walk .65s ease-in-out infinite!important}
 @keyframes walk{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(.4%,-1.8%) rotate(-.7deg)}}
 @media (prefers-reduced-motion:reduce){.logo .lg,.logo .mv{animation:none!important}}.brand .logo,.brand .logo *{animation:none!important}.brand .logo .sp{display:none}
+html{background-color:#2faf5f;background-image:linear-gradient(rgb(63,181,109) 1px,transparent 1px),linear-gradient(90deg,rgb(63,181,109) 1px,transparent 1px);background-size:11.7px 11.7px;background-position:7px 1px}
+body{background:transparent}
+html.dopen{background-color:#0f4628;background-image:none}
+@media (max-width:560px){.drawer{width:100%;box-shadow:none}}
+html.dopen body{background:transparent}
 </style>
 
 <body>
@@ -197,16 +219,16 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
   <div class="toast" id="toast" role="status"></div>
 
   <div class="card" id="dims" hidden>
-    <div class="row">
-      <label><span data-i="width"></span><input id="w" type="number" inputmode="decimal" min="2" max="100" step="1" value="22"></label>
-      <label><span data-i="length"></span><input id="l" type="number" inputmode="decimal" min="2" max="100" step="1" value="16"></label>
-    </div>
-    <div><div class="note" id="slt2" style="margin-bottom:6px"></div><div class="seg slsel" id="sl2"></div></div>
-    <button class="go" id="mk" type="button" data-i="mk"></button>
+    <input id="w" type="number" inputmode="decimal" min="2" max="100" step="1" value="22" aria-label="Šířka">
+    <span class="dx">×</span>
+    <input id="l" type="number" inputmode="decimal" min="2" max="100" step="1" value="16" aria-label="Délka">
+    <button class="go" id="mk" type="button"></button>
+    <button class="dxb" id="dx" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div hidden><div class="note" id="slt2"></div><div class="seg slsel" id="sl2"></div></div>
   </div>
 
   <aside class="drawer" id="drawer" hidden aria-label="Souhrn">
-    <div class="dh"><h2 data-i="sum"></h2><button class="close" id="dc" type="button" aria-label="Zavřít">×</button></div>
+    <div class="dh"><h2 data-i="sum"></h2><button class="cx" id="dc" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="kpis" id="kp"></div>
     <div><div class="note" id="slt" style="margin-bottom:6px"></div><div class="seg slsel" id="sl1"></div></div>
     <p class="warn" id="warn" hidden></p>
@@ -217,6 +239,8 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
     </table></div>
     <p class="note" data-i="note"></p>
     <button class="ghost" id="cp" type="button" data-i="copy"></button>
+    <button class="ghost" id="pdfb" type="button" data-i="pdf"></button>
+    <button class="ghost" id="tokan" type="button" style="border-color:#e8891c">Do Kanceláře: kalkulace / У Kancelář: калькуляція</button>
     <h3 data-i="exp"></h3>
     <label><span data-i="f_obj"></span><input id="f_obj" type="text" autocomplete="off" maxlength="80" data-ph="f_objp"></label>
     <label><span data-i="f_who"></span><input id="f_who" type="text" autocomplete="off" maxlength="80" data-ph="f_whop"></label>
@@ -226,7 +250,7 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--muted);font-weig
     <h3 data-i="set"></h3>
     <label><span data-i="maxd"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label>
     <label><span data-i="flat"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label>
-    <button class="ghost" id="ropen" type="button">Skutečný tvar a rozměry / Реальна форма і розміри</button>
+    <button class="ghost" id="ropen" type="button" hidden>Skutečný tvar a rozměry / Реальна форма і розміри</button>
     <h3 data-i="lay"></h3>
     <ol id="steps"></ol>
     <div class="legend">
@@ -278,9 +302,9 @@ function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg
 function $(id){return document.getElementById(id)}
 
 var T={
- cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Objekt / adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na msakal85@icloud.com nebo na +420 607 943 346.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',
+ cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Objekt / adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat PDF',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na msakal85@icloud.com nebo na +420 607 943 346.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',
   brush:'Štětec',rect:'Obdélník',curve:'Oblouk',h_curve:'<b>Nakreslete obrys jedním tahem prstu</b>. Stránka ho uzavře, zaoblí a vyplní střechu. Okrajová pole se ořežou podle křivky.',sides:'Strany',erase:'Guma',drain:'Vpust',pan:'Posun',undo:'Zpět',more:'Akce',
-  real:'Skutečné míry',proj:'Projekty',under:'Podklad PDF',auto:'Auto vpusti',water:'Voda',thk:'Tloušťka',wok:'Odtok v pořádku · nejmenší sklon {s} %',wbad:'{n} polí, kde voda stojí',wtoast:'Modré kapky ukazují, kudy poteče voda po klínech.',dims:'Rozměry',sumb:'Souhrn',clr:'Smazat vše',fit:'Střed',
+  real:'Skutečné míry',proj:'Projekty',acopen:'Otevřít',acsave:'Uložit',svh:'Uložit',svpdf:'PDF do souboru',svprj:'Projekt do telefonu',under:'Podklad',auto:'Auto vpusti',water:'Voda',thk:'Tloušťka',wok:'Odtok v pořádku · nejmenší sklon {s} %',wbad:'{n} polí, kde voda stojí',wtoast:'Modré kapky ukazují, kudy poteče voda po klínech.',dims:'Rozměry',sumb:'Souhrn',clr:'Smazat vše',fit:'Střed',
   width:'Šířka (m)',length:'Délka (m)',mk:'Vytvořit obdélník',bsize:'Štětec',segw:'Šířka úseku',autot:'Vyplnit a vyrovnat tvar',filled:'Tvar uzavřen, vyplněn a vyrovnán',
   h_brush:'<b>Nakreslete obrys přibližně</b>. Stránka ho uzavře, vyplní a vyrovná do rovných stran. Jen čáru nebo ruční malování: vypněte volbu dole.',
   h_rect:'<b>Táhněte</b> a vznikne obdélník. Při tahu vidíte jeho rozměry.',
@@ -291,18 +315,18 @@ var T={
   sum:'Souhrn',mat:'Materiál',c1:'Klín',c2:'Rozměr (mm)',c3:'dílů 1×1 m',set:'Nastavení',lay:'Pokládka',
   maxd:'Plocha na jednu vpust (m²)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
-  copy:'Kopírovat souhrn',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
+  copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
-  tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',
+  tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',r_drain:'Deska pod vpust',
   warnT:'Nejtlustější místo má {t} mm. Přidejte vpust nebo zmenšete vzdálenost od vpusti.',
-  s1:'Nejdřív položte celoplošnou izolaci EPS {f} mm.',s2:'Pokládku klínů začněte u vpusti. Čtverec kolem vpusti je klín I ({d1}).',
+  s1:'Nejdřív položte celoplošnou izolaci EPS {f} mm.',s2:'Pokládku klínů začněte u vpusti. Čtverec kolem vpusti je klín I ({d1}). Pod každou vpust dejte samostatnou desku ({n} ks).',
   s3:'Od vpusti pokládejte po metrových pásech směrem ven: {types}. Každý další pás začíná tam, kde předchozí skončil. Šipky v plánu ukazují směr dolů, tenký konec klínu je u vpusti.',
   s4:'Za pásem {last} začíná znovu klín I, pod něj se přidá podkladní deska {p} mm (u {n} polí). Součet je plynulý, žádná jáma nevzniká.',
   s8:'Diagonální pole: úžlabí {n}, hřeben {r}. Klín se řeže po úhlopříčce na dva trojúhelníky, každé pole potřebuje 2. V úžlabí se použije trojúhelník s tenkou špičkou u vpusti (např. u klínu I 50-50-20), v hřebeni trojúhelník opačný (např. u klínu III 80-80-110). Zbytek jednoho je přesně to, co potřebuje druhé místo, proto se počítá 2 × větší z obou počtů pro každý typ klínu.',s7:'Hřeben ({n} šrafovaných polí): rovný úsek se řeže na míru, 1 kus na pole.',slope:'Sklon klínů',plus2:'podkladní deska',cutl:'řezané ve hřebeni',
   s5:'Úžlabí (modře) vedou šikmo od vpusti do rohů. Klíny se tam stýkají v pokosu.',s6:'Na rozvodí (růžově) se stýkají sousední vpusti. Tam jsou klíny nejtlustší.'},
- ua:{back:'Izolace střechy',exp:'PDF і надсилання',f_obj:'Об\'єкт / адреса',f_objp:'напр. Прага 10, котельня',f_who:'Ім\'я та контакт',f_whop:'ім\'я, телефон або e-mail',f_note:'Примітка',pdfb:'Завантажити PDF',sndb:'Надіслати PDF',pdf:'PDF',send:'Надіслати',sendnote:'«Надіслати» відкриває меню телефона (повідомлення, WhatsApp, Telegram, пошта). На комп\'ютері PDF завантажується. Запит можна надіслати на msakal85@icloud.com або на +420 607 943 346.',pdfwait:'Готую PDF…',pdfok:'PDF готовий',pdfagain:'Файл готовий. Натисніть «Надіслати» ще раз.',pdfdl:'PDF завантажено. Додайте його до листа чи повідомлення.',pdferr:'Не вдалося створити PDF.',p_sub:'Ухилоутворюючі клини · орієнтовний план укладання',p_plan:'План укладання клинів',p_thk:'Товщина ізоляції в кожній клітинці (мм)',p_mat:'Матеріал',p_steps:'Порядок укладання',p_obj:'Об\'єкт',p_who:'Контакт',p_note:'Примітка',p_date:'Дата',p_disc:'Орієнтовний розрахунок на квадратній сітці 1×1 м. Це не проєкт. Перед замовленням його підтверджує замір або проєктна документація.',p_page:'сторінка',p_slope:'ухил',p_grid:'Клітинки 1×1 м. Стрілки показують напрям ухилу, риски — тип клина.',title:'Конструктор даху',
+ ua:{back:'Izolace střechy',exp:'PDF і надсилання',f_obj:'Об\'єкт / адреса',f_objp:'напр. Прага 10, котельня',f_who:'Ім\'я та контакт',f_whop:'ім\'я, телефон або e-mail',f_note:'Примітка',pdfb:'Завантажити PDF',sndb:'Надіслати PDF',pdf:'PDF',send:'Надіслати PDF',sendnote:'«Надіслати» відкриває меню телефона (повідомлення, WhatsApp, Telegram, пошта). На комп\'ютері PDF завантажується. Запит можна надіслати на msakal85@icloud.com або на +420 607 943 346.',pdfwait:'Готую PDF…',pdfok:'PDF готовий',pdfagain:'Файл готовий. Натисніть «Надіслати» ще раз.',pdfdl:'PDF завантажено. Додайте його до листа чи повідомлення.',pdferr:'Не вдалося створити PDF.',p_sub:'Ухилоутворюючі клини · орієнтовний план укладання',p_plan:'План укладання клинів',p_thk:'Товщина ізоляції в кожній клітинці (мм)',p_mat:'Матеріал',p_steps:'Порядок укладання',p_obj:'Об\'єкт',p_who:'Контакт',p_note:'Примітка',p_date:'Дата',p_disc:'Орієнтовний розрахунок на квадратній сітці 1×1 м. Це не проєкт. Перед замовленням його підтверджує замір або проєктна документація.',p_page:'сторінка',p_slope:'ухил',p_grid:'Клітинки 1×1 м. Стрілки показують напрям ухилу, риски — тип клина.',title:'Конструктор даху',
   brush:'Пензель',rect:'Прямокутник',curve:'Крива',h_curve:'<b>Намалюйте контур одним рухом пальця</b>. Сторінка замкне його, заокруглить і заповнить дах. Крайні клітинки обрізаються по кривій.',sides:'Сторони',erase:'Гумка',drain:'Воронка',pan:'Пересув',undo:'Назад',more:'Дії',
-  real:'Точні розміри',proj:'Проєкти',under:'Підкладка PDF',auto:'Авто воронки',water:'Вода',thk:'Товщина',wok:'Стік у нормі · мін. ухил {s} %',wbad:'{n} клітинок, де вода стоїть',wtoast:'Сині краплі показують, куди потече вода по клинах.',dims:'Розміри',sumb:'Підсумок',clr:'Стерти все',fit:'По центру',
+  real:'Точні розміри',proj:'Проєкти',acopen:'Відкрити',acsave:'Зберегти',svh:'Зберегти',svpdf:'PDF у файл',svprj:'Проєкт у телефон',under:'Підкладка',auto:'Авто воронки',water:'Вода',thk:'Товщина',wok:'Стік у нормі · мін. ухил {s} %',wbad:'{n} клітинок, де вода стоїть',wtoast:'Сині краплі показують, куди потече вода по клинах.',dims:'Розміри',sumb:'Підсумок',clr:'Стерти все',fit:'По центру',
   width:'Ширина (м)',length:'Довжина (м)',mk:'Створити прямокутник',bsize:'Пензель',segw:'Ширина ділянки',autot:'Заповнити і вирівняти форму',filled:'Форму замкнено, заповнено і вирівняно',
   h_brush:'<b>Намалюйте контур приблизно</b>. Сторінка замкне його, заповнить і вирівняє до рівних сторін. Лише лінія чи ручне малювання: вимкніть опцію внизу.',
   h_rect:'<b>Потягніть</b>, і з\'явиться прямокутник. Під час руху видно його розміри.',
@@ -313,11 +337,11 @@ var T={
   sum:'Підсумок',mat:'Матеріал',c1:'Клин',c2:'Розмір (мм)',c3:'шт. 1×1 м',set:'Налаштування',lay:'Укладання',
   maxd:'Площа на одну воронку (м²)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
   note:'Кількість — площа, округлена вгору, (без запасу, обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
-  copy:'Копіювати підсумок',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
+  copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
-  tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',
+  tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',r_drain:'Плита під воронку',
   warnT:'Найтовстіше місце має {t} мм. Додайте воронку або зменште відстань до воронки.',
-  s1:'Спершу покладіть суцільну ізоляцію EPS {f} мм.',s2:'Укладання клинів починайте від воронки. Квадрат навколо воронки — клин I ({d1}).',
+  s1:'Спершу покладіть суцільну ізоляцію EPS {f} мм.',s2:'Укладання клинів починайте від воронки. Квадрат навколо воронки — клин I ({d1}). Під кожну воронку покладіть окрему плиту ({n} шт).',
   s3:'Від воронки кладіть метровими смугами назовні: {types}. Кожна наступна смуга починається там, де закінчилась попередня. Стрілки на плані показують напрям вниз, тонкий кінець клина біля воронки.',
   s4:'Після смуги {last} знову починається клин I, під нього додається підкладна плита {p} мм (на {n} клітинках). Сума плавна, ями не виникає.',
   s8:'Діагональні клітинки: ендова {n}, гребінь {r}. Клин розрізають по діагоналі на два трикутники, кожна клітинка потребує 2. В ендові беруть трикутник із тонкою вершиною біля воронки (наприклад для клина I 50-50-20), на гребені протилежний (наприклад для клина III 80-80-110). Залишок одного це саме те, що потрібно іншому, тому рахується 2 × більше з двох чисел для кожного типу клина.',s7:'Гребінь ({n} заштрихованих клітинок): прямий відрізок обрізається за розміром, 1 шт на клітинку.',slope:'Ухил клинів',plus2:'підкладна плита',cutl:'різані в гребені',
@@ -329,7 +353,7 @@ function t(k){return T[lang][k]}
 var TOOLS=[['brush','pencil'],['rect','rect'],['curve','curve'],['sides','sides'],['erase','eraser'],['drain','drain'],['pan','move']];
 var tdock=$('tools'),adock=$('acts'),drumT,drumA;
 function mkItem(id,ic_,key,onclick){var b=document.createElement('button');b.className='tb';b.type='button';b.id=id;b.innerHTML=ic(ic_)+'<span data-i="'+key+'"></span>';if(onclick)b.onclick=onclick;return b}
-var ACTS=[['undo','undo'],['dims','ruler'],['real','sides'],['auto','auto'],['water','drop'],['thk','layers'],['proj','save'],['under','img'],['sumb','sum'],['pdf','pdf'],['send','send'],['fit','fit'],['clr','trash']];
+var ACTS=[['undo','undo'],['auto','auto'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
 /* bubnový volič: položky leží na válci, tažením nahoru a dolů se otáčí, po puštění zapadne na nejbližší položku */
 function makeDrum(host,items,opt){
   var N=items.length,STEP=.46,pos=opt.start||0,H=0,pitch=60,R=130,anim=0,drag=null,els=items,D={};
@@ -370,7 +394,7 @@ P.grid='<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle c
 /* obloukový volič (jako číselník fotoaparátu): vyjede zespodu, otáčí se tažením do stran */
 var arcOpen=null,arcBd=document.createElement('div');arcBd.className='arcbd';arcBd.hidden=true;$('app').appendChild(arcBd);
 arcBd.addEventListener('pointerdown',function(e){e.preventDefault();closeArc()});
-function closeArc(){if(arcOpen){arcOpen.panel.classList.remove('open');arcOpen.btn.removeAttribute('aria-expanded');arcOpen=null}arcBd.hidden=true}
+function closeArc(){if(arcOpen){arcOpen.panel.classList.remove('open');arcOpen.btn.removeAttribute('aria-expanded');arcOpen=null}if(document.getElementById('drawer').hidden)document.documentElement.classList.remove('dopen');arcBd.hidden=true}
 function makeArc(items,opt){
   var N=items.length,pitch=70,R=250,STEP=pitch/R,pos=opt.start||0,anim=0,drag=null,D={};
   var panel=document.createElement('div');panel.className='arc';$('app').appendChild(panel);
@@ -399,16 +423,17 @@ function makeArc(items,opt){
   panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
   panel.addEventListener('click',function(e){if(panel._noClick){e.stopPropagation();e.preventDefault();return}
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){if(b.id!=='a-dims')$('dims').hidden=true;if(b.id.indexOf('a-')===0){clearTimeout(sizeT);$('size').hidden=true}D.to(i,true);setTimeout(closeArc,230)}}},true);
-  D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
+  D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};document.documentElement.classList.add('dopen');btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
-var toolItems=TOOLS.map(function(x){return mkItem('t-'+x[0],x[1],x[0],function(){setTool(x[0])})});
+var TUI=TOOLS.filter(function(x){return x[0]!=='pan'});
+var toolItems=TUI.map(function(x){return mkItem('t-'+x[0],x[1],x[0],function(){setTool(x[0])})});
 var actItems=ACTS.map(function(x){return mkItem('a-'+x[0],x[1],x[0]==='sumb'?'sumb':x[0])});
-drumT=makeArc(toolItems,{start:TOOLS.map(function(x){return x[0]}).indexOf('drain'),onSettle:function(i){if(TOOLS[i][0]!==tool)setTool(TOOLS[i][0])}});
+drumT=makeArc(toolItems,{start:TUI.map(function(x){return x[0]}).indexOf('drain'),onSettle:function(i){if(TUI[i][0]!==tool)setTool(TUI[i][0])}});
 drumA=makeArc(actItems,{start:2});
 var dockRow=document.createElement('div');dockRow.className='dockrow';$('app').appendChild(dockRow);
 var bTool=mkItem('b-tool','drain','drain',function(){showSize();drumT.open(bTool)}),bAct=mkItem('b-act','grid','more',function(){drumA.open(bAct)});
-dockRow.appendChild(bTool);dockRow.appendChild(bAct);
-function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x)return;bTool.innerHTML=ic(x[1])+'<span data-i="'+x[0]+'">'+t(x[0])+'</span>'}
+bAct.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-45 24 24)"><rect x="21.3" y="26" width="5.4" height="19" rx="2.7"/><rect x="22.9" y="11" width="2.2" height="16"/><path d="M22.2 11h3.6L24.6 5h-1.2z"/></g><g transform="rotate(45 24 24)"><rect x="22" y="15" width="4" height="30" rx="2"/><path d="M12 6h19a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H12z"/><path d="M12 8C8 8 6 10 5 13c2-1 4-1 7-1z"/></g></svg><span data-i="more"></span>';dockRow.appendChild(bTool);dockRow.appendChild(bAct);
+function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x)return;bTool.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M3 45V20l25 25zM9 39V30l9 9z"/><path d="M37 3l8 8-17 17-8-8z"/><path d="M18.5 22.5l7 7-11 3.5z"/><path d="M33 15l-3.5 3.5 1.4 1.4L34.4 16.4z" fill="none"/></svg>'+'<span data-i="'+x[0]+'">'+t(x[0])+'</span>'}
 function sizeDrums(){drumT.size();drumA.size()}
 $('zi').innerHTML=ic('zin');$('zo').innerHTML=ic('zout');
 
@@ -419,7 +444,16 @@ function hasD(i,j){for(var k=0;k<drains.length;k++)if(drains[k].i===i&&drains[k]
 function snap(){return {r:roof.slice(),d:JSON.stringify(drains),o:JSON.stringify(OFF),c:JSON.stringify(CRV)}}
 function pushUndo(){undo.push(snap());if(undo.length>40)undo.shift()}
 function doUndo(){var u=undo.pop();if(!u){toast(t('undo'));return}roof=u.r;drains=JSON.parse(u.d);OFF=JSON.parse(u.o||'[]');CRV=JSON.parse(u.c||'[]');touch()}
-function cleanOff(){if(!OFF.length)return;var R=getRuns();OFF=OFF.filter(function(f){return R.some(function(r){return r.o===f.o&&r.line===f.line&&r.n===f.n&&Math.min(r.b,f.b)>=Math.max(r.a,f.a)})})}
+function cleanOff(){if(!OFF.length)return;var R=getRuns();
+  function run(f){for(var k=0;k<R.length;k++){var r=R[k];if(r.o===f.o&&r.line===f.line&&r.n===f.n&&Math.min(r.b,f.b)>=Math.max(r.a,f.a))return r}return null}
+  OFF=OFF.filter(function(f){var r=run(f);if(!r)return false;
+    /* pás nesmí přečnívat svou stranu (starší uložené výkresy) */
+    f.a=Math.max(f.a,r.a);f.b=Math.min(f.b,r.b);
+    /* a má dojít až do rohu, kde na něj navazuje pás sousední strany */
+    var c=f.n>0?f.line-1:f.line;
+    function meets(L){return OFF.some(function(g){return g.o!==f.o&&g.line===L&&g.a<=c&&c<=g.b})}
+    if(f.b<r.b&&meets(r.b+1))f.b=r.b;if(f.a>r.a&&meets(r.a))f.a=r.a;
+    return f.a<=f.b})}
 function touch(){crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
 function bbox(){var a=1e9,b=1e9,c=-1,d=-1;for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){if(i<a)a=i;if(i>c)c=i;if(j<b)b=j;if(j>d)d=j}return c<0?null:{i0:a,j0:b,i1:c,j1:d}}
 var NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -429,7 +463,11 @@ function bfs(list){
   list.forEach(function(d,k){var c=ix(d.i,d.j);if(roof[c]&&dist[c]<0){own[c]=k;dist[c]=0;q[tl++]=c}});
   while(h<tl){var c=q[h++],ci=c%GW,cj=(c/GW)|0;
     for(var n=0;n<8;n++){var dx=NB[n][0],dy=NB[n][1];if(!canMove(ci,cj,dx,dy))continue;var nk=ix(ci+dx,cj+dy);
-      if(dist[nk]<0){dist[nk]=dist[c]+1;own[nk]=own[c];q[tl++]=nk}}}
+      if(dist[nk]<0){dist[nk]=dist[c]+1;own[nk]=own[c];q[tl++]=nk}
+      else if(dist[nk]===dist[c]+1&&own[nk]!==own[c]){
+        /* stejně daleko od dvou vpustí: hřeben vede ke vpusti, která je opravdu blíž (rovný hřeben místo šikmého) */
+        var ni=nk%GW,nj=(nk/GW)|0,o1=list[own[c]],o2=list[own[nk]];
+        if(Math.hypot(ni-o1.i,nj-o1.j)<Math.hypot(ni-o2.i,nj-o2.j)-1e-9)own[nk]=own[c]}}}
   return {own:own,dist:dist}}
 /* vzdálenost k vpusti se měří po střeše (kolem výřezů), tloušťka roste 30 mm na metr */
 function rdiag(A,i,j){var c=ix(i,j);return A.rdx[c]?[A.rdx[c],A.rdy[c]]:null}
@@ -458,7 +496,7 @@ function freeRidge(A){
     if(A.dist[c]!==b)bad++}
   if(bad>Math.max(0,tot*.04))return
   A.rect=true;var N=GW*GH,cut=new Uint8Array(N),rx=new Int8Array(N),ry=new Int8Array(N),n=4;
-  function own(x,y){var b=-1,bd=1e9;for(var k=0;k<D.length;k++){var d=Math.max(Math.abs(x-D[k].i-.5),Math.abs(y-D[k].j-.5));if(d<bd-1e-9){bd=d;b=k}}return b}
+  function own(x,y){var b=-1,bd=1e9,be=1e9;for(var k=0;k<D.length;k++){var ax=Math.abs(x-D[k].i-.5),ay=Math.abs(y-D[k].j-.5),d=Math.max(ax,ay),e=ax*ax+ay*ay;if(d<bd-1e-9||(Math.abs(d-bd)<=1e-9&&e<be-1e-9)){bd=d;be=e;b=k}}return b}
   for(var j2=0;j2<GH;j2++)for(var i2=0;i2<GW;i2++){var c2=ix(i2,j2);if(!roof[c2]||A.dist[c2]<=0)continue;
     var g=[],multi=false,o0=-2;
     for(var sy=0;sy<n;sy++){g.push([]);for(var sx=0;sx<n;sx++){var o=own(i2+(sx+.5)/n,j2+(sy+.5)/n);g[sy].push(o);if(o0===-2)o0=o;else if(o!==o0)multi=true}}
@@ -494,7 +532,7 @@ function analyse(){
     if(best<0){ponds.push(c);continue}
     flow[c]=best;minSlope=Math.min(minSlope,SL*bs);
     for(var m=0;m<8;m++){var ex=NB[m][0],ey=NB[m][1];if(!canMove(ci,cj,ex,ey))continue;var mk=ix(ci+ex,cj+ey);
-      if(dist[mk]===dist[c]-1&&own[mk]!==own[best]){cut[c]=1;if(flow2[c]<0)flow2[c]=mk}}}
+      if(dist[mk]===dist[c]-1&&own[mk]!==own[best]&&1/((ex&&ey)?1.4142:1)>=bs-1e-9){cut[c]=1;if(flow2[c]<0)flow2[c]=mk}}}
   var mk=0;for(var c2=0;c2<N;c2++)if(dist[c2]>mk)mk=dist[c2];maxTot=20+RISE*mk;
   an={own:own,dist:dist,flow:flow,flow2:flow2,cut:cut,ponds:ponds,minSlope:minSlope,bb:bbox()};ridgeDiag(an);freeRidge(an);return an}
 function autoDrains(){
@@ -503,13 +541,25 @@ function autoDrains(){
   for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){cells.push([i,j]);sx+=i;sy+=j}
   drains=[];if(!cells.length)return;
   var n=Math.max(1,Math.ceil(cells.length/AP));
-  var cx=sx/cells.length,cy=sy/cells.length,best=null,bd=1e9;
-  cells.forEach(function(c){var d=Math.hypot(c[0]-cx,c[1]-cy);if(d<bd){bd=d;best=c}});
-  drains.push({i:best[0],j:best[1]});
+  /* rovnoměrné rozdělení: rekurzivní půlení podle delší strany, vpust do středu každého dílu */
+  var groups=[];(function split(g,k){if(k<=1||g.length<2){groups.push(g);return}
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});
+    var ax=(x1-x0)>=(y1-y0)?0:1;g=g.slice().sort(function(p,q){return p[ax]-q[ax]||p[1-ax]-q[1-ax]});
+    var k1=Math.floor(k/2),cut=Math.round(g.length*k1/k),tg=g.length*k1/k,acc=0,bi=0,bd2=1e9;for(var u=0;u<g.length;){var v=g[u][ax],w=u;while(w<g.length&&g[w][ax]===v)w++;if(w<g.length){var dd=Math.abs(w-tg);if(dd<bd2){bd2=dd;bi=w}}u=w}if(bi>0)cut=bi;split(g.slice(0,cut),k1);split(g.slice(cut),k-k1)})(cells,n);
+  /* jeden obdélník a n = c×r (obě ≥2): pravidelná mřížka c sloupců × r řad, dílky co nejblíž čtverci */
+  (function(){var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;cells.forEach(function(c){X0=Math.min(X0,c[0]);X1=Math.max(X1,c[0]);Y0=Math.min(Y0,c[1]);Y1=Math.max(Y1,c[1])});
+    var W=X1-X0+1,H=Y1-Y0+1;if(W*H!==cells.length||n<4)return;
+    var best=null,bs=1e9;for(var c=2;c<=n/2;c++){if(n%c)continue;var r=n/c,asp=Math.abs(Math.log((W/c)/(H/r)));if(asp<bs){bs=asp;best=[c,r]}}
+    if(!best||bs>Math.log(1.5))return;
+    var gg=[];for(var cj=0;cj<best[1];cj++)for(var ci=0;ci<best[0];ci++){var xa=X0+Math.round(ci*W/best[0]),xb=X0+Math.round((ci+1)*W/best[0]),ya=Y0+Math.round(cj*H/best[1]),yb=Y0+Math.round((cj+1)*H/best[1]),g=[];
+      for(var y=ya;y<yb;y++)for(var x=xa;x<xb;x++)g.push([x,y]);gg.push(g)}
+    groups=gg})();
+  var allRect=groups.every(function(g){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});return (x1-x0+1)*(y1-y0+1)===g.length});
+  groups.forEach(function(g){var mx=0,my=0;g.forEach(function(c){mx+=c[0];my+=c[1]});mx/=g.length;my/=g.length;
+    var bc=g[0],bb=1e9;g.forEach(function(c){var d=Math.hypot(c[0]-mx,c[1]-my);if(d<bb){bb=d;bc=c}});drains.push({i:bc[0],j:bc[1]})});
   for(var guard=0;guard<400;guard++){var B=bfs(drains),far=null,fd=-1,unr=false;
     cells.forEach(function(c){var d=B.dist[ix(c[0],c[1])];if(d<0){d=9999;unr=true}if(d>fd){fd=d;far=c}});
-    if(drains.length>=n&&!unr)break;
-    drains.push({i:far[0],j:far[1]})}
+    if(!unr)break;drains.push({i:far[0],j:far[1]})}
   for(var it=0;it<8;it++){var B2=bfs(drains),S=drains.map(function(){return [0,0,0]});
     cells.forEach(function(c){var o=B2.own[ix(c[0],c[1])];if(o>=0){S[o][0]+=c[0];S[o][1]+=c[1];S[o][2]++}});
     var moved=false;
@@ -517,8 +567,19 @@ function autoDrains(){
       cells.forEach(function(c){if(B2.own[ix(c[0],c[1])]!==k)return;var dd=Math.hypot(c[0]-mx,c[1]-my);if(dd<bb){bb=dd;bc=c}});
       if(bc&&(bc[0]!==d.i||bc[1]!==d.j)){d.i=bc[0];d.j=bc[1];moved=true}});
     if(!moved)break}
-  if(!autoDrains.noOpt)optDrains(autoDrains.ms||1200)
+  if(!autoDrains.noOpt){if(allRect)alignGrid(groups);else optDrains(autoDrains.ms||1200)}
 }
+/* obdélník: vpusti do pravidelné mřížky (společné řady a sloupce), pak posun celých řad/sloupců tak, aby byly hřebeny co nejkratší */
+function alignGrid(groups){
+  var bb=groups.map(function(g){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});return [x0,x1,y0,y1]});
+  if(drains.length!==groups.length)return;
+  var gx0=1e9,gx1=-1e9,gy0=1e9,gy1=-1e9;bb.forEach(function(q){gx0=Math.min(gx0,q[0]);gx1=Math.max(gx1,q[1]);gy0=Math.min(gy0,q[2]);gy1=Math.max(gy1,q[3])});
+  var cx=(gx0+gx1)/2,cy=(gy0+gy1)/2;
+  function mid(a,b,c){var m=a+b;if(m%2===0)return m/2;var lo=(m-1)/2,hi=lo+1;return Math.abs(lo-c)<=Math.abs(hi-c)?lo:hi}
+  var ci={},cj={};bb.forEach(function(q){ci[q[0]+'-'+q[1]]=mid(q[0],q[1],cx);cj[q[2]+'-'+q[3]]=mid(q[2],q[3],cy)});
+  var nd=drains.map(function(d,k){return {i:ci[bb[k][0]+'-'+bb[k][1]],j:cj[bb[k][2]+'-'+bb[k][3]]}});
+  if(nd.some(function(d){return !inRoof(d.i,d.j)}))return;
+  drains.forEach(function(d,k){d.i=nd[k].i;d.j=nd[k].j});an=null}
 
 /* ---------- optimalizace vpustí: nejméně klínů ---------- */
 function wedgeCost(){
@@ -529,17 +590,26 @@ function wedgeCost(){
     var rd=rdiag(A,i,j),fo=A.flow[c],dg=fo>=0&&(fo%GW-i)!==0&&((fo/GW|0)-j)!==0;
     if(rd)r[q]++;else if(dg)v[q]++}
   var t=0;for(var u=0;u<NT;u++)t+=cnt[u]-v[u]-r[u]+2*Math.max(v[u],r[u]);
-  return t+pl*.02}
+  /* hřebeny (rozvodí): čím kratší a rovnější, tím méně řezání polystyrenu */
+  var rl=0;for(var j2=0;j2<GH;j2++)for(var i2=0;i2<GW;i2++){var c2=ix(i2,j2);if(!roof[c2])continue;var o2=A.own[c2];
+    if(i2+1<GW&&roof[c2+1]&&A.own[c2+1]!==o2)rl++;if(j2+1<GH&&roof[c2+GW]&&A.own[c2+GW]!==o2)rl++;if(rdiag(A,i2,j2))rl+=1.4}
+  return t+pl*.02+RW*rl}
+var RW=2;
 function optDrains(ms){
   if(!drains.length||!bbox())return null;
   var t0=performance.now(),best=wedgeCost(),start=best,steps=[4,2,1],improved=true;
-  function ok(i,j){return inRoof(i,j)&&hasD(i,j)<0}
+  var nn=Math.max(1,drains.length),msp=Math.max(2,Math.floor(.5*Math.sqrt(roof.reduce(function(a,v){return a+v},0)/nn)));
+  function edgeOk(i,j){for(var y=-2;y<=2;y++)for(var x=-2;x<=2;x++)if(!inRoof(i+x,j+y))return false;return true}
+  var eg=drains.map(function(d){return edgeOk(d.i,d.j)});
+  function ok(i,j,self,k){if(!inRoof(i,j)||hasD(i,j)>=0)return false;
+    if(eg[k]&&!edgeOk(i,j))return false;
+    if(drains.length>1)for(var q=0;q<drains.length;q++){if(q===k)continue;if(Math.max(Math.abs(drains[q].i-i),Math.abs(drains[q].j-j))<msp)return false}return true}
   while(improved&&performance.now()-t0<ms){improved=false;
     for(var st=0;st<steps.length&&performance.now()-t0<ms;st++){var S=steps[st];
       for(var k=0;k<drains.length&&performance.now()-t0<ms;k++){
         var d=drains[k],bi=d.i,bj=d.j,bc=best;
         [[S,0],[-S,0],[0,S],[0,-S],[S,S],[S,-S],[-S,S],[-S,-S]].forEach(function(m){
-          var ni=d.i+m[0],nj=d.j+m[1];if(!ok(ni,nj))return;var oi=d.i,oj=d.j;d.i=ni;d.j=nj;var c=wedgeCost();
+          var ni=d.i+m[0],nj=d.j+m[1];if(!ok(ni,nj,d,k))return;var oi=d.i,oj=d.j;d.i=ni;d.j=nj;var c=wedgeCost();
           if(c<bc-1e-9){bc=c;bi=ni;bj=nj}d.i=oi;d.j=oj});
         if(bc<best-1e-9){d.i=bi;d.j=bj;best=bc;improved=true}}}}
   an=null;return [Math.round(start),Math.round(best)]}
@@ -606,6 +676,13 @@ function finishBrush(a){
     else rows.forEach(function(p){roof[ix(p[0],p[1])]=1})
   }
   drains=drains.filter(function(x){return inRoof(x.i,x.j)});if(!drains.length)autoDrains();touch();toast(t('filled'))}
+/* po posunu strany: ostatní zlomkové pásy (OFF) se protáhnou nebo zkrátí s novou délkou své strany */
+function runsOf(arr){var sv=roof;roof=arr;runsC=null;var R=getRuns();roof=sv;runsC=null;return R}
+function fitOff(base){if(!OFF.length)return;var R0=runsOf(base),R1=runsOf(roof);
+  function find(R,f){for(var k=0;k<R.length;k++){var r=R[k];if(r.o===f.o&&r.line===f.line&&r.n===f.n&&Math.min(r.b,f.b)>=Math.max(r.a,f.a))return r}return null}
+  OFF=OFF.filter(function(f){var r1=find(R1,f);if(!r1)return false;var r0=find(R0,f);
+    if(r0){if(f.a===r0.a)f.a=r1.a;if(f.b===r0.b)f.b=r1.b}
+    f.a=Math.max(f.a,r1.a);f.b=Math.min(f.b,r1.b);return f.a<=f.b})}
 function applySide(a){
   roof.set(a.base);drains=JSON.parse(a.bd);var d=a.d,r=a.run,m=Math.abs(d);
   for(var q=r.a;q<=r.b;q++)for(var t=0;t<m;t++){
@@ -670,14 +747,19 @@ function fmt(n){return (Math.round(n*10)/10).toString().replace('.',',')}
 /* ---------- zaoblené okraje (křivky) ---------- */
 function pip(p,x,y){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function crvArea(p){var a=0;for(var i=0;i<p.length;i++){var q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2}
+function crvJoin(p,q,r){var mx=(q[0]+r[0])/2,my=(q[1]+r[1])/2,e=1e-4,rx=Math.round(mx),ry=Math.round(my);
+  if(Math.abs(q[0]-r[0])<e&&Math.abs(q[0]-rx)<e){var j=Math.floor(my),a=inRoof(rx-1,j),b=inRoof(rx,j);if(a&&b)return true;if(a&&pip(p,rx+.06,my))return true;if(b&&pip(p,rx-.06,my))return true}
+  if(Math.abs(q[1]-r[1])<e&&Math.abs(q[1]-ry)<e){var i=Math.floor(mx),c=inRoof(i,ry-1),d=inRoof(i,ry);if(c&&d)return true;if(c&&pip(p,mx,ry+.06))return true;if(d&&pip(p,mx,ry-.06))return true}
+  return false}
 function crvIn(x,y){for(var k=0;k<CRV.length;k++)if(pip(CRV[k],x,y))return true;return false}
-function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),i,j,a,b;
-  CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++)path.lineTo(p[q][0],p[q][1]);path.closePath()});
+function crvBuild(){if(crvC)return crvC;var exp=new Uint8Array(GW*GH),path=new Path2D(),near=new Path2D(),poly=new Path2D(),i,j,a,b,tr=0;
+  CRV.forEach(function(p){if(p.length<3)return;path.moveTo(p[0][0],p[0][1]);poly.moveTo(p[0][0],p[0][1]);for(var q=1;q<p.length;q++){path.lineTo(p[q][0],p[q][1]);poly.lineTo(p[q][0],p[q][1])}path.closePath();poly.closePath()});
   for(j=0;j<GH;j++)for(i=0;i<GW;i++){if(!roof[ix(i,j)])continue;var n=0;
     for(a=0;a<4;a++)for(b=0;b<4;b++)if(crvIn(i+.125+.25*a,j+.125+.25*b))n++;
-    if(n>0){exp[ix(i,j)]=1;near.rect(i-.5,j-.5,2,2)}else path.rect(i,j,1,1)}
-  crvC={exp:exp,path:path,near:near};return crvC}
+    if(n>0){exp[ix(i,j)]=1;tr+=n/16;near.rect(i-.5,j-.5,2,2)}else{path.rect(i,j,1,1);tr+=1}}
+  crvC={exp:exp,path:path,near:near,poly:poly,tr:tr};return crvC}
 function crvClipIn(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.path);ctx.setTransform(m)}
+function crvClipLines(){if(!CRV.length)return;var B=crvBuild(),m=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B.poly);ctx.setTransform(m)}
 function crvOn(){if(!CRV.length)return false;ctx.save();crvClipIn();return true}
 function crvOff(on){if(on)ctx.restore()}
 function crvSkip(i,j,di,dj){if(!CRV.length)return false;return crvBuild().exp[ix(i,j)]===1&&!crvIn(i+di+.5,j+dj+.5)}
@@ -688,12 +770,56 @@ function crvRaster(poly,th){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;poly.forEach(funct
   for(var j=Math.max(1,Math.floor(y0));j<=Math.min(GH-2,Math.floor(y1));j++)for(var i=Math.max(1,Math.floor(x0));i<=Math.min(GW-2,Math.floor(x1));i++){var c=0;
     for(var a=0;a<4;a++)for(var b=0;b<4;b++)if(pip(poly,i+.125+.25*a,j+.125+.25*b))c++;
     if(c>=th&&!roof[ix(i,j)]){roof[ix(i,j)]=1;n++}}return n}
+function nearEdge(px,py,thr){var best=null,bd=thr*thr,i0=Math.floor(px-thr)-1,i1=Math.ceil(px+thr)+1,j0=Math.floor(py-thr)-1,j1=Math.ceil(py+thr)+1;
+  function R(i,j){return i>=0&&j>=0&&i<GW&&j<GH&&roof[ix(i,j)]}
+  function seg(ax,ay,bx,by){var dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy))),qx=ax+dx*t,qy=ay+dy*t,d=(qx-px)*(qx-px)+(qy-py)*(qy-py);if(d<bd){bd=d;best={p:[qx,qy],a:[ax,ay],b:[bx,by]}}}
+  for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){if(!R(i,j))continue;
+    if(!R(i-1,j))seg(i,j,i,j+1);if(!R(i+1,j))seg(i+1,j,i+1,j+1);if(!R(i,j-1))seg(i,j,i+1,j);if(!R(i,j+1))seg(i,j+1,i+1,j+1)}
+  return best}
+/* obrys střechy jako uzavřené smyčky (po směru hodinových ručiček) */
+function roofLoops(){var out={},E=[],i,j;function R(a,b){return a>=0&&b>=0&&a<GW&&b<GH&&roof[ix(a,b)]}
+  function add(ax,ay,bx,by){var e={a:ax+','+ay,b:bx+','+by,A:[ax,ay],B:[bx,by],used:false};E.push(e);(out[e.a]=out[e.a]||[]).push(e)}
+  for(j=0;j<GH;j++)for(i=0;i<GW;i++){if(!roof[ix(i,j)])continue;
+    if(!R(i,j-1))add(i,j,i+1,j);if(!R(i+1,j))add(i+1,j,i+1,j+1);if(!R(i,j+1))add(i+1,j+1,i,j+1);if(!R(i-1,j))add(i,j+1,i,j)}
+  var loops=[],byE={};E.forEach(function(e0){if(e0.used)return;var L=[],e=e0,id=loops.length;
+    while(e&&!e.used){e.used=true;byE[e.a+'>'+e.b]={l:id,k:L.length};L.push(e.A);var nx=(out[e.b]||[]).filter(function(q){return !q.used});e=nx[0]}
+    loops.push(L)});
+  return {loops:loops,byE:byE}}
+function pathAlong(Lp,S,T){/* S,T: {p,a,b}; vrací dva možné průběhy po obrysu z S do T */
+  var key=function(q){var k1=q.a[0]+','+q.a[1]+'>'+q.b[0]+','+q.b[1],k2=q.b[0]+','+q.b[1]+'>'+q.a[0]+','+q.a[1];return Lp.byE[k1]||Lp.byE[k2]};
+  var ks=key(S),kt=key(T);if(!ks||!kt||ks.l!==kt.l)return null;var V=Lp.loops[ks.l],m=V.length,k=ks.k,q=kt.k,res=[];
+  var dir=[V[k][0]-V[(k+1)%m][0],V[k][1]-V[(k+1)%m][1]];
+  var along=(S.p[0]-T.p[0])*dir[0]+(S.p[1]-T.p[1])*dir[1];
+  var f=[S.p],n=(k+1)%m,guard=0;
+  if(!(k===q&&along>0)){while(guard++<m+2){f.push(V[n]);if(n===q)break;n=(n+1)%m}}
+  f.push(T.p);
+  var b=[S.p];n=k;guard=0;
+  if(!(k===q&&along<0)){while(guard++<m+2){b.push(V[n]);if(n===(q+1)%m)break;n=(n-1+m)%m}}
+  b.push(T.p);
+  return [f,b]}
 function finishCurve(a){var P=a.pts.map(function(q){return [(q[0]-ox)/s,(q[1]-oy)/s]});
   if(P.length<8){toast(Lg('Nakreslete uzavřený tvar jedním tahem.','Намалюйте замкнену форму одним рухом.'));return}
-  var R=[],n=P.length,i;for(i=0;i<n;i++){var A0=P[i],B0=P[(i+1)%n],len=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]),m=Math.max(1,Math.round(len/.25));for(var k=0;k<m;k++)R.push([A0[0]+(B0[0]-A0[0])*k/m,A0[1]+(B0[1]-A0[1])*k/m])}
-  R=smoothRing(R,4,3);
+  var snapped=false,thr=Math.max(2,Math.min(8,70/s)),BP=null;
+  if(roof.some(function(v){return v})&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])>2.5){
+    var S0=nearEdge(P[0][0],P[0][1],thr),S1=nearEdge(P[P.length-1][0],P[P.length-1][1],thr);
+    if(S0&&S1&&Math.hypot(S0.p[0]-S1.p[0],S0.p[1]-S1.p[1])>1){
+      var core=[S0.p].concat(P,[S1.p]),pa=pathAlong(roofLoops(),S1,S0);
+      if(pa){var best=null,ba=1e18;pa.forEach(function(c){var ring=core.concat(c.slice(1,-1)),ar=Math.abs(crvArea(ring));if(ar<ba){ba=ar;best=c}});BP=best.slice(1,-1)}
+      P=core;snapped=true}}
+  var R=[],n=P.length,i,cs=0;
+  for(i=0;i<n;i++){var last=(i===n-1);if(snapped&&last)break;if(last)cs=R.length;var A0=P[i],B0=P[(i+1)%n],len=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]),m=Math.max(1,Math.round(len/.25));for(var k=0;k<m;k++)R.push([A0[0]+(B0[0]-A0[0])*k/m,A0[1]+(B0[1]-A0[1])*k/m])}
+  var lock=null;
+  if(snapped){R.push(P[n-1].slice());cs=R.length-1;var Q=[P[n-1]].concat(BP||[],[P[0]]);
+    for(i=0;i<Q.length-1;i++){var A1=Q[i],B1=Q[i+1],l2=Math.hypot(B1[0]-A1[0],B1[1]-A1[1]),m2=Math.max(1,Math.round(l2/.25));for(var k2=(i===0?1:0);k2<m2;k2++)R.push([A1[0]+(B1[0]-A1[0])*k2/m2,A1[1]+(B1[1]-A1[1])*k2/m2])}
+    lock=R.map(function(_,q){return q>=cs||q===0})}
+  R=smoothRing(R,4,3,lock);
   if(Math.abs(crvArea(R))<4){toast(Lg('Tvar je příliš malý.','Форма замала.'));return}
-  pushUndo();crvAdd(R);var c=crvRaster(R,4);touch();toast(Lg('Hotovo: obrys je zaoblený ('+c+' polí).','Готово: контур заокруглено ('+c+' клітинок).'))}
+  if(snapped){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;R.forEach(function(q){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]});
+    var tot=0,inr=0,cells=[];for(var j=Math.max(0,Math.floor(y0));j<=Math.min(GH-1,Math.floor(y1));j++)for(var i2=Math.max(0,Math.floor(x0));i2<=Math.min(GW-1,Math.floor(x1));i2++){var c=0;
+      for(var aa=0;aa<4;aa++)for(var bb=0;bb<4;bb++)if(pip(R,i2+.125+.25*aa,j+.125+.25*bb))c++;
+      tot+=c;if(roof[ix(i2,j)])inr+=c;if(c>=8)cells.push([i2,j])}
+    if(tot&&inr/tot>.5){pushUndo();var cut=0;cells.forEach(function(q){if(roof[ix(q[0],q[1])]){roof[ix(q[0],q[1])]=0;cut++}});touch();toast(Lg('Hotovo: strana vykrojena ('+cut+' polí).','Готово: сторону вирізано по кривій ('+cut+' клітинок).'));return}}
+  pushUndo();crvAdd(R);var c2=crvRaster(R,4);touch();toast(snapped?Lg('Hotovo: strana je zakřivená.','Готово: сторону заокруглено, це один об’єкт.'):Lg('Hotovo: obrys je zaoblený ('+c2+' polí).','Готово: контур заокруглено ('+c2+' клітинок).'))}
 
 function draw(){
   var A=analyse(),w=VW,h=VH;
@@ -732,18 +858,28 @@ function draw(){
   cl=crvOn();
   ctx.restore();
   // úžlabí
+  ctx.save();if(CRV.length)crvClipLines();
   ctx.lineWidth=2.5;ctx.strokeStyle='#1f4fd8';ctx.setLineDash([9,4,2,4]);ctx.beginPath();
   for(var j3=j0;j3<=j1;j3++)for(var i3=i0;i3<=i1;i3++){var o=A.own[ix(i3,j3)];if(o<0)continue;var dx=i3-drains[o].i,dy=j3-drains[o].j;
     if(dx!==0&&Math.abs(dx)===Math.abs(dy)&&A.dist[ix(i3,j3)]===Math.abs(dx)){var X=ox+i3*s,Y=oy+j3*s;if(dx*dy>0){ctx.moveTo(X,Y);ctx.lineTo(X+s,Y+s)}else{ctx.moveTo(X+s,Y);ctx.lineTo(X,Y+s)}}}
-  ctx.stroke();
+  /* úžlabí musí dojít až k rozvodí: prodloužení po úhlopříčce, dokud není jiná vpust blíž */
+  drains.forEach(function(d,o){[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(v){var k=0;
+    while(true){var ci=d.i+v[0]*(k+1),cj=d.j+v[1]*(k+1);if(ci<0||cj<0||ci>=GW||cj>=GH)break;var c=ix(ci,cj);if(!roof[c]||A.own[c]!==o||A.dist[c]!==k+1)break;k++}
+    if(k<1)return;var t=k+.5,x0=d.i+.5+v[0]*t,y0=d.j+.5+v[1]*t,te=t;
+    for(var st=.05;st<=1.0001;st+=.05){var tt=t+st,px=d.i+.5+v[0]*tt,py=d.j+.5+v[1]*tt;if(!inRoof(Math.floor(px),Math.floor(py)))break;
+      var closer=false;for(var q=0;q<drains.length;q++){if(q===o)continue;var qx=Math.abs(px-drains[q].i-.5),qy=Math.abs(py-drains[q].j-.5),qd=Math.max(qx,qy);if(qd<tt-1e-6||(qd<=tt+1e-6&&qx*qx+qy*qy<=2*tt*tt+1e-6)){closer=true;break}}
+      if(closer)break;te=tt}
+    if(te>t+1e-6){ctx.moveTo(ox+x0*s,oy+y0*s);ctx.lineTo(ox+(d.i+.5+v[0]*te)*s,oy+(d.j+.5+v[1]*te)*s)}})});
+  ctx.stroke();ctx.restore();
   // rozvodí
+  ctx.save();if(CRV.length)crvClipLines();
   ctx.strokeStyle='#d11fa0';ctx.setLineDash([10,4]);ctx.beginPath();
   rsegs=[];
   if(A.rect&&drains.length>1){
     /* souvislé rozvodí: body stejně daleko (Čebyševova vzdálenost) od dvou vpustí */
     var dc=drains.map(function(d){return [d.i+.5,d.j+.5]}),K=dc.length,hs=(i1-i0+1)*(j1-j0+1)>3000?1:.5;
     function dk(k,x,y){return Math.max(Math.abs(x-dc[k][0]),Math.abs(y-dc[k][1]))}
-    function ow(x,y){var b=0,bd=1e9;for(var k=0;k<K;k++){var d=dk(k,x,y);if(d<bd-1e-9){bd=d;b=k}}return b}
+    function ow(x,y){var b=0,bd=1e9,be=1e9;for(var k=0;k<K;k++){var d=dk(k,x,y),e=Math.pow(x-dc[k][0],2)+Math.pow(y-dc[k][1],2);if(d<bd-1e-9||(Math.abs(d-bd)<=1e-9&&e<be-1e-9)){bd=d;be=e;b=k}}return b}
     function cross(x1,y1,x2,y2,o1,o2){var f1=dk(o1,x1,y1)-dk(o2,x1,y1),f2=dk(o1,x2,y2)-dk(o2,x2,y2),t=f1===f2?.5:f1/(f1-f2);t=Math.max(0,Math.min(1,t));return [x1+(x2-x1)*t,y1+(y2-y1)*t]}
     ctx.setLineDash([]);ctx.lineWidth=3;
     var nx2=Math.round((i1-i0+1)/hs),ny2=Math.round((j1-j0+1)/hs),V=[];
@@ -757,7 +893,17 @@ function draw(){
       if(c10!==c11)pts.push(cross(xb,ya,xb,yb,c10,c11));
       if(c01!==c11)pts.push(cross(xa,yb,xb,yb,c01,c11));
       if(c00!==c01)pts.push(cross(xa,ya,xa,yb,c00,c01));
-      if(pts.length===2){var A1=P(pts[0][0],pts[0][1]),A2=P(pts[1][0],pts[1][1]);mv(A1[0],A1[1]);ln(A2[0],A2[1])}
+      if(pts.length===2){var rmx=(pts[0][0]+pts[1][0])/2,rmy=(pts[0][1]+pts[1][1])/2,rvt=Math.abs(pts[1][0]-pts[0][0])<=Math.abs(pts[1][1]-pts[0][1]),ro=ow(rmx,rmy),rdx=Math.abs(rmx-dc[ro][0]),rdy=Math.abs(rmy-dc[ro][1]);
+        /* hřeben končí tam, kde se setkávají úžlabí: dál už jen pole s dalšími vrstvami */
+        var oa=-1,ob=-1;[c00,c10,c01,c11].forEach(function(o){if(o<0)return;if(oa<0)oa=o;else if(o!==oa&&ob<0)ob=o});
+        /* rozvodí podle Čebyševa: svislé/vodorovné úseky jen tam, kde obě vpusti leží ve stejném sektoru;
+           šikmý úsek (45°, rovnoběžný s úžlabím) tam, kde jedna je v sektoru vodorovném a druhá ve svislém;
+           za stykem dvou úžlabí (obě v „cizím“ sektoru) hřeben nekončí čárou, ale pole vrstev */
+        function sct(o2){var qx=Math.abs(rmx-dc[o2][0]),qy=Math.abs(rmy-dc[o2][1]);return qx>qy+.01?'h':qy>qx+.01?'v':'e'}
+        if(oa>=0&&ob>=0){var sa=sct(oa),sb=sct(ob);
+          if(sa!=='e'&&sb!=='e'&&sa===sb&&(rvt?sa==='v':sa==='h'))return}
+        else if(rvt?rdx<rdy-.01:rdy<rdx-.01)return;
+        var A1=P(pts[0][0],pts[0][1]),A2=P(pts[1][0],pts[1][1]);mv(A1[0],A1[1]);ln(A2[0],A2[1])}
       else if(pts.length>2){var mx=0,my=0;pts.forEach(function(q){mx+=q[0];my+=q[1]});mx/=pts.length;my/=pts.length;var M=P(mx,my);pts.forEach(function(q){var B1=P(q[0],q[1]);mv(M[0],M[1]);ln(B1[0],B1[1])})}}
     for(var qy=0;qy<ny2;qy++)for(var qx=0;qx<nx2;qx++){var xa=i0+qx*hs,ya=j0+qy*hs,xb=xa+hs,yb=ya+hs;
       if(!inRoof(Math.floor(xa+hs/2),Math.floor(ya+hs/2)))continue;
@@ -771,19 +917,21 @@ function draw(){
       var ci=vt?(f.n>0?f.line-1:f.line):0;
       if(vt)qrect(t0,f.a,t1,f.b+1);else qrect(f.a,t0,f.b+1,t1)});
     OFF.forEach(function(v){if(v.o!=='v')return;OFF.forEach(function(g){if(g.o!=='h')return;
-      if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===g.line))return;
+      if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===v.line))return;
       var xs=v.n>0?v.line:v.line-v.f/10,ys=g.n>0?g.line:g.line-g.f/10;qrect(xs,ys,xs+v.f/10,ys+g.f/10)})});
     SEGS=null;
     ctx.lineJoin='round';ctx.lineCap='round'
   }else{
+  /* hřeben končí tam, kde se setkávají úžlabí (modré čáry): za tímto místem už jen pole s dalšími vrstvami */
+  function rOk(i,j,vert){var o=A.own[ix(i,j)];if(o<0||!drains[o])return true;var dx=Math.abs(i-drains[o].i),dy=Math.abs(j-drains[o].j);return vert?dx>=dy:dy>=dx}
   for(var j4=j0;j4<=j1;j4++)for(var i4=i0;i4<=i1;i4++){var a4=A.own[ix(i4,j4)];if(a4<0)continue;
     var r=i4+1<GW?A.own[ix(i4+1,j4)]:-1,d4=j4+1<GH?A.own[ix(i4,j4+1)]:-1;
     var ca=A.cut[ix(i4,j4)]===1,rdg=ca?rdiag(A,i4,j4):null;
     if(rdg){var X4=ox+i4*s,Y4=oy+j4*s;if(rdg[0]*rdg[1]>0){ctx.moveTo(X4+s,Y4);ctx.lineTo(X4,Y4+s)}else{ctx.moveTo(X4,Y4);ctx.lineTo(X4+s,Y4+s)}continue}
-    if(r>=0&&r!==a4){var cr=A.cut[ix(i4+1,j4)]===1;if(cr&&rdiag(A,i4+1,j4))cr=-1;if(cr!==-1){var xr=ox+(i4+1)*s-(ca&&!cr?s/2:0)+(cr&&!ca?s/2:0);ctx.moveTo(xr,oy+j4*s);ctx.lineTo(xr,oy+(j4+1)*s)}}
-    if(d4>=0&&d4!==a4){var cd=A.cut[ix(i4,j4+1)]===1;if(cd&&rdiag(A,i4,j4+1))cd=-1;if(cd!==-1){var yd=oy+(j4+1)*s-(ca&&!cd?s/2:0)+(cd&&!ca?s/2:0);ctx.moveTo(ox+i4*s,yd);ctx.lineTo(ox+(i4+1)*s,yd)}}}
+    if(r>=0&&r!==a4&&rOk(i4,j4,1)&&rOk(i4+1,j4,1)){var cr=A.cut[ix(i4+1,j4)]===1;if(cr&&rdiag(A,i4+1,j4))cr=-1;if(cr!==-1){var xr=ox+(i4+1)*s-(ca&&!cr?s/2:0)+(cr&&!ca?s/2:0);ctx.moveTo(xr,oy+j4*s);ctx.lineTo(xr,oy+(j4+1)*s)}}
+    if(d4>=0&&d4!==a4&&rOk(i4,j4,0)&&rOk(i4,j4+1,0)){var cd=A.cut[ix(i4,j4+1)]===1;if(cd&&rdiag(A,i4,j4+1))cd=-1;if(cd!==-1){var yd=oy+(j4+1)*s-(ca&&!cd?s/2:0)+(cd&&!ca?s/2:0);ctx.moveTo(ox+i4*s,yd);ctx.lineTo(ox+(i4+1)*s,yd)}}}
   }
-  ctx.stroke();ctx.setLineDash([]);crvOff(cl);
+  ctx.stroke();ctx.setLineDash([]);ctx.restore();crvOff(cl);
   // obrys
   ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.beginPath();
   for(var j5=j0;j5<=j1;j5++)for(var i5=i0;i5<=i1;i5++)if(roof[ix(i5,j5)]){var X5=ox+i5*s,Y5=oy+j5*s;
@@ -791,7 +939,7 @@ function draw(){
     if(!inRoof(i5-1,j5)&&!crvSkip(i5,j5,-1,0)){ctx.moveTo(X5,Y5);ctx.lineTo(X5,Y5+s)}if(!inRoof(i5+1,j5)&&!crvSkip(i5,j5,1,0)){ctx.moveTo(X5+s,Y5);ctx.lineTo(X5+s,Y5+s)}}
   ctx.stroke();
   if(CRV.length){var B2=crvBuild();ctx.save();var m0=ctx.getTransform();ctx.translate(ox,oy);ctx.scale(s,s);ctx.clip(B2.near);ctx.setTransform(m0);ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
-    CRV.forEach(function(p){p.forEach(function(q,n){var X=ox+q[0]*s,Y=oy+q[1]*s;if(n)ctx.lineTo(X,Y);else ctx.moveTo(X,Y)});ctx.closePath()});ctx.stroke();ctx.restore()}
+    CRV.forEach(function(p){var L=p.length;for(var n=0;n<L;n++){var q=p[n],r2=p[(n+1)%L];if(crvJoin(p,q,r2))continue;ctx.moveTo(ox+q[0]*s,oy+q[1]*s);ctx.lineTo(ox+r2[0]*s,oy+r2[1]*s)}});ctx.stroke();ctx.restore()}
   // desetiny metru na stranách: pás je vyplněn klínem jako ostatní pole
   OFF.forEach(function(f){var L=f.line*s,a0=f.a*s,b0=(f.b+1)*s,w2=f.f/10*s,x,y,ww,hh2,vt=f.o==='v';
     if(vt){x=ox+(f.n>0?L:L-w2);y=oy+a0;ww=w2;hh2=b0-a0}else{x=ox+a0;y=oy+(f.n>0?L:L-w2);ww=b0-a0;hh2=w2}
@@ -827,16 +975,17 @@ function draw(){
       ctx.restore()}}
     ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.beginPath();var e2=3;edgeSeg(xs,ys,xs+wx,ys,xs+wx/2,ys-e2);edgeSeg(xs,ys+wy,xs+wx,ys+wy,xs+wx/2,ys+wy+e2);edgeSeg(xs,ys,xs,ys+wy,xs-e2,ys+wy/2);edgeSeg(xs+wx,ys,xs+wx,ys+wy,xs+wx+e2,ys+wy/2);ctx.stroke()})});
   if(UL&&UL.img&&UL.show&&UL.img.complete&&UL.img.naturalWidth){ctx.save();ctx.globalAlpha=UL.a;ctx.drawImage(UL.img,ox+UL.x*s,oy+UL.y*s,UL.w*s,UL.w*UL.img.naturalHeight/UL.img.naturalWidth*s);ctx.restore()}
-  if(rsegs.length){ctx.save();crvClipIn();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rsegs.forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
+  if(rsegs.length){ctx.save();crvClipLines();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rsegs.forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
   // vpusti
   ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';ctx.lineWidth=2.5;
   drains.forEach(function(d){ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';var x=ox+d.i*s,y=oy+d.j*s;if(x<-s*2||y<-s*2||x>w+s||y>h+s)return;
     ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x+2,y+2,s-4,s-4);ctx.fillStyle='#1f4fd8';
     ctx.strokeRect(x+2,y+2,s-4,s-4);ctx.beginPath();ctx.arc(x+s/2,y+s/2,Math.max(3,s*.2),0,6.283);ctx.stroke();
-    if(s>=14){var q=s*.42;[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
+    if(s>=14){ctx.save();if(CRV.length)crvClipLines();var q=s*.42;[[0,-1],[0,1],[-1,0],[1,0]].forEach(function(v){
+      if(!inRoof(d.i+v[0],d.j+v[1]))return;
       var cx=x+s/2+v[0]*s*1.1,cy=y+s/2+v[1]*s*1.1,tx=cx-v[0]*q*.9,ty=cy-v[1]*q*.9;
       ctx.beginPath();ctx.moveTo(cx+v[0]*q*.9,cy+v[1]*q*.9);ctx.lineTo(tx,ty);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-v[0]*q*.35+v[1]*q*.35,ty-v[1]*q*.35+v[0]*q*.35);ctx.lineTo(tx-v[0]*q*.35-v[1]*q*.35,ty-v[1]*q*.35-v[0]*q*.35);ctx.closePath();ctx.fill()})}});
+      ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx-v[0]*q*.35+v[1]*q*.35,ty-v[1]*q*.35+v[0]*q*.35);ctx.lineTo(tx-v[0]*q*.35-v[1]*q*.35,ty-v[1]*q*.35-v[0]*q*.35);ctx.closePath();ctx.fill()});ctx.restore()}});
   // místa, kde by voda stála
   if(A.ponds.length){var pu=.35+.25*Math.sin(performance.now()/250);ctx.save();A.ponds.forEach(function(c){var x=ox+(c%GW)*s,y=oy+((c/GW)|0)*s;if(x<-s||y<-s||x>w||y>h)return;
     ctx.fillStyle='rgba(255,60,60,'+pu.toFixed(2)+')';ctx.fillRect(x,y,s,s);ctx.strokeStyle='#ff3b30';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,s-2,s-2);
@@ -853,7 +1002,7 @@ function draw(){
   if(act&&act.type==='drag'&&!act.moved&&act.t0)ring(act);
   if(tool==='sides')drawSides();
   // kurzor štětce
-  if(hover&&(tool==='brush'||tool==='erase')&&!act){ctx.strokeStyle='#ffb84d';ctx.lineWidth=2;var o2=Math.floor((bsz-1)/2);ctx.strokeRect(ox+(hover.i-o2)*s,oy+(hover.j-o2)*s,bsz*s,bsz*s)}
+  if(hover&&(tool==='brush'||tool==='erase')&&!act){ctx.strokeStyle='#ffb84d';ctx.lineWidth=2;var o2=Math.floor((bz()-1)/2);ctx.strokeRect(ox+(hover.i-o2)*s,oy+(hover.j-o2)*s,bz()*s,bz()*s)}
 }
 function drawWater(A,i0,i1,j0,j1){
   if(s>=18){ctx.save();ctx.strokeStyle='rgba(20,70,160,.55)';ctx.fillStyle='rgba(20,70,160,.55)';ctx.lineWidth=1.5;
@@ -877,7 +1026,7 @@ function drawWater(A,i0,i1,j0,j1){
     ctx.quadraticCurveTo(x-vx*r*.4-nx*r*1.05,y-vy*r*.4-ny*r*1.05,x-vx*tl,y-vy*tl);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x+nx*r*.3+vx*r*.2,y+ny*r*.3+vy*r*.2,Math.max(.6,r*.25),0,6.283);ctx.fill()});ctx.restore()}
 function freeRect(x,y,w,hh){var S_=s,r=[x,y,w,hh];OFF.forEach(function(v){if(v.o!=='v')return;OFF.forEach(function(g){if(g.o!=='h')return;
-    if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===g.line))return;
+    if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===v.line))return;
     var xa=ox+v.line*S_,xs=v.n>0?xa:xa-v.f/10*S_,wx=v.f/10*S_,ya=oy+g.line*S_,ys=g.n>0?ya:ya-g.f/10*S_,wy=g.f/10*S_;
     var ix0=Math.max(r[0],xs),ix1=Math.min(r[0]+r[2],xs+wx),iy0=Math.max(r[1],ys),iy1=Math.min(r[1]+r[3],ys+wy);if(ix1-ix0<=.5||iy1-iy0<=.5)return;
     if(iy1-iy0>=r[3]-.5){if(xs<=r[0]+.5){r[2]-=xs+wx-r[0];r[0]=xs+wx}else r[2]=xs-r[0]}
@@ -889,7 +1038,7 @@ function solidAt(x,y){var ci=Math.floor(x),cj=Math.floor(y);if(inRoof(ci,cj))ret
   for(var q=0;q<OFF.length;q++){var f=OFF[q],w=f.f/10,t0=f.n>0?f.line:f.line-w,t1=t0+w;
     if(f.o==='v'){if(x>=t0&&x<=t1&&y>=f.a&&y<=f.b+1)return true}else{if(y>=t0&&y<=t1&&x>=f.a&&x<=f.b+1)return true}}
   for(var a=0;a<OFF.length;a++){var v=OFF[a];if(v.o!=='v')continue;for(var b=0;b<OFF.length;b++){var g=OFF[b];if(g.o!=='h')continue;
-    if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===g.line))continue;
+    if(!(v.a===g.line||v.b+1===g.line)||!(g.a===v.line||g.b+1===v.line))continue;
     var xs=v.n>0?v.line:v.line-v.f/10,ys=g.n>0?g.line:g.line-g.f/10;if(x>=xs&&x<=xs+v.f/10&&y>=ys&&y<=ys+g.f/10)return true}}
   return false}
 function edgeSeg(x1,y1,x2,y2,sx,sy){/* pixely; (sx,sy) bod těsně za hranou v pixelech */
@@ -941,19 +1090,31 @@ function ring(a){var p=Math.min(1,(performance.now()-a.t0)/LONG),x=ox+a.d.i*s+s/
   ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#ff5a4d';ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,-Math.PI/2+p*6.283);ctx.stroke();ctx.restore()}
 
 /* ---------- výsledky ---------- */
-var lastText='';
+var lastText='',lastQ=null;
+var helloGone=false,helloT=0;
+function updHello(empty){var h=$('hello');if(!h){h=document.createElement('div');h.id='hello';h.style.cssText='position:absolute;left:0;right:0;top:28%;z-index:5;display:none;flex-direction:column;align-items:center;gap:12px;padding:0 24px;text-align:center;pointer-events:none;transition:opacity .35s';
+  h.innerHTML='<div id="hl1" style="font:700 20px/1.25 system-ui;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)"></div><button class="ghost" id="hb1" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button><button class="ghost" id="hb2" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button>';
+  $('app').appendChild(h);$('hb1').onclick=function(){setTool('rect')};$('hb2').onclick=function(){$('pfile').click()};
+  document.addEventListener('pointerdown',function(){helloGone=true;hideHello()},true)}
+  $('hl1').textContent=Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');
+  if(!empty){helloGone=false;clearTimeout(helloT);helloT=0;h.style.display='none';return}
+  if(helloGone){h.style.display='none';return}
+  if(h.style.display!=='flex'){h.style.display='flex';h.style.opacity='1';clearTimeout(helloT);helloT=setTimeout(function(){helloGone=true;hideHello()},8000)}}
+function hideHello(){var h=$('hello');if(!h||h.style.display==='none')return;clearTimeout(helloT);h.style.opacity='0';setTimeout(function(){h.style.display='none'},350)}
 function report(){
   var A=analyse(),cnt=[0,0,0,0],vcnt=[0,0,0,0],rcnt=[0,0,0,0],diagN=0,ridN=0,flat=0,area=0,maxk=-1,flatCells=0;
   var cutN=0;
   for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){area++;var k=A.dist[ix(i,j)];if(k>=0&&A.cut[ix(i,j)])cutN++;if(k>0){cnt[(k-1)%NT]++;var f=Math.floor((k-1)/NT);var fo=A.flow[ix(i,j)];var rd=rdiag(A,i,j),dg=fo>=0&&(fo%GW-i)!==0&&((fo/GW|0)-j)!==0;if(rd){ridN++;rcnt[(k-1)%NT]++}else if(dg){diagN++;vcnt[(k-1)%NT]++}}if(k>=0){f=k>0?Math.floor((k-1)/NT):0;flat+=f;if(f>0)flatCells++;if(k>maxk)maxk=k}}
+  updHello(!area&&!(typeof UL!=='undefined'&&UL&&UL.show));
   var FO=OFF.length&&drains.length?fineForOff():null;if(FO&&!FO.ponds){area=FO.area;maxk=FO.maxk}else FO=null;
   var fl=Math.max(0,+$('fl').value||0),nd=drains.length,tb=$('tb'),st=$('steps'),kp=$('kp'),wn=$('warn'),hud=$('hud');
-  tb.innerHTML='';st.innerHTML='';kp.innerHTML='';wn.hidden=true;lastText='';
+  tb.innerHTML='';st.innerHTML='';kp.innerHTML='';wn.hidden=true;lastText='';lastQ=null;
   function k2(v,l){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>'}
   if(!area){hud.innerHTML=t('empty');kp.innerHTML=k2('0 m²',t('area'))+k2(nd,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('empty')+'</td></tr>';return}
   if(!nd){hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span class="w">'+t('noDrain')+'</span>';kp.innerHTML=k2(area+' m²',t('area'))+k2(0,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('noDrain')+'</td></tr>';return}
   var maxT=maxk<0?0:20+RISE*maxk,lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'');
-  hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
+  var trA=(CRV.length&&!FO)?crvBuild().tr:0,useT=trA&&Math.abs(trA-area)>=.5,aHud=useT?'<span>'+Lg('plocha podle obrysu ','площа за контуром ')+'<b>'+f2(trA)+' m²</b></span><span>'+Lg('materiál po polích ','матеріал по клітинках ')+'<b>'+f2(area)+' m²</b></span>':'<span><b>'+f2(area)+' m²</b></span>';
+  hud.innerHTML=aHud+'<span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
   function pc(m2){return Math.ceil(m2-1e-9)}
   function row(n,dim,m2,pcs){var tr=document.createElement('tr');tr.innerHTML='<td>'+n+'</td><td>'+dim+'</td><td>'+m2+'</td><td>'+pcs+'</td>';tb.appendChild(tr);lines.push(n+' '+dim+': '+m2+' m², '+pcs+' ks')}
   var totP=0,totRaw=0;
@@ -961,12 +1122,17 @@ function report(){
     if(FO.plate)row(t('r_flat').replace('120',PLATE),PLATE,f2(FO.plate/100),pc(FO.plate/100));if(fl>0)row(t('r_full'),fl,f2(area),pc(area));diagN=FO.diagN;ridN=FO.ridN;cutN=FO.cut}
   else{for(var q=0;q<NT;q++)if(cnt[q]){var pq=cnt[q]-vcnt[q]-rcnt[q]+2*Math.max(vcnt[q],rcnt[q]);totP+=pq;totRaw+=cnt[q]+vcnt[q]+rcnt[q];row(t('r_wedge')+' '+ROM[q],wDim(q),cnt[q],pq)}
   if(flat)row(t('r_flat').replace('120',PLATE),PLATE,flat,pc(flat));if(fl>0)row(t('r_full'),fl,area,pc(area))}
+  if(nd){var trd=document.createElement('tr');trd.innerHTML='<td>'+t('r_drain')+'</td><td>—</td><td>—</td><td>'+nd+'</td>';tb.appendChild(trd);lines.push(t('r_drain')+': '+nd+' ks')}
   if(totP){var trr=document.createElement('tr');trr.innerHTML='<td colspan="3"><b>'+t('tot')+'</b></td><td><b>'+totP+'</b></td>';tb.appendChild(trr);lines.push(t('tot')+': '+totP+' ks')}
-  kp.innerHTML=k2(f2(area)+' m²',t('area'))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'))+k2(maxk+1+' '+t('m'),t('maxk'));
+  kp.innerHTML=k2(f2(useT?trA:area)+' m²',t('area')+(useT?Lg(' (podle obrysu)',' (за контуром)'):''))+k2(nd,t('nd'))+k2(maxT+' mm',t('maxt'))+k2(maxk+1+' '+t('m'),t('maxk'));
   if(maxT>400){wn.textContent=t('warnT').replace('{t}',maxT);wn.hidden=false;hud.innerHTML+='<span class="w">!</span>'}
-  var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
+  var types=ROM.slice(0,NT).join(', '),ss=[t('s1').replace('{f}',fl),t('s2').replace('{d1}',wDim(0)).replace('{n}',nd),t('s3').replace('{types}',types)];if(flatCells)ss.push(t('s4').replace('{n}',flatCells).replace('{last}',ROM[NT-1]).replace('{p}',PLATE));ss.push(t('s5'),t('s6'));if(cutN)ss.push(t('s7').replace('{n}',cutN));if(diagN||ridN)ss.push(t('s8').replace('{n}',diagN).replace('{r}',ridN));if(fl<=0)ss.shift();
   ss.forEach(function(x){var li=document.createElement('li');li.textContent=x;st.appendChild(li)});
-  lastText=t('title')+' ('+area+' m², '+nd+' '+t('nd').toLowerCase()+')\n'+lines.join('\n');
+  var perim=0;
+  if(CRV.length&&!FO){CRV.forEach(function(p){for(var a=0;a<p.length;a++){var b=p[(a+1)%p.length];perim+=Math.hypot(b[0]-p[a][0],b[1]-p[a][1])}})}
+  else{for(var pj=0;pj<GH;pj++)for(var pi=0;pi<GW;pi++){if(!roof[ix(pi,pj)])continue;if(pi===0||!roof[ix(pi-1,pj)])perim++;if(pi===GW-1||!roof[ix(pi+1,pj)])perim++;if(pj===0||!roof[ix(pi,pj-1)])perim++;if(pj===GH-1||!roof[ix(pi,pj+1)])perim++}}
+  lastQ={per:Math.round(perim*10)/10,area:Math.round((useT?trA:area)*100)/100,cells:area,drains:nd,drainPlate:nd,wedge:totP,plate:FO?(FO.plate?pc(FO.plate/100):0):(flat?pc(flat):0),full:fl>0?pc(area):0,maxT:maxT};
+  lastText=t('title')+' ('+f2(useT?trA:area)+' m², '+nd+' '+t('nd').toLowerCase()+')\n'+lines.join('\n');
 }
 
 /* ---------- skutečný tvar a rozměry (síť 0,1 m) ---------- */
@@ -975,7 +1141,7 @@ function Lg(cz,ua){return lang==='ua'?ua:cz}
 function f2(v){return (Math.round(v*100)/100).toString().replace('.',',')}
 (function(){
   var ov=document.createElement('div');ov.id='real';ov.hidden=true;
-  ov.style.cssText='position:absolute;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
+  ov.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
   ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="rh" style="font:700 20px/1.1 system-ui;margin:0"></h2><button class="ghost" id="rx" type="button" style="width:auto;padding:8px 14px">✕</button></div>'
    +'<p class="note" id="rhint"></p><div id="rrows"></div><div style="display:flex;gap:8px;margin:8px 0"><button class="ghost" id="radd" type="button"></button><button class="ghost" id="rauto" type="button"></button><button class="ghost" id="rimp" type="button"></button></div>'
    +'<canvas id="rcv" style="width:100%;height:46vh;background:#143d29;border-radius:10px;touch-action:manipulation"></canvas><div id="rres" class="note" style="margin-top:10px"></div>';
@@ -1075,6 +1241,7 @@ function realRun(){
   function row(nm,d,m2,c){hh+='<tr><td>'+nm+'</td><td>'+d+'</td><td>'+f2(m2)+' m²</td><td><b>'+c+'</b> ks</td></tr>'}
   for(var t2=0;t2<NT;t2++)if(wm[t2])row(Lg('Klín ','Клин ')+ROM[t2],wDim(t2),wm[t2]/100,pcs[t2]);
   if(plate>0)row(Lg('Deska','Плита'),PLATE,plate/100,Math.ceil(plate/100-1e-9));
+  if(dr.length)hh+='<tr><td>'+Lg('Deska pod vpust','Плита під воронку')+'</td><td>—</td><td>—</td><td><b>'+dr.length+'</b> ks</td></tr>';
   if(flv>0)row('EPS',flv,A2,Math.ceil(A2-1e-9));
   hh+='</tbody></table><p>'+f2(A2)+' m², '+dr.length+Lg(' vpusti',' воронок')+', max '+(20+RISE*maxk)+' mm.</p>';
   hh+='<p>'+Lg('Diagonální pole: úžlabí ','Діагональні клітинки: ендова ')+diagN+Lg(', hřeben ',', гребінь ')+ridN+Lg(' (2 klíny na pole, zbytky se vzájemně využijí). Pole oříznutá o okraj nebo hřeben: ','  (2 клини на клітинку). Клітинки, обрізані краєм або гребенем: ')+cut+Lg(' (každé 1 kus, uříznout na míru).',' (кожна 1 шт, обрізати за розміром).')+'</p>';
@@ -1159,7 +1326,7 @@ function realNorm(){var mx=1e9,my=1e9;RS.rects.forEach(function(r){if(r.s){mx=Ma
   function endd(){if(!dg)return;var m=dg.moved;dg=null;if(m){realNorm();rrows();realRun();cvx._noTap=true;setTimeout(function(){cvx._noTap=false},0)}}
   cvx.addEventListener('pointerup',endd);cvx.addEventListener('pointercancel',endd)})();
 (function(){
-  $('ropen').onclick=function(){realOpen(false)};$('a-real').onclick=function(){realOpen(true)};$('rimp').onclick=function(){if(realImport()){rrows();realRun()}};$('rx').onclick=function(){$('real').hidden=true};
+  $('ropen').onclick=function(){realOpen(false)};if($('a-real'))$('a-real').onclick=function(){realOpen(true)};$('rimp').onclick=function(){if(realImport()){rrows();realRun()}};$('rx').onclick=function(){$('real').hidden=true};
   $('radd').onclick=function(){RS.rects.push({s:1,x:0,y:0,w:3,h:3});rrows();realRun()};
   $('rauto').onclick=function(){RS.dr=null;realRun()};
   $('rrows').addEventListener('change',function(e){var t0=e.target,i=+t0.dataset.r,f=t0.dataset.f;if(f===undefined)return;var v=f==='s'?+t0.value:Math.max(0,+t0.value||0);RS.rects[i][f]=v;RS.dr=null;realRun()});
@@ -1292,7 +1459,7 @@ async function doPdf(share){
     }else{saveFile(file);toast(t('pdfok'))}
   }catch(e){console.error(e);toast(t('pdferr'))}
   finally{pdfBusy=false;bt.forEach(function(b){b.disabled=false})}}
-$('a-pdf').onclick=function(){doPdf(false)};$('a-send').onclick=function(){doPdf(true)};
+
 $('pdfb').onclick=function(){doPdf(false)};$('sndb').onclick=function(){doPdf(true)};
 window.__pdf=function(){return buildPdf()};
 
@@ -1310,12 +1477,16 @@ var act=null,hover=null,pts=new Map(),pinch=null,toastT=0;
 function toast(html){var e=$('toast');e.innerHTML=html;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},4200)}
 function sizeLbl(){var e=$('bsl');if(e)e.textContent=t(tool==='sides'?'segw':'bsize');$('autol').textContent=t('autot');$('autow').hidden=(tool!=='brush')}
 var sizeT=0;
-function showSize(){var on=(tool==='brush'||tool==='erase'||tool==='sides'),e=$('size');clearTimeout(sizeT);e.hidden=!on;if(on)sizeT=setTimeout(function(){e.hidden=true},6000)}
+function showSize(){var on=(tool==='brush'),e=$('size');clearTimeout(sizeT);e.hidden=!on;if(on)sizeT=setTimeout(function(){e.hidden=true},6000)}
 (function(){var e=$('size');['pointerdown','input','change'].forEach(function(ev){e.addEventListener(ev,function(){showSize()})})})();
-function setTool(n){var wasSame=(n===tool);$('dims').hidden=true;tool=n;hoverRun=null;sizeLbl();updToolBtn();if(drumT){var ti=TOOLS.map(function(x){return x[0]}).indexOf(n);if(drumT.index()!==ti)drumT.to(ti,true)}TOOLS.forEach(function(x){$('t-'+x[0]).setAttribute('aria-pressed',String(x[0]===n))});
+var lastRect=null;
+function rectOk(){if(!lastRect)return false;for(var j=0;j<lastRect.l;j++)for(var i=0;i<lastRect.w;i++){if(!roof[ix(lastRect.i+i,lastRect.j+j)])return false}return true}
+function dimsUpd(){if(!rectOk())lastRect=null;if(lastRect){$('w').value=lastRect.w;$('l').value=lastRect.l}$('mk').textContent=lastRect?Lg('Změnit rozměry','Змінити розміри'):Lg('Vytvořit obdélník','Створити прямокутник')}
+function setTool(n){var wasSame=(n===tool);if(n==='rect')dimsUpd();$('dims').hidden=(n!=='rect');tool=n;hoverRun=null;sizeLbl();updToolBtn();if(drumT){var ti=TUI.map(function(x){return x[0]}).indexOf(n);if(ti>=0&&drumT.index()!==ti)drumT.to(ti,true)}TUI.forEach(function(x){$('t-'+x[0]).setAttribute('aria-pressed',String(x[0]===n))});
   showSize();if(!setTool.quiet)toast(t('h_'+n));dirty=true}
-function stamp(i,j,v){var o=Math.floor((bsz-1)/2);
-  for(var b=0;b<bsz;b++)for(var a=0;a<bsz;a++){var ci=i-o+a,cj=j-o+b;if(ci<0||cj<0||ci>=GW||cj>=GH)continue;roof[ix(ci,cj)]=v?1:0;
+function bz(){return tool==='erase'?1:bsz}
+function stamp(i,j,v){var n=bz(),o=Math.floor((n-1)/2);
+  for(var b=0;b<n;b++)for(var a=0;a<n;a++){var ci=i-o+a,cj=j-o+b;if(ci<0||cj<0||ci>=GW||cj>=GH)continue;roof[ix(ci,cj)]=v?1:0;
     if(!v){var k=hasD(ci,cj);if(k>=0)drains.splice(k,1)}}}
 function line(a,b,v){var n=Math.max(Math.abs(b.i-a.i),Math.abs(b.j-a.j))||1;for(var q=0;q<=n;q++)stamp(Math.round(a.i+(b.i-a.i)*q/n),Math.round(a.j+(b.j-a.j)*q/n),v)}
 function hitDrain(px,py){var best=null,bd=Math.max(s*1.1,24);drains.forEach(function(d){var dd=Math.hypot(px-(ox+d.i*s+s/2),py-(oy+d.j*s+s/2));if(dd<bd){bd=dd;best=d}});return best}
@@ -1329,8 +1500,10 @@ cv.addEventListener('pointerdown',function(e){$('toast').classList.remove('on');
   if(pts.size>2)return;
   var c=cellAt(p.x,p.y);
   if(UL&&UL.edit&&e.button<=0){act={type:'ul',lx:p.x,ly:p.y};return}
+  var ulp=document.getElementById('ulp');if(ulp&&!ulp.hidden&&e.button<=0){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button===1||(e.button===2&&tool!=='drain')){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button>0)return;
+  if(tool==='drain'&&!roof.some(function(v){return v}))setTool('rect');
   if(tool==='pan'){act={type:'pan',lx:p.x,ly:p.y}}
   else if(tool==='brush'||tool==='erase'){pushUndo();act={type:'paint',v:tool==='brush',last:clampC(c),base:roof.slice(),path:[clampC(c)]};stamp(act.last.i,act.last.j,act.v);touch()}
   else if(tool==='rect'){act={type:'rect',a:clampC(c),b:clampC(c)};dirty=true}
@@ -1366,7 +1539,7 @@ function up(e){
   if(!act){return}
   var a=act;act=null;if(a.timer)clearTimeout(a.timer);
   if(a.type==='rect'){pushUndo();var r0=Math.min(a.a.i,a.b.i),r1=Math.max(a.a.i,a.b.i),q0=Math.min(a.a.j,a.b.j),q1=Math.max(a.a.j,a.b.j);
-    for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;touch()}
+    for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;lastRect={i:r0,j:q0,w:r1-r0+1,l:q1-q0+1};dimsUpd();touch()}
   else if(a.type==='curve'){finishCurve(a)}
   else if(a.type==='tap'&&e.type==='pointerup'){var c=a.c;if(inRoof(c.i,c.j)&&hasD(c.i,c.j)<0){pushUndo();drains.push({i:c.i,j:c.j});touch()}}
   else if(a.type==='drag'){touch()}
@@ -1374,6 +1547,7 @@ function up(e){
   else if(a.type==='side'){var r0=a.run;
     if(a.d===0&&a.f===a.f0){undo.pop();touch()}
     else{OFF=OFF.filter(function(f){return !(f.o===r0.o&&f.line===r0.line&&f.n===r0.n&&Math.min(r0.b,f.b)>=Math.max(r0.a,f.a))});
+      if(a.d!==0)fitOff(a.base);
       if(a.f>0)OFF.push({o:r0.o,line:r0.line+a.d*r0.n,n:r0.n,a:r0.a,b:r0.b,f:a.f});touch();reportDirty=true}}
   dirty=true}
 cv.addEventListener('pointerup',up);
@@ -1385,13 +1559,14 @@ cv.addEventListener('wheel',function(e){e.preventDefault();var p=local(e);zoomAt
 /* ---------- tlačítka ---------- */
 $('a-undo').onclick=doUndo;
 $('zi').onclick=function(){zoomAt(1.3,VW/2,VH/2)};$('zo').onclick=function(){zoomAt(1/1.3,VW/2,VH/2)};
-$('a-fit').onclick=function(){fitView()};
+
 $('a-water').onclick=function(){water=!water;this.setAttribute('aria-pressed',String(water));parts=[];reportDirty=true;dirty=true;if(water)toast(t('wtoast'))};
 $('a-thk').onclick=function(){thk=!thk;this.setAttribute('aria-pressed',String(thk));dirty=true};
-$('a-dims').onclick=function(){var c=$('dims');c.hidden=!c.hidden};
+var adm=$('a-dims');if(adm)adm.onclick=function(){setTool('rect')};
 $('a-auto').onclick=function(){if(!bbox()){toast(t('empty'));return}pushUndo();autoDrains.noOpt=true;autoDrains();autoDrains.noOpt=false;var r=optDrains(4000);touch();if(r)toast((lang==='ua'?'Оптимізовано: клинів ':'Optimalizováno: klínů ')+r[0]+' → '+r[1])};
 $('a-clr').onclick=function(){pushUndo();roof.fill(0);drains=[];OFF=[];CRV=[];touch()};
 $('a-sumb').onclick=function(){$('drawer').hidden=false};
+(function(){var d=$('drawer'),h=document.documentElement,f=function(){h.classList.toggle('dopen',!d.hidden)};f();new MutationObserver(f).observe(d,{attributes:true,attributeFilter:['hidden']})})();
 
 /* ---------- projekty a podklad ---------- */
 (function(){
@@ -1405,18 +1580,22 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
   function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
   function lsSet(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
   var ov=document.createElement('div');ov.id='proj';ov.hidden=true;
-  ov.style.cssText='position:absolute;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
-  ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="ph" style="font:700 20px/1.1 system-ui;margin:0"></h2><button class="ghost" id="px" type="button" style="width:auto;padding:8px 14px">✕</button></div>'
-   +'<p class="note" id="pn"></p><label style="display:block;margin:8px 0"><span id="pnl" style="font:600 13px system-ui"></span><input id="pname" type="text" maxlength="60" style="margin-top:4px"></label>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="ghost" id="psave" type="button"></button><button class="ghost" id="pexp" type="button"></button><button class="ghost" id="pimp" type="button"></button></div>'
-   +'<input id="pfile" type="file" accept=".json,application/json" hidden><div id="plist" style="display:grid;gap:8px;margin-top:10px"></div><div id="pmsg" class="note" style="margin-top:10px"></div>';
+  ov.style.cssText='position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:20;background:#0c2e1e;overflow-y:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 40px;color:var(--ink)';
+  ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding-right:50px"><h2 id="ph" style="font:700 20px/1.1 system-ui;margin:0"></h2><button class="cx" id="px" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+   +'<div id="pld"><div id="plist" style="display:grid;gap:8px;margin-top:6px"></div></div>'
+   +'<input id="pfile" type="file" accept=".json,application/json,application/pdf,image/*" hidden>';
   $('app').appendChild(ov);
-  function msg(t){$('pmsg').textContent=t}
-  function ptexts(){$('ph').textContent=Lg('Projekty','Проєкти');$('pnl').textContent=Lg('Název objektu','Назва об’єкта');
-    $('psave').textContent=Lg('Uložit v telefonu','Зберегти в телефоні');$('pexp').textContent=Lg('Stáhnout soubor','Завантажити файл');$('pimp').textContent=Lg('Otevřít soubor','Відкрити файл');
-    $('pn').textContent=Lg('Uloží tvar střechy, vpusti, pásy s desetinami, spád a podklad. Data zůstávají jen v tomto telefonu a v souboru, který si stáhnete.','Зберігає форму даху, воронки, смужки з десятими, ухил і підкладку. Дані лишаються лише в цьому телефоні та у файлі, який ви завантажите.')}
+  var sv=document.createElement('div');sv.id='psv';sv.hidden=true;sv.style.cssText=ov.style.cssText;
+  sv.innerHTML=ov.firstChild.outerHTML.replace('id="ph"','id="svh"').replace('id="px"','id="svx"')
+   +'<label style="display:block;margin:12px 0"><span id="pnl" style="font:600 13px system-ui"></span><input id="pname" type="text" maxlength="60" style="margin-top:4px"></label>'
+   +'<div style="display:grid;gap:8px"><button class="ghost" id="psave" type="button" style="width:100%;border-color:#e8891c;color:#e8891c"></button><button class="ghost" id="sdf" type="button" style="width:100%"></button><button class="ghost" id="sds" type="button" style="width:100%"></button></div>';
+  $('app').appendChild(sv);
+  function msg(t){if(t)toast(t)}
+  function ptexts(){$('ph').textContent=Lg('Otevřít','Відкрити');$('svh').textContent=Lg('Uložit','Зберегти');$('pnl').textContent=Lg('Název objektu','Назва об’єкта');
+    $('psave').textContent=Lg('Projekt do telefonu','Проєкт у телефон');$('sdf').textContent=Lg('PDF do souboru','PDF у файл');$('sds').textContent=Lg('Odeslat PDF','Надіслати PDF')}
   function plist(){var L=lsGet(),box=$('plist');box.innerHTML='';
-    if(!L.length){box.innerHTML='<div class="note">'+Lg('Zatím nic uloženo.','Поки нічого не збережено.')+'</div>';return}
+    var bf=document.createElement('button');bf.className='ghost';bf.type='button';bf.style.cssText='width:100%;text-align:left';bf.textContent=Lg('Ze souboru: PDF nebo obrázek','З файлу: PDF або фото');bf.onclick=function(){$('pfile').click()};box.appendChild(bf);
+    if(!L.length){box.insertAdjacentHTML('beforeend','<div class="note">'+Lg('Zatím nic uloženo.','Поки нічого не збережено.')+'</div>');return}
     L.slice().reverse().forEach(function(it){var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--line);border-radius:10px';
       var d=new Date(it.t),tx=document.createElement('div');tx.innerHTML='<b></b><br><span class="note"></span>';tx.firstChild.textContent=it.name||'—';tx.lastChild.textContent=d.toLocaleDateString(lang==='ua'?'uk-UA':'cs-CZ')+' '+d.toLocaleTimeString(lang==='ua'?'uk-UA':'cs-CZ',{hour:'2-digit',minute:'2-digit'});
       var bo=document.createElement('button');bo.className='ghost';bo.type='button';bo.style.width='auto';bo.textContent=Lg('Otevřít','Відкрити');
@@ -1424,7 +1603,9 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
       var bd=document.createElement('button');bd.className='ghost';bd.type='button';bd.style.width='auto';bd.textContent='✕';bd.setAttribute('aria-label',Lg('Smazat','Видалити'));
       bd.onclick=function(){var A=lsGet().filter(function(x){return x.id!==it.id});lsSet(A);plist()};
       var bw=document.createElement('div');bw.style.cssText='display:flex;gap:6px';bw.appendChild(bo);bw.appendChild(bd);row.appendChild(tx);row.appendChild(bw);box.appendChild(row)})}
-  $('a-proj').onclick=function(){ptexts();plist();msg('');ov.hidden=false};
+  $('a-acopen').onclick=function(){ptexts();plist();ov.hidden=false};
+  $('a-acsave').onclick=function(){ptexts();sv.hidden=false};$('svx').onclick=function(){sv.hidden=true};
+  $('sdf').onclick=function(){sv.hidden=true;doPdf(false)};$('sds').onclick=function(){sv.hidden=true;doPdf(true)};
   $('px').onclick=function(){ov.hidden=true};
   $('psave').onclick=function(){if(!bbox()){msg(Lg('Nejdřív nakreslete střechu.','Спершу намалюйте дах.'));return}
     var nm=($('pname').value||'').trim()||Lg('Střecha ','Дах ')+new Date().toLocaleDateString('cs-CZ');var withImg=true,s1=JSON.stringify(pdata(nm,true));
@@ -1432,16 +1613,17 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     var A=lsGet();A.push({id:Date.now(),name:nm,t:Date.now(),data:s1});
     while(A.length&&!lsSet(A)){A.shift();if(!A.length)break}
     msg(lsGet().length&&lsGet().some(function(x){return x.name===nm})?Lg('Uloženo v telefonu.','Збережено в телефоні.')+(UL&&!withImg?Lg(' Podklad byl příliš velký, uložte soubor.',' Підкладка завелика, збережіть файл.'):''):Lg('Do paměti se nevešlo, stáhněte soubor.','У пам’ять не вмістилось, завантажте файл.'));plist()};
-  $('pexp').onclick=function(){if(!bbox()){msg(Lg('Nejdřív nakreslete střechu.','Спершу намалюйте дах.'));return}
+  var ps0=$('psave').onclick;$('psave').onclick=function(){var ok=bbox();ps0();if(ok)sv.hidden=true};
+  var pexp=function(){if(!bbox()){msg(Lg('Nejdřív nakreslete střechu.','Спершу намалюйте дах.'));return}
     var nm=($('pname').value||'').trim()||'strecha',txt=JSON.stringify(pdata(nm,true)),b=new Blob([txt],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download='klin-'+nm.replace(/[^\wа-яіїєґ -]+/gi,'').replace(/\s+/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg(Lg('Soubor připraven ke stažení.','Файл готовий до завантаження.'))};
-  $('pimp').onclick=function(){$('pfile').click()};
-  $('pfile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);pload(d);$('pname').value=d.name||'';ov.hidden=true;toast(Lg('Otevřeno: ','Відкрито: ')+(d.name||''))}catch(e){msg(Lg('Soubor nelze otevřít. Je to soubor z tohoto konstruktéru?','Файл не відкривається. Це файл із цього конструктора?'))}};r.readAsText(f);this.value=''};
+  
+  $('pfile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;if(!(/json/i.test(f.type)||/\.json$/i.test(f.name))){this.value='';ov.hidden=true;try{var dt=new DataTransfer();dt.items.add(f);$('ufile').files=dt.files;$('ufile').onchange.call($('ufile'));ugOpen()}catch(e){ov.hidden=false;msg(Lg('Soubor nelze otevřít.','Файл не відкривається.'))}return}var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);pload(d);$('pname').value=d.name||'';ov.hidden=true;toast(Lg('Otevřeno: ','Відкрито: ')+(d.name||''))}catch(e){msg(Lg('Soubor nelze otevřít. Je to soubor z tohoto konstruktéru?','Файл не відкривається. Це файл із цього конструктора?'))}};r.readAsText(f);this.value=''};
   /* podklad */
   var ust=document.createElement('style');ust.textContent='#ulp[hidden]{display:none!important}';document.head.appendChild(ust);
   var up=document.createElement('div');up.id='ulp';up.hidden=true;
-  up.style.cssText='position:absolute;left:8px;right:8px;bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 76px));z-index:15;background:rgba(12,46,30,.96);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px;color:var(--ink);max-height:60vh;overflow-y:auto';
-  up.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b id="uh"></b><button class="ghost" id="ux" type="button" style="width:auto;padding:6px 12px">✕</button></div>'
+  up.style.cssText='--r:14px;position:absolute;left:8px;right:8px;bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 76px));z-index:15;background:rgba(12,46,30,.96);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px;color:var(--ink);max-height:60vh;overflow-y:auto';
+  up.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b id="uh"></b><button class="cx" id="ux" type="button" aria-label="Zavřít" style="top:0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="upick" type="button"></button><label style="display:flex;align-items:center;gap:6px;font:600 13px system-ui"><span id="upl"></span><input id="upg" type="number" min="1" max="50" value="1" style="width:64px"></label></div>'
    +'<input id="ufile" type="file" accept="application/pdf,image/*" hidden>'
    +'<label style="font:600 13px system-ui"><span id="uwl"></span> <b id="uwv"></b><input id="uw" type="range" min="2" max="200" step="0.5" value="20" style="width:100%"></label>'
@@ -1454,11 +1636,11 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     $('ue').textContent=UL&&UL.edit?Lg('Hotovo s posunem','Завершити зсув'):Lg('Posunout podklad prstem','Зсунути підкладку пальцем');$('us').textContent=UL&&UL.show?Lg('Skrýt','Сховати'):Lg('Zobrazit','Показати');$('ud').textContent=Lg('Odebrat','Прибрати');$('ut').textContent=Lg('Přenést střechu z podkladu','Перенести дах з підкладки');
     if(UL){$('uw').value=UL.w;$('uwv').textContent=f2(UL.w)+' m';$('ua').value=Math.round(UL.a*100)}}
   window.setUL=function(d){if(!d||!d.src){UL=null;dirty=true;return}var im=new Image();im.onload=function(){dirty=true};im.src=d.src;UL={img:im,src:d.src,x:d.x,y:d.y,w:d.w,a:d.a,show:d.show===true,edit:false};dirty=true};
-  function place(src){var im=new Image();im.onload=function(){if(UL){pushUndo();roof.fill(0);drains=[];OFF=[];CRV=[];touch()}var b=bbox(),i0=b?b.i0:Math.floor(-ox/s),j0=b?b.j0:Math.floor(-oy/s),w=b?Math.max(4,b.i1-b.i0+1):20;
+  function place(src){var im=new Image();im.onload=function(){if(UL||roof.some(function(v){return v})){pushUndo();roof.fill(0);drains=[];OFF=[];CRV=[];touch()}var b=bbox(),i0=b?b.i0:Math.floor(-ox/s),j0=b?b.j0:Math.floor(-oy/s),w=b?Math.max(4,b.i1-b.i0+1):20;
       UL={img:im,src:src,x:i0,y:j0,w:w,a:.5,show:true,edit:false};
       if(!b){var uw=30,uh=uw*im.naturalHeight/im.naturalWidth;UL.w=uw;UL.x=60-uw/2;UL.y=60-uh/2;
         var hh=Math.max(8,VH-(VH>760?260:300)),ns=Math.max(6,Math.min(48,Math.min((VW-40)/uw,hh/uh)));s=ns;ox=VW/2-60*s;oy=22+hh/2-60*s+(VH>0?64:0)}
-      utexts();umsg(Lg('Nastavte šířku podkladu podle skutečné šířky střechy na výkrese a posuňte ho prstem.','Задайте ширину підкладки за справжньою шириною даху на кресленні та зсуньте її пальцем.'));dirty=true;if(!b)setTimeout(traceUL,40)};
+      utexts();umsg(Lg('Nastavte šířku podkladu podle skutečné šířky střechy na výkrese a posuňte ho prstem.','Задайте ширину підкладки за справжньою шириною даху на кресленні та зсуньте її пальцем.'));dirty=true;if(!b)setTimeout(traceUL,40);ugAuto()};
     im.onerror=function(){umsg(Lg('Obrázek se nepodařilo načíst.','Не вдалося завантажити зображення.'))};im.src=src}
   function shrink(canvasOrImg,w,h){var k=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(canvasOrImg,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
   function loadPdfJs(cb,err){if(window.pdfjsLib)return cb(window.pdfjsLib);
@@ -1469,8 +1651,22 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     var L=new URL('pdfjs/',location.href).href;
     tryLoad(L,'pdf.js','pdf.worker.js',function(){var B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/',sc=document.createElement('script');sc.src=B+'pdf.min.js';
       sc.onload=function(){fetch(B+'pdf.worker.min.js').then(function(r){return r.blob()}).then(function(bl){window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(bl);cb(window.pdfjsLib)}).catch(err)};sc.onerror=err;document.head.appendChild(sc)})}
-  $('a-under').onclick=function(){utexts();up.hidden=false};
-  $('ux').onclick=function(){up.hidden=true;if(UL)UL.edit=false};
+  /* panel se otevírá a zavírá animací z tlačítka „Podklad PDF“ a zpět (jako na iPhonu) */
+  var ugT=0,ugA=null,ugRM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ugTarget(){var b=$('a-under'),r=b&&b.style.visibility!=='hidden'?b.getBoundingClientRect():null;if(!r||!r.width){b=$('acts');r=b?b.getBoundingClientRect():null}
+    return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth-50,y:innerHeight-60}}
+  function ugVec(){var pr=up.getBoundingClientRect(),t=ugTarget();return {dx:t.x-(pr.left+pr.width/2),dy:t.y-(pr.top+pr.height/2)}}
+  function ugStop(){clearTimeout(ugT);if(ugA){try{ugA.cancel()}catch(e){}ugA=null}}
+  function ugOpen(){ugStop();utexts();up.hidden=false;if(ugRM||!up.animate)return;var v=ugVec();
+    ugA=up.animate([{transform:'translate('+v.dx+'px,'+v.dy+'px) scale(.04)',opacity:0},{transform:'translate('+v.dx*.35+'px,'+v.dy*.35+'px) scale(.6,.75)',opacity:.9,offset:.55},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'});ugA.onfinish=function(){ugA=null}}
+  function ugClose(){clearTimeout(ugT);if(UL)UL.edit=false;if(up.hidden)return;if(ugRM||!up.animate){up.hidden=true;return}
+    if(ugA)ugA.cancel();var v=ugVec();up.style.pointerEvents='none';
+    ugA=up.animate([{transform:'none',opacity:1},{transform:'translate('+v.dx*.4+'px,'+v.dy*.4+'px) scale(.55,.8)',opacity:.9,offset:.45},{transform:'translate('+v.dx+'px,'+v.dy+'px) scale(.04)',opacity:0}],{duration:620,easing:'cubic-bezier(.55,0,.85,.4)',fill:'forwards'});
+    ugA.onfinish=function(){up.hidden=true;up.style.pointerEvents='';try{ugA.cancel()}catch(e){}ugA=null}}
+  function ugAuto(){clearTimeout(ugT);ugT=setTimeout(function(){if(!up.hidden){ugClose();toast(Lg('Podklad nahrán.','Підкладку завантажено.'))}},2600)}
+  ['pointerdown','input','keydown'].forEach(function(ev){up.addEventListener(ev,function(){clearTimeout(ugT)},true)});
+  var au=$('a-under');if(au)au.onclick=ugOpen;
+  $('ux').onclick=ugClose;$('upick').parentNode.style.display='none';$('us').style.display='none';
   $('upick').onclick=function(){$('ufile').click()};
   $('ufile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;
     if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){umsg(Lg('Načítám PDF…','Завантажую PDF…'));var rd=new FileReader();rd.onload=function(){
@@ -1580,7 +1776,7 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
       ax.push(len>=.45*pxc&&(dy<=.1*len?1:dx<=.1*len?2:0))}
     /* úsek je opravdu rovný (a ne jen plochý kus oblouku), když na některém konci svírá skoro pravý úhel se sousedem */
     function perp(e1,e2){var p=S[e1],q=S[(e1+1)%n],r=S[e2],t=S[(e2+1)%n],u=[q[0]-p[0],q[1]-p[1]],v=[t[0]-r[0],t[1]-r[1]],lu=Math.hypot(u[0],u[1]),lv=Math.hypot(v[0],v[1]);return lu&&lv&&Math.abs((u[0]*v[0]+u[1]*v[1])/(lu*lv))<.35}
-    var ax2=ax.slice();for(i=0;i<n;i++){if(!ax[i])continue;var pv=(i+n-1)%n,nx=(i+1)%n;ax2[i]=(ax[pv]||ax[nx]||perp(pv,i)||perp(i,nx))?ax[i]:0}
+    var ax2=ax.slice();for(i=0;i<n;i++){if(!ax[i])continue;var pv=(i+n-1)%n,nx=(i+1)%n,a1=S[i],b1=S[nx],ln1=Math.hypot(b1[0]-a1[0],b1[1]-a1[1]),both=perp(pv,i)&&perp(i,nx);ax2[i]=(ln1>=1.2*pxc?(ax[pv]||ax[nx]||perp(pv,i)||perp(i,nx)):(both||(ax[pv]&&ax[nx])))?ax[i]:0}
     ax=ax2;
     var tx=new Array(n).fill(null),ty=new Array(n).fill(null);
     for(i=0;i<n;i++){if(!ax[i])continue;var j=(i+1)%n,a2=S[i],b2=S[j];
@@ -1618,7 +1814,8 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
     for(var j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
       var xa=Math.max(0,Math.round((i-UL.x)*pxc)),xb=Math.min(W,Math.round((i+1-UL.x)*pxc)),ya=Math.max(0,Math.round((j-UL.y)*pxc)),yb=Math.min(H,Math.round((j+1-UL.y)*pxc));
       if(xb<=xa||yb<=ya)continue;var area=(xb-xa)*(yb-ya);
-      if(isum(tm,W,xa,ya,xb,yb)/area<TH)continue;
+      if(poly){var cin=0;for(var sa=0;sa<4;sa++)for(var sb=0;sb<4;sb++)if(pip(poly,i+.125+.25*sa,j+.125+.25*sb))cin++;if(cin<2)continue}
+      else if(isum(tm,W,xa,ya,xb,yb)/area<TH)continue;
       if(grid&&isum(tn,W,xa,ya,xb,yb)/area<.02){hole++;continue}
       roof[ix(i,j)]=1;cells++}
     if(poly&&cells>=4)crvAdd(poly);
@@ -1644,13 +1841,53 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
 })();
 
 $('dc').onclick=function(){$('drawer').hidden=true};
+$('dx').onclick=function(){$('dims').hidden=true};
 $('mk').onclick=function(){var w=Math.max(2,Math.min(MAXR,Math.round(+$('w').value)||2)),l=Math.max(2,Math.min(MAXR,Math.round(+$('l').value)||2));
-  $('w').value=w;$('l').value=l;pushUndo();roof.fill(0);CRV=[];var a=Math.floor((GW-w)/2),b=Math.floor((GH-l)/2);
-  for(var j=0;j<l;j++)for(var i=0;i<w;i++)roof[ix(a+i,b+j)]=1;autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain')};
+  $('w').value=w;$('l').value=l;
+  if(rectOk()){pushUndo();var o=lastRect,a0=Math.max(0,Math.min(GW-w,o.i)),b0=Math.max(0,Math.min(GH-l,o.j));
+    for(var j=0;j<o.l;j++)for(var i=0;i<o.w;i++)roof[ix(o.i+i,o.j+j)]=0;
+    for(var j2=0;j2<l;j2++)for(var i2=0;i2<w;i2++)roof[ix(a0+i2,b0+j2)]=1;
+    lastRect={i:a0,j:b0,w:w,l:l};drains=drains.filter(function(d){return inRoof(d.i,d.j)});if(!drains.length)autoDrains();touch();dimsUpd();toast(Lg('Rozměry změněny.','Розміри змінено.'));return}
+  pushUndo();roof.fill(0);CRV=[];var a=Math.floor((GW-w)/2),b=Math.floor((GH-l)/2);
+  for(var j=0;j<l;j++)for(var i=0;i<w;i++)roof[ix(a+i,b+j)]=1;lastRect={i:a,j:b,w:w,l:l};autoDrains();touch();fitView();dimsUpd()};
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
 $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
+$('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:lastQ}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
+
+function exportPdf(){
+  var bb=bbox();if(!bb||!lastQ){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку намалюйте дах і воронки.'));return}
+  var PW=1240,PH=1754,M=70,w=bb.i1-bb.i0+3,h=bb.j1-bb.j0+3,S=Math.max(8,Math.min(60,(PW-2*M)/w,1000/h));
+  var off=document.createElement('canvas');off.width=Math.round(w*S);off.height=Math.round(h*S);
+  var sv={cv:cv,ctx:ctx,VW:VW,VH:VH,DPR:DPR,ox:ox,oy:oy,s:s};
+  try{cv=off;ctx=off.getContext('2d');VW=off.width;VH=off.height;DPR=1;s=S;ox=-(bb.i0-1)*S;oy=-(bb.j0-1)*S;draw()}
+  finally{cv=sv.cv;ctx=sv.ctx;VW=sv.VW;VH=sv.VH;DPR=sv.DPR;ox=sv.ox;oy=sv.oy;s=sv.s;dirty=true}
+  var pg=document.createElement('canvas');pg.width=PW;pg.height=PH;var g=pg.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#12263f';g.textBaseline='top';
+  g.font='700 40px system-ui,Arial,sans-serif';g.fillText(t('title'),M,M-10);
+  var d=new Date();g.font='500 24px system-ui,Arial,sans-serif';g.fillStyle='#555';g.fillText(d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+'  ·  '+(SL+'').replace('.',',')+' %',M,M+40);
+  var pw=PW-2*M,sc=Math.min(pw/off.width,1000/off.height),dw=off.width*sc,dh=off.height*sc,py=M+90;
+  g.drawImage(off,M+(pw-dw)/2,py,dw,dh);
+  var y=py+dh+30;g.fillStyle='#12263f';g.font='700 30px system-ui,Arial,sans-serif';
+  var q=lastQ;g.fillText(q.area+' m²   ·   '+q.drains+' '+t('nd').toLowerCase()+'   ·   max '+q.maxT+' mm',M,y);y+=56;
+  g.font='500 25px system-ui,Arial,sans-serif';g.fillStyle='#222';
+  lastText.split('\n').slice(1).forEach(function(L){if(y<PH-M-20){g.fillText(L.length>78?L.slice(0,76)+'…':L,M,y);y+=38}});
+  var jb=atob(pg.toDataURL('image/jpeg',.9).split(',')[1]),jl=jb.length,jp=new Uint8Array(jl);for(var i=0;i<jl;i++)jp[i]=jb.charCodeAt(i);
+  var enc=new TextEncoder(),parts=[],off2=0,xr=[];
+  function put(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);off2+=b.length}
+  function obj(n,body){xr[n]=off2;put(n+' 0 obj\n'+body+'\nendobj\n')}
+  put('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  xr[4]=off2;put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+PW+' /Height '+PH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jl+' >>\nstream\n');put(jp);put('\nendstream\nendobj\n');
+  var cs='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  var xo=off2,xt='xref\n0 6\n0000000000 65535 f \n';for(var k=1;k<=5;k++)xt+=('0000000000'+xr[k]).slice(-10)+' 00000 n \n';
+  put(xt+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');
+  var blob=new Blob(parts,{type:'application/pdf'}),file=null;
+  try{file=new File([blob],'plan-strechy.pdf',{type:'application/pdf'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){navigator.share({files:[file]}).catch(function(){})}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plan-strechy.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}}
+$('pdfb').onclick=function(){try{exportPdf()}catch(e){toast(Lg('PDF se nepodařilo vytvořit.','Не вдалося створити PDF.'))}};
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();doUndo()}if(e.key==='Escape'){$('drawer').hidden=true;$('dims').hidden=true}});
 
 function buildSlope(){[$('sl1'),$('sl2')].forEach(function(box){if(!box)return;box.innerHTML='';[1.5,2,3].forEach(function(v){var b=document.createElement('button');b.type='button';b.textContent=(v+'').replace('.',',')+' %';b.setAttribute('aria-pressed',String(v===SL));b.onclick=function(){setSlope(v);buildSlope();buildLegend();touch()};box.appendChild(b)})});
@@ -1667,7 +1904,7 @@ function applyLang(){
   document.title=t('title');sizeLbl();buildSlope();buildLegend();reportDirty=true}
 function saveLang(){try{localStorage.setItem('lang',lang)}catch(e){}}
 $('bcz').onclick=function(){lang='cz';saveLang();applyLang()};$('bua').onclick=function(){lang='ua';saveLang();applyLang()};
-(function(){var l=null;try{l=new URLSearchParams(location.search).get('l')||localStorage.getItem('lang')}catch(e){}if(l==='ua')lang='ua'})();
+(function(){var l=null;try{l=new URLSearchParams(location.search).get('l')||localStorage.getItem('lang')}catch(e){}if(l==='ua')lang='ua'})();(function(){var f=0;try{if(new URLSearchParams(location.search).get('app')==='1')sessionStorage.setItem('izo_app','1');f=sessionStorage.getItem('izo_app')==='1'}catch(e){}if(f){var st=document.createElement('style');st.textContent='html .lang,html .langsw,html .ldbox,html .bar[aria-label*="Jazyk"]{display:none!important}';document.head.appendChild(st)}})();
 
 /* ---------- start: ukázková střecha ve tvaru L ---------- */
 function rectCells(a,b,w,h){for(var j=0;j<h;j++)for(var i=0;i<w;i++)roof[ix(a+i,b+j)]=1}
@@ -1715,5 +1952,6 @@ setTimeout(scan,600);setTimeout(scan,1500);window.__ldscan=scan;
 })();
 
 </script>
+<script>(function(){var n=location.pathname.split('/').pop()||'app.html';function sv(){try{localStorage.setItem('izo_where',JSON.stringify({p:n,t:Date.now()}))}catch(e){}}addEventListener('pagehide',sv);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sv()})})()</script>
 </body>
 </html>
