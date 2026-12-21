@@ -527,9 +527,7 @@ window.addEventListener('resize',function(){arcS.size()});
 function dockUi(){
   if(!bAb)return;
   var n=Object.keys(sel).filter(function(k){return sel[k]}).length;
-  if(PEND>0){bAb.textContent=PEND;bAb.className='bd0 hot';bAb.hidden=false}
-  else if(n>0){bAb.textContent=n;bAb.className='bd0';bAb.hidden=false}
-  else bAb.hidden=true;
+  bAb.hidden=true;
   function bd(t,v,hot){var b=t.querySelector('.bd0');if(v>0){b.textContent=v;b.hidden=false;b.className='bd0'+(hot?' hot':'')}else b.hidden=true}
   bd(actTiles[0],PEND,true);
   actTiles[0].querySelector('span').textContent=NEEDLOGIN?'Увійти':'Оновити';
