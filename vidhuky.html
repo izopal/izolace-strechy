@@ -66,6 +66,11 @@ details summary{cursor:pointer;font-weight:700}
 .dots i.on{background:var(--blu);width:22px;border-radius:6px}
 .dots span{margin-left:6px}
 .sw .box textarea{min-height:0;resize:none;overflow:hidden;display:block}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ed{padding:6px 12px;font-size:13px}
+.box textarea[readonly]{border-color:transparent;background:#0e1d31;cursor:default}
+.box.edit textarea{border-color:var(--blu)}
+.box.edit .ed{background:var(--blu);border-color:var(--blu);color:#fff}
 
 </style>
 </head>
@@ -100,7 +105,7 @@ details summary{cursor:pointer;font-weight:700}
 <div class="w" id="M" hidden>
   <button class="bk" id="back" type="button">‹ Назад до списку</button>
   <h1>Готові повідомлення</h1>
-  <p class="n">Свайпайте вліво-вправо. Текст можна поправити, надсилаєте ви самі.</p>
+  <p class="n">Свайпайте вліво-вправо. Щоб поправити текст, натисніть «Редагувати».</p>
   <div class="dots" id="dots" hidden></div>
   <div id="out" class="sw"></div>
 </div>
@@ -220,11 +225,11 @@ $('next').addEventListener('click',function(){
   var h='',ids=[];
   items.forEach(function(it,ix){
     if(!sel[ix])return;var m=mk(it);ids.push([ix,it]);
-    h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
-     +'<h4>SMS</h4><textarea id="s-'+ix+'">'+esc(m.sms)+'</textarea>'
+    h+='<div class="box"><div class="hd"><span class="ch '+it.t+'">'+TL[it.t]+'</span><button class="g2 ed" type="button" data-ed="1">Редагувати</button></div><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+     +'<h4>SMS</h4><textarea readonly id="s-'+ix+'">'+esc(m.sms)+'</textarea>'
      +'<div class="rw">'+(it.phone?'<a class="g2 s" id="a-s-'+ix+'" href="#">Відкрити SMS на '+esc(it.phone)+'</a>':'<span class="m">Телефону в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="s-'+ix+'">Копіювати</button><span class="ok" id="k-s-'+ix+'"></span></div>'
-     +'<h4>Email: тема</h4><textarea id="u-'+ix+'">'+esc(m.subj)+'</textarea>'
-     +'<h4>Email: текст</h4><textarea id="e-'+ix+'">'+esc(m.body)+'</textarea>'
+     +'<h4>Email: тема</h4><textarea readonly id="u-'+ix+'">'+esc(m.subj)+'</textarea>'
+     +'<h4>Email: текст</h4><textarea readonly id="e-'+ix+'">'+esc(m.body)+'</textarea>'
      +'<div class="rw">'+(it.email?'<a class="g2 s" id="a-e-'+ix+'" href="#">Відкрити лист до '+esc(it.email)+'</a>':'<span class="m">Email в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="e-'+ix+'">Копіювати текст</button><span class="ok" id="k-e-'+ix+'"></span></div>'
      +'</div>';
   });
@@ -236,6 +241,13 @@ $('next').addEventListener('click',function(){
   show('M');growAll();requestAnimationFrame(growAll);setTimeout(growAll,250);
 });
 $('out').addEventListener('click',function(e){
+  if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-ed')){
+    var bx=e.target.closest('.box'),on=bx.classList.toggle('edit');
+    Array.prototype.forEach.call(bx.querySelectorAll('textarea'),function(t){t.readOnly=!on});
+    e.target.textContent=on?'Готово':'Редагувати';
+    if(on){var f=bx.querySelector('textarea');if(f)f.focus()}else{try{document.activeElement.blur()}catch(x){}}
+    return;
+  }
   var id=e.target&&e.target.getAttribute&&e.target.getAttribute('data-copy');if(!id)return;
   var el=$(id),ok=$('k-'+id);
   function done(t){ok.textContent=t;setTimeout(function(){ok.textContent=''},2500)}
