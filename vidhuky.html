@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .vd{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f5a94a;vertical-align:middle}
 .hs{font-size:12px;color:var(--mut);margin-left:6px}.hs.un{color:#f5a94a}
 .bd{position:relative}
-.xp{display:flex;align-items:center;justify-content:center;width:100%;height:36px;margin-top:4px;border:0;background:none;padding:0;color:#e8891c;-webkit-tap-highlight-color:transparent}
+.xp{position:absolute;top:-8px;right:-10px;width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;color:#e8891c;-webkit-tap-highlight-color:transparent}
 .xp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .it.ex .xp svg{transform:rotate(180deg)}
 body.selm .xp{display:none}
@@ -310,12 +310,12 @@ function render(){
   items.forEach(function(it,ix){
     var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date,it.rate].filter(Boolean).join(' · ');
     h+='<div class="row" data-ix="'+ix+'"><div class="acts"><button type="button" class="ab1 fl" data-flag="'+ix+'">'+FLAG+'<span>'+(sel[ix]?'Зняти':'Мітка')+'</span></button><button type="button" class="ab1 dl" data-d="'+ix+'">'+TRASH+'<span>Видалити</span></button></div>'
-     +'<div class="it'+(sel[ix]?' on':'')+(xo[it.k]?' ex':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
+     +'<div class="it'+(sel[ix]?' on':'')+(xo[it.k]?' ex':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><button type="button" class="xp" data-xp="'+ix+'" aria-label="Короткий опис" aria-expanded="'+(xo[it.k]?'true':'false')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
      +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
-          +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+     +'<div class="dsw"><div class="ds">'+(it.desc?esc(it.desc):'<span class="no">Опису ще немає. З’явиться в новому звіті.</span>')+'</div></div>'
+     +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
      +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span></div>'})()
-     +'<button type="button" class="xp" data-xp="'+ix+'" aria-label="Короткий опис" aria-expanded="'+(xo[it.k]?'true':'false')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsw"><div class="ds">'+(it.desc?esc(it.desc):'<span class="no">Опису ще немає. З’явиться в новому звіті.</span>')+'</div></div>'
      +'</div></div></div>';
   });
   $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Оновити» у меню внизу.</div>';
