@@ -60,7 +60,7 @@ details summary{cursor:pointer;font-weight:700}
   <a class="bk" href="app.html">‹ Головна</a>
   <h1 id="h">Відгуки</h1>
   <p class="n">Знайдені оголошення. Відмітьте потрібні й натисніть «Далі».</p>
-  <div class="top"><button class="pill p" id="bPull" type="button">Оновити з пошти</button><button class="pill" id="bClip" type="button">Вставити з буфера</button><button class="pill" id="bPaste" type="button">Вставити текст</button><button class="pill" id="bClr" type="button">Очистити</button></div>
+  <div class="top"><button class="pill p" id="bUpd" type="button" style="flex:1;text-align:center;font-size:16px">Оновити</button></div>
   <p class="n" id="gst"></p>
   <details class="box" id="vz">
     <summary>Візитка</summary>
@@ -73,9 +73,10 @@ details summary{cursor:pointer;font-weight:700}
     <p class="hint">Зберігається лише в цьому телефоні.</p>
   </details>
   <details class="box" id="gm">
-    <summary>Підключення Gmail</summary>
+    <summary>Налаштування</summary>
     <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
     <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
+    <div class="rw"><button class="pill" id="bClr" type="button">Очистити список</button></div>
     <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
   </details>
   <div id="list" class="w"></div>
@@ -209,7 +210,6 @@ $('out').addEventListener('click',function(e){
   try{navigator.clipboard.writeText(el.value).then(function(){done('Скопійовано')},fb)}catch(x){fb()}
 });
 $('back').addEventListener('click',function(){show('L')});
-$('bPaste').addEventListener('click',function(){$('pmsg').textContent='';show('P')});
 $('pback').addEventListener('click',function(){show('L')});
 function afterAdd(n){fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L')}
 $('pok').addEventListener('click',function(){
@@ -228,13 +228,13 @@ function importArr(a,src){
   var n=addAll(a);fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L');
   gst((src||'')+(n?('Додано нових: '+n):'Нових немає, усе вже у списку'));
 }
-$('bClip').addEventListener('click',function(){
-  if(!navigator.clipboard||!navigator.clipboard.readText){gst('Буфер недоступний. Скористайтесь «Вставити текст».');return}
+function doClip(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){$('pmsg').textContent='';show('P');return}
   navigator.clipboard.readText().then(function(t){
-    var a=parse(t);if(!a){gst('У буфері немає блоку «@@OHLASY … @@KONEC».');return}
+    var a=parse(t);if(!a){gst('У буфері немає блоку «@@OHLASY … @@KONEC». Скопіюйте його зі звіту.');return}
     importArr(a,'З буфера. ');
-  },function(){gst('Немає дозволу на буфер. Скористайтесь «Вставити текст».')});
-});
+  },function(){$('pmsg').textContent='';show('P')});
+}
 
 /* Gmail: вхід Google (redirect), читання чернеток і листів з темою «Zakazky a vakance» */
 var SCOPE='https://www.googleapis.com/auth/gmail.readonly';
@@ -268,12 +268,13 @@ function pull(tok){
     importArr(all,'З пошти ('+found+' лист.). ');
   }).catch(function(e){gst('Не вдалось прочитати пошту: '+(e&&e.message||e)+'. Спробуйте ще раз або «Вставити з буфера».')});
 }
-$('bPull').addEventListener('click',function(){
+function doPull(){
   var cid=$('f-cid').value.trim();
   if(!cid){$('gm').open=true;gst('Спершу впишіть Google Client ID у «Підключення Gmail».');return}
   var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirectUri())+'&response_type=token&scope='+encodeURIComponent(SCOPE)+'&state=ohl&include_granted_scopes=true';
   location.href=u;
-});
+}
+$('bUpd').addEventListener('click',function(){if($('f-cid').value.trim())doPull();else doClip()});
 (function(){
   var h=location.hash||'';if(h.indexOf('state=ohl')<0)return;
   var P={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
