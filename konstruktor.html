@@ -81,7 +81,7 @@ input[type=number]{font:600 16px system-ui,sans-serif;color:var(--ink);backgroun
 .slsel button{flex:1;font:700 14px system-ui,sans-serif;padding:10px 6px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;margin-left:-1px}
 .slsel button[aria-pressed="true"]{background:var(--amber);color:#1b2a1f;border-color:var(--amber)}
 .slsel{display:flex}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.kpis .kpi:first-child{grid-column:1/-1}.drawer .dh{min-height:50px;padding-right:56px;margin-bottom:10px}
+.drawer .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.drawer .two input{width:100%;min-width:0}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.kpis .kpi:first-child{grid-column:1/-1}.drawer .dh{min-height:50px;padding-right:56px;margin-bottom:10px}
 .kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04)}
 .kpi b{display:block;font:700 26px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--muted)}
 .tw{overflow-x:auto}
@@ -232,6 +232,7 @@ html.dopen body{background:transparent}
     <div class="dh"><h2 data-i="sum"></h2><button class="cx" id="dc" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="kpis" id="kp"></div>
     <div><div class="note" id="slt" style="margin-bottom:6px"></div><div class="seg slsel" id="sl1"></div></div>
+    <div class="two"><label><span data-i="maxd2"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label><label><span data-i="flat2"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label></div>
     <p class="warn" id="warn" hidden></p>
     <h3 data-i="mat"></h3>
     <div class="tw"><table>
@@ -245,9 +246,6 @@ html.dopen body{background:transparent}
     <label><span data-i="f_who"></span><input id="f_who" type="text" autocomplete="off" maxlength="80" data-ph="f_whop"></label>
     <label><span data-i="f_note"></span><textarea id="f_note" rows="2" maxlength="240"></textarea></label>
     <div class="exbtn" hidden><button class="go" id="pdfb" type="button" data-i="pdfb"></button><button class="ghost" id="sndb" type="button" data-i="sndb"></button></div>
-    <h3 data-i="set"></h3>
-    <label><span data-i="maxd"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label>
-    <label><span data-i="flat"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label>
     <button class="ghost" id="ropen" type="button" hidden>Skutečný tvar a rozměry / Реальна форма і розміри</button>
     <button class="ghost" id="laytg" type="button" aria-expanded="false"><span data-i="lay"></span> ▾</button>
     <ol id="steps" hidden></ol>
@@ -311,7 +309,7 @@ var T={
   h_drain:'<b>Klepnutí</b> přidá vpust · <b>tah</b> ji přesune a ukáže vzdálenosti k okrajům · <b>podržení</b> ji smaže',
   h_pan:'<b>Tažením</b> posouváte plán. Dvěma prsty plán přibližujete.',
   sum:'Souhrn',mat:'Materiál',c1:'Klín',c2:'Rozměr (mm)',c3:'dílů 1×1 m',set:'Nastavení',lay:'Pokládka',
-  maxd:'Plocha na jednu vpust (m²)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
+  maxd:'Plocha na jednu vpust (m²)',maxd2:'m² na vpust',flat2:'EPS celoplošně, mm',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
   copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
@@ -333,7 +331,7 @@ var T={
   h_drain:'<b>Дотик</b> додає воронку · <b>перетягування</b> переміщає її й показує відстані до країв · <b>утримання</b> видаляє',
   h_pan:'<b>Тягніть</b>, щоб пересувати план. Двома пальцями план наближається.',
   sum:'Підсумок',mat:'Матеріал',c1:'Клин',c2:'Розмір (мм)',c3:'шт. 1×1 м',set:'Налаштування',lay:'Укладання',
-  maxd:'Площа на одну воронку (м²)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
+  maxd:'Площа на одну воронку (м²)',maxd2:'м² на воронку',flat2:'EPS суцільно, мм',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
   note:'Кількість — площа, округлена вгору, (без запасу, обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
   copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
