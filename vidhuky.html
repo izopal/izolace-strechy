@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .t{font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .m{color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}
 .vd{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#f5a94a;vertical-align:middle}
+.hs{font-size:12px;color:var(--mut);margin-left:6px}.hs.un{color:#f5a94a}
 .ds{color:#c9d7ea;font-size:14px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere}
 .cl{color:#e0907c;font-weight:600}
 .m a{color:#8fb0dc}
@@ -253,13 +254,24 @@ var KEY='ohl_items',TL={job:'Вакансія',tender:'Тендер',order:'За
 var items=[],sel={},fresh={},chk={},selm=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){items=[]}}
+function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){items=[]}
+  try{var seen={},ch=0;items=items.filter(function(x){if(x.link){var su=safeUrl(x.link);if(su&&su.href!==x.link){if(x.k===x.link)x.k=su.href;x.link=su.href;ch=1}}if(seen[x.k])return false;seen[x.k]=1;return true});if(ch)localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
-function okUrl(u){return /^https?:\/\//i.test(u||'')}
+var TRUST=['pracomat.cz','jobs.cz','prace.cz','indeed.com','indeed.cz','profesia.cz','jenprace.cz','bazos.cz','nen.nipez.cz','vvz.nipez.cz','ceskestavby.cz','nejremeslnici.cz','poptavej.cz','firmy.cz','zivefirmy.cz','e-poptavka.cz','volnamista.cz','ted.europa.eu'];
+function unwrap(u){u=String(u||'').trim();try{var x=new URL(u);if(/^(www\.)?google\.[a-z.]+$/i.test(x.hostname)&&x.pathname==='/url'){var q=x.searchParams.get('q')||x.searchParams.get('url');if(q)return q}}catch(e){}return u}
+function safeUrl(u){u=unwrap(u);var x;try{x=new URL(u)}catch(e){return null}
+  if(x.protocol!=='https:'&&x.protocol!=='http:')return null;
+  if(x.username||x.password)return null;
+  var h=x.hostname.toLowerCase();
+  if(/^[\d.]+$/.test(h)||h.indexOf(':')>=0||h.indexOf('xn--')>=0||h.indexOf('.')<0)return null;
+  if(/(^|\.)(bit\.ly|tinyurl\.com|t\.co|goo\.gl|cutt\.ly|is\.gd|rebrand\.ly)$/.test(h))return null;
+  var ok=TRUST.some(function(d){return h===d||h.slice(-d.length-1)==='.'+d});
+  return {href:x.href,host:h.replace(/^www\./,''),ok:ok}}
+function okUrl(u){return !!safeUrl(u)}
 function clean(o){
   if(!o||typeof o!=='object')return null;
   var t=({job:1,tender:1,order:1})[o.t]?o.t:'order';
-  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),ver:({yes:1,maybe:1})[o.ver]?o.ver:'',rate:String(o.rate||'').slice(0,50).trim(),desc:String(o.desc||'').replace(/\s+/g,' ').slice(0,260).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?String(o.link).trim().slice(0,400):''};
+  var r={t:t,title:String(o.title||'').slice(0,200).trim(),ua:String(o.ua||'').slice(0,200).trim(),firm:String(o.firm||'').slice(0,120).trim(),place:String(o.place||'').slice(0,80).trim(),pay:String(o.pay||'').slice(0,60).trim(),kind:String(o.kind||'').slice(0,40).trim(),date:String(o.date||'').slice(0,40).trim(),closed:String(o.closed||'').slice(0,60).trim(),ver:({yes:1,maybe:1})[o.ver]?o.ver:'',rate:String(o.rate||'').slice(0,50).trim(),desc:String(o.desc||'').replace(/\s+/g,' ').slice(0,260).trim(),phone:String(o.phone||'').replace(/[^\d+]/g,'').slice(0,20),email:/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(o.email||'')?String(o.email).trim():'',link:okUrl(o.link)?safeUrl(o.link).href.slice(0,400):''};
   if(!r.title&&!r.ua)return null;
   if(!r.ua)r.ua=r.title;if(!r.title)r.title=r.ua;
   r.k=r.link||(r.title+'|'+r.firm);
@@ -293,7 +305,7 @@ function render(){
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
      +(it.desc?'<div class="ds">'+esc(it.desc)+'</div>':'')
      +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
-     +(it.link?'<div class="m"><a href="'+esc(it.link)+'" target="_blank" rel="noopener">Відкрити оголошення</a></div>':'')
+     +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · не з відомих сайтів, перевірте адресу')+'</span></div>'})()
      +'</div></div></div>';
   });
   $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Оновити» у меню внизу.</div>';
