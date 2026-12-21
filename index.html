@@ -109,7 +109,7 @@ html.ua [lang-cz]{display:none} html.ua [lang-ua]{display:revert}
 @media (max-width:420px){.ph figcaption{font-size:12px;padding:8px 9px 10px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
-.calc{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:start}
 .grp{margin:0 0 26px}.grp h3{font-size:24px;border-bottom:2px solid var(--fg);padding-bottom:6px;margin-bottom:4px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row label{font-weight:500}.row small{display:block;color:var(--muted);font-size:14px}
@@ -368,6 +368,13 @@ html,body{overflow-x:hidden;max-width:100%}
  <p class="sub"><span lang-cz>Zadejte množství a uvidíte rozmezí ceny za práci. Bez materiálu a bez DPH (neplátce). Přesnou nabídku připravím po prohlídce nebo podle výkresu.</span><span lang-ua>Вкажіть обсяги й побачите діапазон ціни за роботу. Без матеріалу й без ПДВ (неплатник). Точну пропозицію підготую після огляду або за кресленням.</span></p>
  <div class="calc">
   <div id="groups"></div>
+  <aside class="sum" aria-live="polite">
+   <h3><span lang-cz>Odhad ceny práce</span><span lang-ua>Орієнтовна ціна роботи</span></h3>
+   <div class="big" id="out"><span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span></div>
+   <p><span lang-cz>Konečná cena závisí na stavu podkladu, přístupu na střechu a rozsahu.</span><span lang-ua>Остаточна ціна залежить від стану основи, доступу на дах і обсягу.</span></p>
+   <a class="btn" id="sendcalc" href="#" hidden><span lang-cz>Poslat výpočet e-mailem</span><span lang-ua>Надіслати розрахунок листом</span></a>
+   <button id="reset" type="button"><span lang-cz>Vynulovat</span><span lang-ua>Скинути</span></button>
+  </aside>
  </div>
 </div></section>
 
@@ -449,9 +456,19 @@ html,body{overflow-x:hidden;max-width:100%}
    var id='q'+gi+'_'+k,r=document.createElement('div');r.className='row';
    r.innerHTML='<label for="'+id+'"><span lang-cz>'+it[0]+'</span><span lang-ua>'+it[1]+'</span><small>'+(it[3]==it[4]?'cca '+it[3]:it[3]+'–'+it[4])+' Kč / '+it[2]+'</small></label>'+
     '<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="0 '+it[2]+'" aria-label="'+it[0]+'">';
-   d.appendChild(r);var inp=r.querySelector('input');inputs.push([inp,it]);
+   d.appendChild(r);var inp=r.querySelector('input');inp.addEventListener('input',calc);inputs.push([inp,it]);
   });gs.appendChild(d);
  });
+ function f(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}
+ function calc(){var a=0,b=0;inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0){a+=q*p[1][3];b+=q*p[1][4]}});
+  var o=document.getElementById('out'),sc=document.getElementById('sendcalc');
+  if(!(a>0||b>0)){o.innerHTML='<span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span>';sc.hidden=true;return}
+  var txt=(a==b?'cca '+f(a):f(a)+' – '+f(b))+' Kč';o.textContent=txt;
+  var L=[];inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0)L.push('- '+p[1][0]+': '+q+' '+p[1][2])});
+  sc.href='mailto:msakal85@icloud.com?subject='+encodeURIComponent('Poptávka – orientační kalkulace')+'&body='+encodeURIComponent('Dobrý den,\n\nzajímá mě tato práce:\n'+L.join('\n')+'\n\nOrientační odhad ceny práce: '+txt+' (bez materiálu a bez DPH).\n\nPřikládám nebo doplním adresu a termín.\n')
+  ;sc.hidden=false}
+ document.getElementById('reset').onclick=function(){inputs.forEach(function(p){p[0].value=''});calc()};
+ calc();
 })();
 
 (function(){var lb=document.getElementById('lb'),li=document.getElementById('lbi'),lc=document.getElementById('lbc');
