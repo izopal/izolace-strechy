@@ -60,7 +60,8 @@ details summary{cursor:pointer;font-weight:700}
   <a class="bk" href="app.html">‹ Головна</a>
   <h1 id="h">Відгуки</h1>
   <p class="n">Знайдені оголошення. Відмітьте потрібні й натисніть «Далі».</p>
-  <div class="top"><button class="pill p" id="bPaste" type="button">Вставити зі звіту</button><button class="pill" id="bClr" type="button">Очистити</button></div>
+  <div class="top"><button class="pill p" id="bPull" type="button">Оновити з пошти</button><button class="pill" id="bClip" type="button">Вставити з буфера</button><button class="pill" id="bPaste" type="button">Вставити текст</button><button class="pill" id="bClr" type="button">Очистити</button></div>
+  <p class="n" id="gst"></p>
   <details class="box" id="vz">
     <summary>Візитка</summary>
     <label for="f-name">Ім'я</label><input type="text" id="f-name" autocomplete="off" placeholder="Ім'я та прізвище">
@@ -70,6 +71,12 @@ details summary{cursor:pointer;font-weight:700}
     <label for="f-mail">Email</label><input type="email" id="f-mail" autocomplete="off">
     <label for="f-web">Сайт</label><input type="text" id="f-web" autocomplete="off" placeholder="https://...">
     <p class="hint">Зберігається лише в цьому телефоні.</p>
+  </details>
+  <details class="box" id="gm">
+    <summary>Підключення Gmail</summary>
+    <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
+    <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
+    <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
   </details>
   <div id="list" class="w"></div>
 </div>
@@ -151,7 +158,7 @@ $('list').addEventListener('change',function(e){
   sel[i]=e.target.checked;var c=e.target.closest('.it');if(c)c.classList.toggle('on',e.target.checked);upd();
 });
 
-var FIELDS=['f-name','f-prof','f-ico','f-tel','f-mail','f-web'];
+var FIELDS=['f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
 try{FIELDS.forEach(function(i){var v=localStorage.getItem('ohl_'+i);if(v!==null)$(i).value=v})}catch(e){}
 FIELDS.forEach(function(i){$(i).addEventListener('input',function(){try{localStorage.setItem('ohl_'+i,$(i).value)}catch(e){}})});
 function vizit(){
@@ -215,8 +222,69 @@ $('bClr').addEventListener('click',function(){
   if($('bClr').getAttribute('data-c')!=='1'){$('bClr').setAttribute('data-c','1');$('bClr').textContent='Точно очистити?';setTimeout(function(){$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити'},3000);return}
   items=[];sel={};save();$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити';render();
 });
+/* вставка з буфера */
+function gst(t){$('gst').textContent=t||''}
+function importArr(a,src){
+  var n=addAll(a);fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L');
+  gst((src||'')+(n?('Додано нових: '+n):'Нових немає, усе вже у списку'));
+}
+$('bClip').addEventListener('click',function(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){gst('Буфер недоступний. Скористайтесь «Вставити текст».');return}
+  navigator.clipboard.readText().then(function(t){
+    var a=parse(t);if(!a){gst('У буфері немає блоку «@@OHLASY … @@KONEC».');return}
+    importArr(a,'З буфера. ');
+  },function(){gst('Немає дозволу на буфер. Скористайтесь «Вставити текст».')});
+});
+
+/* Gmail: вхід Google (redirect), читання чернеток і листів з темою «Zakazky a vakance» */
+var SCOPE='https://www.googleapis.com/auth/gmail.readonly';
+function redirectUri(){return location.origin+location.pathname}
+$('ruri').textContent=redirectUri();
+function b64d(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';var bin=atob(x),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(u)}
+function unent(t){return t.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|pre)>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')}
+function bodyOf(msg){
+  var plain='',html='';
+  (function w(x){if(!x)return;var d=x.body&&x.body.data;
+    if(d&&x.mimeType==='text/plain')plain+=b64d(d)+'\n';
+    else if(d&&x.mimeType==='text/html')html+=unent(b64d(d))+'\n';
+    (x.parts||[]).forEach(w)})(msg&&msg.payload);
+  return plain.indexOf('@@OHLASY')>=0?plain:(html||plain);
+}
+function gapi(path,tok){
+  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{headers:{Authorization:'Bearer '+tok}}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+}
+function pull(tok){
+  gst('Читаю пошту…');var all=[],q='subject:Zakazky subject:vakance';
+  var pD=gapi('drafts?maxResults=10&q='+encodeURIComponent(q),tok).then(function(j){
+    return Promise.all((j.drafts||[]).map(function(d){return gapi('drafts/'+d.id+'?format=full',tok).then(function(x){return bodyOf(x.message)})}))});
+  var pM=gapi('messages?maxResults=10&q='+encodeURIComponent(q+' newer_than:14d'),tok).then(function(j){
+    return Promise.all((j.messages||[]).map(function(m){return gapi('messages/'+m.id+'?format=full',tok).then(bodyOf)}))});
+  return Promise.all([pD,pM]).then(function(r){
+    var texts=r[0].concat(r[1]),found=0;
+    texts.forEach(function(t){var a=parse(t);if(a){found++;all=all.concat(a)}});
+    if(!texts.length){gst('Чернеток чи листів із темою «Zakazky a vakance» не знайдено.');return}
+    if(!found){gst('Листи знайдено ('+texts.length+'), але блоку «@@OHLASY» у них немає.');return}
+    importArr(all,'З пошти ('+found+' лист.). ');
+  }).catch(function(e){gst('Не вдалось прочитати пошту: '+(e&&e.message||e)+'. Спробуйте ще раз або «Вставити з буфера».')});
+}
+$('bPull').addEventListener('click',function(){
+  var cid=$('f-cid').value.trim();
+  if(!cid){$('gm').open=true;gst('Спершу впишіть Google Client ID у «Підключення Gmail».');return}
+  var u='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirectUri())+'&response_type=token&scope='+encodeURIComponent(SCOPE)+'&state=ohl&include_granted_scopes=true';
+  location.href=u;
+});
+(function(){
+  var h=location.hash||'';if(h.indexOf('state=ohl')<0)return;
+  var P={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(P.access_token){window.__ohlTok=P.access_token}
+  else{window.__ohlErr=P.error||'unknown'}
+})();
+
 /* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
 load();items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();render();
+if(window.__ohlTok){var tk=window.__ohlTok;window.__ohlTok=null;pull(tk)}else if(window.__ohlErr){gst('Вхід Google скасовано або не вдався ('+window.__ohlErr+').');window.__ohlErr=null}
 })();
 </script>
 <script>(function(){var n=location.pathname.split('/').pop()||'app.html';function sv(){try{localStorage.setItem('izo_where',JSON.stringify({p:n,t:Date.now()}))}catch(e){}}addEventListener('pagehide',sv);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sv()})})()</script>
