@@ -616,10 +616,10 @@ function makeArc(items,opt){
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
 var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['gm','Опції']];
-var ACTS=[['up','Оновити'],['cl','Очистити']];
+var ACTS=[['up','Оновити']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var actTiles=ACTS.map(function(x){return mkTile('a-'+x[0],x[0],x[1])});
-var allTiles=[actTiles[0]].concat(secTiles,[actTiles[1]]),firstOpen=1,clArm=0,clT=0;
+var allTiles=[actTiles[0]].concat(secTiles),firstOpen=1,clArm=0,clT=0;
 function tileId(i){return allTiles[i].id}
 var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){
   var id=tileId(i);firstOpen=0;
