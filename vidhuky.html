@@ -152,7 +152,7 @@ function render(){
      +(it.link?'<div class="m"><a href="'+esc(it.link)+'" target="_blank" rel="noopener">Відкрити оголошення</a></div>':'')
      +'</div><button class="x" type="button" data-d="'+ix+'" aria-label="Видалити">×</button></label>';
   });
-  $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Вставити зі звіту».</div>';
+  $('list').innerHTML=h||'<div class="em">Список порожній. Скопіюйте блок зі звіту агента й натисніть «Оновити».</div>';
   upd();
 }
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n}
