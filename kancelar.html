@@ -1436,7 +1436,7 @@ async function buildInvoicePdf(o){
 /* --- Передача з конструктора (кількості без цін) --- */
 var ETN={1:'Етап 1 — основа: penetrace, перша верства',2:'Етап 2 — утеплення: EPS, клини, самоклейний пас',3:'Етап 3 — фінальна верства'};
 /* Етапи: тільки кількості й коди позицій (без цін). Ціни беруться з ціннику в сховищі. Позицію можна замінити кнопкою ⇄, вибір запам'ятовується в hoMap. */
-function autoRows(q,P){var A=q.area||0,H=P.vys||0,vert=H>=1,at=P.atika||0,atq=vert?at*H:at,atm=vert?'m²':'bm',R=[],okQ=at,osbQ=at;
+function autoRows(q,P){var A=q.area||0,H=P.vys||0,vert=H>=1,at=(P.vys!=null&&!(P.vys>0))?0:(P.atika||0),atq=vert?at*H:at,atm=vert?'m²':'bm',R=[],okQ=at,osbQ=at;
   function add(e,slot,label,mj,qty,kod,nm){if(qty>0)R.push({e:e,slot:slot,label:label,mj:mj,qty:Math.round(qty*100)/100,kod:kod,nm:nm})}
   var E=P.eps||160,epsK=E>=200?'129':'128'; /* суцільний EPS: до 200 мм – № 128 (I верства), від 200 мм – № 129; № 138 (II верства) лише для підкладних плит */
   function pod(e){add(e,'h'+e+'p','Подача матеріалу на дах','hod',P.hp,'205')}
