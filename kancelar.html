@@ -856,6 +856,7 @@ function yoyOne(Fa,Fb,Y,py,sgo){var A=yoyAgg(Fa),B=yoyAgg(Fb),keys={};Object.key
   return '<div style="font-weight:700;font-size:18px;color:var(--amber);margin-bottom:8px">'+esc(sg||'Усі роботи')+'</div>'+'<div style="font-size:26px;font-weight:700;line-height:1.1;color:'+(tch>=0?'#5fbf7a':'#e0594e')+'">'+(tch>=0?'▲ +':'▼ ')+String(tch).replace('-','−')+' %</div><div style="font-size:14px;margin:6px 0 12px">Було '+kk(tB)+' Kč, стало '+kk(tA)+' Kč'+(main?'. Найбільше вплинули '+WHY[main[0]]+' ('+sk(main[1])+' Kč)':'')+'.</div><div class="note" style="font-size:12px;margin-bottom:2px">Чому так вийшло:</div><div style="margin:0 0 6px">'+wf+'</div>'+
    '<details class="dtl"'+(all?' open':'')+'><summary>Деталі</summary>'+sec('Найбільше впало','Роботи, на яких цього року заробили менше','' === '' ? drops : drops,'#e0594e')+sec('Найбільше зросло','Роботи, на яких заробили більше, і нові','' === '' ? grows : grows,'#5fbf7a')+
    ((drops.length>5||grows.length>5)?'<button class="btn g" data-yall="1" type="button" style="margin-top:12px">'+(all?'Сховати':'Показати всі роботи')+'</button>':'')+'<p class="note" style="font-size:12px;margin-top:10px">Торкніться роботи, щоб побачити, скільки зроблено і за якою ціною.</p></details>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#fc-goal');if(!b||GUEST)return;askP('Ціль доходу на рік, Kč').then(function(v){var n=parseInt(String(v||'').replace(/\D/g,''),10);if(n>=10000){DB.nast=DB.nast||{};DB.nast.cil=n;save();render()}})});
 function fcCard(Y,inn){
   if(GUEST&&!VIEW)return '';
   var now=new Date(),cy=String(now.getFullYear()),isCur=Y===cy,cm=now.getMonth(),py=String(+Y-1),ny=String(+Y+1),MNs=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
@@ -900,7 +901,18 @@ function fcCard(Y,inn){
      {n:'Помічник',v:avgI*6*(1-hs),t:'Другий об’єкт паралельно: +1 об’єкт раз на два місяці, '+hsT+'. Підключайте, коли замовлень уже більше, ніж ви встигаєте.'}];
     Z.sort(function(a,b){return b.v-a.v});
     h+='<h3 style="margin:16px 0 6px;font-size:16px">На чому зробити акцент</h3>'+Z.map(function(z,i){return '<div style="margin:8px 0;padding:9px 11px;border-radius:12px;background:rgba(0,8,24,.32)'+(i===0?';border:1px solid rgba(232,137,28,.55)':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:15px">'+z.n+'</b><b style="color:var(--amber);white-space:nowrap">+≈ '+kk(z.v)+' Kč/рік</b></div><div class="note" style="font-size:13px;margin-top:3px;line-height:1.35">'+z.t+'</div></div>'}).join('')+
-     '<p class="note" style="font-size:12px;margin:4px 0 0">Це сценарії для порівняння, не обіцянка. Реально вийде менше чи більше залежно від ринку.</p>'}
+     '<p class="note" style="font-size:12px;margin:4px 0 0">Це сценарії для порівняння, не обіцянка. Реально вийде менше чи більше залежно від ринку.</p>';
+    var G=(DB.nast&&DB.nast.cil)||2000000,gap=G-mid,vz={};Z.forEach(function(z){vz[z.n]=z.v});
+    h+='<h3 style="margin:16px 0 6px;font-size:16px">Шлях до '+kk(G)+' Kč</h3>';
+    if(gap<=0){h+='<p style="margin:7px 0;font-size:15px;line-height:1.4">Прогноз уже вище цілі на ≈ '+kk(-gap)+' Kč. Головне не втратити темп і оплати.</p>'}
+    else{var steps=[['Ціна +5 %',vz['Ціна']],['Реклама, +4 об’єкти',vz['Реклама']],['Помічник, +1 об’єкт раз на два місяці',vz['Помічник']]],cum=mid,rows='';
+      steps.forEach(function(st){cum+=st[1];rows+='<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:5px 0"><span>'+st[0]+'</span><b style="white-space:nowrap">разом ≈ '+kk(cum)+' Kč</b></div>'});
+      var rem=G-cum,perObj=avgI*(1-hs),nObj=mid/avgI;
+      h+='<p style="margin:7px 0;font-size:15px;line-height:1.4">До цілі бракує ≈ <b style="color:var(--amber)">'+kk(gap)+' Kč</b> ('+Math.round(gap/mid*100)+' % до прогнозу). Накопичуйте кроки по черзі:</p><div style="padding:9px 11px;border-radius:12px;background:rgba(0,8,24,.32)">'+rows+'</div>';
+      if(rem>0&&perObj>0){var more=Math.ceil(rem/perObj);h+='<p style="margin:8px 0;font-size:15px;line-height:1.4">Усіх трьох кроків ще замало: бракує ≈ '+kk(rem)+' Kč. Це ще ≈ '+more+' об’єктів на рік (по '+Math.ceil(more/12)+' на місяць) або більша середня фактура.</p>'}
+      else h+='<p style="margin:8px 0;font-size:15px;line-height:1.4">Усі три кроки разом доводять до цілі.</p>';
+      h+='<p class="note" style="font-size:13px;margin:4px 0 0;line-height:1.35">Зараз ≈ '+Math.round(nObj)+' об’єктів на рік при середній фактурі '+kk(avgI)+' Kč. Для '+kk(G)+' Kč це ≈ '+Math.round(G/avgI)+' об’єктів при такій самій фактурі.</p>'}
+    h+=(GUEST?'':'<button class="btn g s" id="fc-goal" type="button" style="margin-top:8px">Змінити ціль</button>')}
   return h+'</div>'}
 function yoyCard(Fa,Fb,Y,py,fc){var GP=yoyOne(Fa,Fb,Y,py,'?');if(typeof GP==='string')return GP+(fc?'<div class="card">'+fc+'</div>':'');var L=[''].concat(GRP.concat(['Інше']).filter(function(g){return GP.indexOf(g)>=0}));
   return '<div class="card"><h3 style="margin-top:0">Краще чи гірше, ніж торік?</h3><p class="note" style="margin:0 0 10px">'+Y+' проти '+py+' за той самий період по рахунках з розписом робіт.'+(L.length>1||fc?' Гортайте вбік: категорії, а в кінці прогноз.':'')+'</p>'+swp(L.map(function(g){return yoyOne(Fa,Fb,Y,py,g)}).concat(fc?[fc]:[])).replace('<div class="sw">','<div class="sw" id="yoy-sw">')+'</div>'}
