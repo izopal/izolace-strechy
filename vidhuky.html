@@ -58,15 +58,14 @@ h4{margin:12px 0 4px;font-size:12.5px;color:var(--mut);text-transform:uppercase;
 .em{color:var(--mut);text-align:center;padding:26px 8px}
 details summary{cursor:pointer;font-weight:700}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
-.sw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:2px 0 6px;scrollbar-width:none;width:100%}
+.sw{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:2px 0 6px;scrollbar-width:none;width:100%}
 .sw::-webkit-scrollbar{display:none}
-.sw>.box{flex:0 0 90%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.sw.one>.box{flex-basis:100%}
+.sw>.box{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .dots{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-size:14px;font-weight:600}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--ln);display:inline-block}
 .dots i.on{background:var(--blu);width:22px;border-radius:6px}
 .dots span{margin-left:6px}
-.sw .box textarea{min-height:76px}.sw .box textarea.big{min-height:130px}
+.sw .box textarea{min-height:0;resize:none;overflow:hidden;display:block}
 
 </style>
 </head>
@@ -201,6 +200,12 @@ function links(id,it){
   if(a){a.href='sms:'+it.phone+'&body='+encodeURIComponent(s)}
   if(e){e.href='mailto:'+it.email+'?subject='+encodeURIComponent(sb)+'&body='+encodeURIComponent(b)}
 }
+function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'}
+function curIdx(){var o=$('out'),c=o.firstElementChild;if(!c)return 0;var i=Math.round(o.scrollLeft/(c.offsetWidth+12));if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=o.children.length-1;return Math.max(0,Math.min(o.children.length-1,i))}
+function fit(){var o=$('out'),c=o.children[curIdx()];if(c)o.style.height=(c.offsetHeight+6)+'px'}
+function growAll(){var o=$('out');o.style.height='auto';Array.prototype.forEach.call(o.querySelectorAll('textarea'),grow);fit()}
+window.addEventListener('resize',function(){if(!$('M').hidden)growAll()});
+$('out').addEventListener('input',function(e){if(e.target&&e.target.tagName==='TEXTAREA'){grow(e.target);fit()}});
 function dots(i){
   var o=$('out'),n=o.children.length,d=$('dots');
   d.hidden=n<2;if(n<2)return;
@@ -208,10 +213,8 @@ function dots(i){
   d.innerHTML=h+'<span>'+(i+1)+' / '+n+'</span>';
 }
 $('out').addEventListener('scroll',function(){
-  var o=$('out'),c=o.firstElementChild;if(!c)return;
-  var w=c.offsetWidth+12,i=Math.round(o.scrollLeft/w);
-  if(o.scrollLeft+o.clientWidth>=o.scrollWidth-4)i=o.children.length-1;
-  dots(Math.max(0,Math.min(o.children.length-1,i)));
+  if(!$('out').firstElementChild)return;
+  var i=curIdx();dots(i);fit();
 });
 $('next').addEventListener('click',function(){
   var h='',ids=[];
@@ -220,8 +223,8 @@ $('next').addEventListener('click',function(){
     h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
      +'<h4>SMS</h4><textarea id="s-'+ix+'">'+esc(m.sms)+'</textarea>'
      +'<div class="rw">'+(it.phone?'<a class="g2 s" id="a-s-'+ix+'" href="#">Відкрити SMS на '+esc(it.phone)+'</a>':'<span class="m">Телефону в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="s-'+ix+'">Копіювати</button><span class="ok" id="k-s-'+ix+'"></span></div>'
-     +'<h4>Email: тема</h4><input type="text" id="u-'+ix+'" value="'+esc(m.subj)+'">'
-     +'<h4>Email: текст</h4><textarea class="big" id="e-'+ix+'">'+esc(m.body)+'</textarea>'
+     +'<h4>Email: тема</h4><textarea id="u-'+ix+'">'+esc(m.subj)+'</textarea>'
+     +'<h4>Email: текст</h4><textarea id="e-'+ix+'">'+esc(m.body)+'</textarea>'
      +'<div class="rw">'+(it.email?'<a class="g2 s" id="a-e-'+ix+'" href="#">Відкрити лист до '+esc(it.email)+'</a>':'<span class="m">Email в оголошенні немає</span>')+'<button class="g2" type="button" data-copy="e-'+ix+'">Копіювати текст</button><span class="ok" id="k-e-'+ix+'"></span></div>'
      +'</div>';
   });
@@ -230,7 +233,7 @@ $('next').addEventListener('click',function(){
     var ix=p[0],it=p[1];links(ix,it);
     ['s-','u-','e-'].forEach(function(px){var el=$(px+ix);if(el)el.addEventListener('input',function(){links(ix,it)})});
   });
-  show('M');
+  show('M');growAll();requestAnimationFrame(growAll);setTimeout(growAll,250);
 });
 $('out').addEventListener('click',function(e){
   var id=e.target&&e.target.getAttribute&&e.target.getAttribute('data-copy');if(!id)return;
