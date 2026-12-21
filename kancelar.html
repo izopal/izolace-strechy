@@ -266,7 +266,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},3200)}
 function num(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:null}
 function gpct(n){var v=(n||0)/GB*100,a=Math.abs(v),r=a<10?Math.round(v*10)/10:Math.round(v);return String(r).replace('-','−').replace('.',',')+' %'}
-function money(n){if(GUEST&&GB)return gpct(n);n=Math.round((n||0)*100)/100;var neg=n<0;n=Math.abs(n);var p=n.toFixed(2).split('.'),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');return (neg?'−':'')+i+(p[1]!=='00'?','+p[1]:'')+'\u00a0Kč'}
+function money(n){if(GUEST&&GB)return gpct(n);n=Math.round(n||0);var neg=n<0;n=Math.abs(n);var i=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');return (neg?'−':'')+i+'\u00a0Kč'}
 function qf(r){var n=r.mn;if(n==null||n==='')return '';n=+n;var ks=!r.mj||/^(ks|kus|шт)$/i.test(String(r.mj).trim());return ks&&n===Math.round(n)?String(n):(Math.round(n*100)/100).toFixed(2).replace('.',',')}
 function z2(n){return (n<10?'0':'')+n}
 function today(){var d=new Date();return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate())}
@@ -384,7 +384,7 @@ function saldo(jm){var s=0;DB.pom.zaznamy.forEach(function(z){if(z.jmeno===jm)s+
 function lastRate(jm){var z=DB.pom.zaznamy.filter(function(x){return x.jmeno===jm&&x.hod>0&&x.napoc>0}).sort(function(a,b){return a.datum<b.datum?1:-1})[0];return z?Math.round((z.napoc-(z.bonus>50?z.bonus:0))/z.hod):250}
 function ibanFromAccount(acc){var m=String(acc||'').replace(/\s/g,'').match(/^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/);if(!m)return '';
   var bban=m[3]+('000000'+(m[1]||'')).slice(-6)+('0000000000'+m[2]).slice(-10),s=bban+'123500',r=0;for(var i=0;i<s.length;i++)r=(r*10+ +s[i])%97;return 'CZ'+z2(98-r)+bban}
-function dphInfo(mode,base,zal){var vat=mode==='21 % DPH'?Math.round(base*0.21*100)/100:0,total=Math.round((base+vat-(zal||0))*100)/100;return {vat:vat,total:total,base:base}}
+function dphInfo(mode,base,zal){base=Math.round(base);var vat=mode==='21 % DPH'?Math.round(base*0.21):0,total=Math.round(base+vat-(zal||0));return {vat:vat,total:total,base:base}}
 /* ---------- uživatelské rozhraní ---------- */
 var TABS_ALL=[['kalk','Калькулятор'],['fakt','Фактура'],['arch','Архів'],['pom','Помічники'],['ana','Аналітика'],['cen','Ціни'],['fir','Фірми'],['dat','Дані']],TABS=TABS_ALL;
 var REBUILD=function(){};var V={swap:null,pomM:null,pomD:null,arch:{rok:'',odb:'',st:'',od:'',do:'',sel:{}},cenQ:'',kalkQ:'',kalkTyp:'',faktDraft:null};
@@ -507,7 +507,7 @@ function rFakt(m){var D=V.faktDraft||(V.faktDraft=newDraft()),dods=dodavatele();
    (D.man?'':'<label class="chk"><input id="f-sum" type="checkbox"'+(D.sum!==false?' checked':'')+'> У фактурі один рядок «Za provedené stavební práce», розпис робіт окремим PDF</label>')+'</div></div>'+
    (D.man?'<div class="card"><h3 style="margin-top:0">Позиція вручну</h3><div class="g2"><label>Текст<input id="f-mt" value="'+esc(D.man.popis)+'"></label><label>Сума без DPH, Kč<input id="f-mc" type="number" inputmode="decimal" value="'+(D.man.cena||'')+'"></label></div><p class="note">Або зберіть позиції в «Калькуляторі» й натисніть «У фактуру».</p></div>':'<div class="card"><div class="note">Позиції з калькулятора ('+DB.kalk.radky.length+'). <a href="#" id="f-man" style="color:var(--amber)">Замінити однією сумою</a></div></div>')+
    '<div class="card"><div class="row"><div class="sp"><div class="note">До сплати</div><div class="tot" id="f-tot"></div><div class="note" id="f-det"></div></div></div><div class="row" style="margin-top:12px"><button class="btn" id="f-pdf" type="button">PDF</button><button class="btn" id="f-snd" type="button">Надіслати</button><button class="btn g" id="f-sv" type="button">Зберегти в архів</button><button class="btn g" id="f-new" type="button">Нова</button></div><p class="note" id="f-msg" style="margin-top:8px"></p></div>';
-  var upd=function(){var L=faktLines(D),b=L.reduce(function(a,x){return a+x.celkem},0),r=dphInfo(D.dph,b,D.zal);$('f-tot').textContent=money(r.total);$('f-det').textContent='база '+money(b)+(r.vat?' · DPH '+money(r.vat):'')+(D.zal?' · аванс −'+money(D.zal):'')};
+  var upd=function(){var L=faktLines(D),b=Math.round(L.reduce(function(a,x){return a+x.celkem},0)),r=dphInfo(D.dph,b,D.zal);$('f-tot').textContent=money(r.total);$('f-det').textContent='база '+money(b)+(r.vat?' · DPH '+money(r.vat):'')+(D.zal?' · аванс −'+money(D.zal):'')};
   var bind=function(id,key,conv,ev){var e=$(id);if(!e)return;e.addEventListener(ev||'input',function(){D[key]=conv?conv(this.value):this.value;if(key==='odb'||key==='datum'){var f=firmaBy(D.odb);D.cislo=nextNumber(f,D.datum);$('f-n').value=D.cislo}upd()})};
   bind('f-d','dod',Number,'change');bind('f-o','odb',null,'change');bind('f-n','cislo');bind('f-dt','datum',null,'change');bind('f-sp','spl',function(v){return num(v)||0});bind('f-pl','platba',null,'change');if($('f-pl'))$('f-pl').addEventListener('change',function(){DB.kalk.platba=D.platba;save();rFakt(m)});bind('f-uhr','uhr',null,'change');if($('f-sum'))$('f-sum').addEventListener('change',function(){D.sum=this.checked;upd()});bind('f-dph','dph',null,'change');bind('f-ks','ks');bind('f-z','zal',function(v){return num(v)||0});bind('f-a','akce');
   if(D.man){$('f-mt').oninput=function(){D.man.popis=this.value;upd()};$('f-mc').oninput=function(){D.man.cena=num(this.value)||0;upd()}}
@@ -518,7 +518,7 @@ function rFakt(m){var D=V.faktDraft||(V.faktDraft=newDraft()),dods=dodavatele();
     DB.kalk.radky=(f.soupis||f.radky||[]).filter(function(r){return !r.adj}).map(function(r){return {id:uid(),kod:'',popis:r.popis,mj:r.mj,mn:r.mn,cena:r.cena,celkem:r.celkem}});DB.kalk.sleva=0;DB.kalk.prirazka=0;
     V.faktDraft={dod:di<0?0:di,odb:fi?fi.id:'',datum:f.datum,spl:DB.nast.splatnost,platba:f.platba||'Převodem',dph:f.dph||'Neplátce DPH',ks:DB.nast.ks,zal:f.zaloha||0,cislo:f.cislo,akce:f.akce||'',man:(f.radky&&f.radky.length)?null:{popis:'Za provedené stavební práce',cena:f.castka||0},id2:f.id};save();go('fakt')};
   $('f-new').onclick=function(){V.faktDraft=null;rFakt(m)};upd()}
-function faktObj(D){var f=firmaBy(D.odb),dod=DB.firmy[D.dod],L=faktLines(D),b=L.reduce(function(a,x){return a+x.celkem},0),r=dphInfo(D.dph,b,D.zal);
+function faktObj(D){var f=firmaBy(D.odb),dod=DB.firmy[D.dod],L=faktLines(D),b=Math.round(L.reduce(function(a,x){return a+x.celkem},0)),r=dphInfo(D.dph,b,D.zal);
   var one=(!D.man&&D.sum!==false&&L.length)?[{popis:'Za provedené stavební práce'+(D.akce?' na akci '+D.akce:''),mj:'ks',mn:1,cena:b,celkem:b}]:null;
   return {dod:dod,odb:f,cislo:String(D.cislo),datum:D.datum,splat:addDays(D.datum,D.spl||0),spl:D.spl,platba:D.platba,uhr:D.uhr||today(),dph:D.dph,ks:D.ks,zal:D.zal||0,akce:D.akce,radky:one||L,soupis:one?L:null,base:b,vat:r.vat,total:r.total}}
 function saveFaktura(D){var f=firmaBy(D.odb);if(!f){toast('Виберіть замовника');return false}var o=faktObj(D);
@@ -1024,8 +1024,8 @@ function rArch(m){var A=V.arch,roky=[];DB.faktury.forEach(function(f){var y=Stri
     $('m-x').onclick=closeModal;$('m-ok').onclick=async function(){var v=$('ao-n').value.trim();if(!v){toast('Вкажіть замовника');return}if(!P.length&&!await askC('Змінити замовника в усіх '+T.length+' фактурах зі списку на «'+v+'»?','Змінити'))return;T.forEach(function(f){f.odb=v});save();closeModal();toast('Змінено: '+T.length);A.odb='';render()}};
   $('a-l').onclick=function(e){var it=e.target.closest('.ai');if(!it)return;if(e.target.closest('.ck')){var c=it.querySelector('.a-c');if(e.target!==c)c.checked=!c.checked;if(c.checked)A.sel[c.dataset.id]=true;else delete A.sel[c.dataset.id];upd();return}fakDetail(it.dataset.id)}}
 function arcObj(f){var fi=DB.firmy.filter(function(x){return x.nazev===f.odb&&!x.dodavatel})[0],di=DB.firmy.findIndex(function(x){return x.dodavatel&&x.ozn===f.dod});if(di<0)di=DB.nast.dod||0;
-  var o={kopie:!!f.import,dod:DB.firmy[di],odb:fi||{nazev:f.odb},cislo:String(f.cislo),datum:f.datum,splat:f.splatnost,spl:0,platba:f.platba||'Převodem',uhr:f.zaplaceno||f.datum,dph:f.dph||'Neplátce DPH',ks:DB.nast.ks,zal:f.zaloha||0,akce:f.akce,radky:f.radky,soupis:f.soupis||null,base:f.castka,vat:0,total:f.castka-(f.zaloha||0)};
-  if(o.dph==='21 % DPH'){o.vat=Math.round(o.base*21)/100;o.total=o.base+o.vat-o.zal}return o}
+  var o={kopie:!!f.import,dod:DB.firmy[di],odb:fi||{nazev:f.odb},cislo:String(f.cislo),datum:f.datum,splat:f.splatnost,spl:0,platba:f.platba||'Převodem',uhr:f.zaplaceno||f.datum,dph:f.dph||'Neplátce DPH',ks:DB.nast.ks,zal:f.zaloha||0,akce:f.akce,radky:f.radky,soupis:f.soupis||null,base:Math.round(f.castka),vat:0,total:Math.round(f.castka-(f.zaloha||0))};
+  if(o.dph==='21 % DPH'){o.vat=Math.round(o.base*.21);o.total=Math.round(o.base+o.vat-o.zal)}return o}
 function arcSend(list){
   if(!list.length){toast('Познач фактури галочками');return}
   var ok=list.filter(function(f){return f.radky&&f.radky.length}),skip=list.length-ok.length,hasS=ok.some(function(f){return f.soupis});
