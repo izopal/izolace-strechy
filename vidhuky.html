@@ -353,8 +353,11 @@ function ldots(i){var n=items.length,d=$('ldots');d.hidden=n<2;if(n<2)return;var
 function lrefresh0(){
   var o=$('list');if($('L').hidden||$('pn-list').hidden)return;o.style.maxHeight='none';o.style.height='auto';
   var rows=o.children;if(!rows.length||rows[0].className.indexOf('row')<0)return;
-  var top=o.getBoundingClientRect().top,avail=(window.innerHeight||700)-top-(selm?0:(parseInt(getComputedStyle(document.body).paddingBottom,10)||0))-(selm?84:(($('nx2').hidden)?0:64))-8;
-  var sum=0,k=0,i,gap=10;
+  var top=o.getBoundingClientRect().top,vh=window.innerHeight||700,dk=$('dock'),dtop=(dk&&dk.offsetParent!==null)?dk.getBoundingClientRect().top:vh-100;
+  var full=selm?(vh-top-84-8):(dtop-top-8),avail=full,sum=0,k=0,i,gap=10,tot=0;
+  for(i=0;i<rows.length;i++)tot+=rows[i].offsetHeight+(i?gap:0);
+  if(tot>full)avail=full-(selm?0:74);
+  sum=0;
   for(i=0;i<rows.length;i++){var h=rows[i].offsetHeight;if(sum+h>avail&&i>0)break;sum+=h+(i?gap:0);k=i+1}
   if(k<rows.length){o.style.height=sum+'px'}
 }
