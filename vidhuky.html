@@ -265,7 +265,7 @@ var items=[],sel={},fresh={},chk={},selm=false,xo={};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function load(){try{items=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){items=[]}
-  try{var seen={},ch=0;items=items.filter(function(x){if(x.link){var su=safeUrl(x.link);if(su&&su.href!==x.link){if(x.k===x.link)x.k=su.href;x.link=su.href;ch=1}}if(seen[x.k])return false;seen[x.k]=1;return true});if(ch)localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+  try{var seen={},dm={},ch=0;items=items.filter(function(x){if(x.link){var su=safeUrl(x.link);if(su&&su.href!==x.link){if(x.k===x.link)x.k=su.href;x.link=su.href;ch=1}}if(seen[x.k])return false;seen[x.k]=1;var d=dkey(x);if(d){if(dm[d]){addAlt(dm[d],x);ch=1;return false}dm[d]=x}return true});if(ch)localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 var TRUST=['pracomat.cz','jobs.cz','prace.cz','indeed.com','indeed.cz','profesia.cz','jenprace.cz','bazos.cz','nen.nipez.cz','vvz.nipez.cz','ceskestavby.cz','nejremeslnici.cz','poptavej.cz','firmy.cz','zivefirmy.cz','e-poptavka.cz','volnamista.cz','ted.europa.eu'];
 function unwrap(u){u=String(u||'').trim();try{var x=new URL(u);if(/^(www\.)?google\.[a-z.]+$/i.test(x.hostname)&&x.pathname==='/url'){var q=x.searchParams.get('q')||x.searchParams.get('url');if(q)return q}}catch(e){}return u}
@@ -278,6 +278,9 @@ function safeUrl(u){u=unwrap(u);var x;try{x=new URL(u)}catch(e){return null}
   var ok=TRUST.some(function(d){return h===d||h.slice(-d.length-1)==='.'+d});
   return {href:x.href,host:h.replace(/^www\./,''),ok:ok}}
 function okUrl(u){return !!safeUrl(u)}
+function nrm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(s\.?r\.?o|a\.?s|spol|k\.?s|v\.?o\.?s)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim()}
+function dkey(x){var f=nrm(x.firm),t=nrm(x.title);if(!f||!t||f.length<3)return '';return f+'|'+t}
+function addAlt(a,b){var su=b.link?safeUrl(b.link):null;if(!su||(a.link&&su.href===a.link))return;a.alt=a.alt||[];if(a.alt.length<4&&a.alt.indexOf(su.href)<0)a.alt.push(su.href);if(b.desc&&!a.desc)a.desc=b.desc;if(b.phone&&!a.phone)a.phone=b.phone;if(b.email&&!a.email)a.email=b.email}
 function clean(o){
   if(!o||typeof o!=='object')return null;
   var t=({job:1,tender:1,order:1})[o.t]?o.t:'order';
@@ -288,8 +291,8 @@ function clean(o){
   return r;
 }
 function addAll(arr){
-  var n=0,have={};items.forEach(function(x){have[x.k]=1});
-  arr.forEach(function(o){var c=clean(o);if(!c)return;if(have[c.k]){if(c.desc)items.forEach(function(x){if(x.k===c.k&&!x.desc)x.desc=c.desc});return}have[c.k]=1;c.n=1;c.at=Date.now();items.unshift(c);n++});
+  var n=0,have={},dm={};items.forEach(function(x){have[x.k]=1;var d=dkey(x);if(d&&!dm[d])dm[d]=x});
+  arr.forEach(function(o){var c=clean(o);if(!c)return;var d=dkey(c);if(!have[c.k]&&d&&dm[d]){addAlt(dm[d],c);return}if(have[c.k]){if(c.desc)items.forEach(function(x){if(x.k===c.k&&!x.desc)x.desc=c.desc});return}have[c.k]=1;if(d)dm[d]=c;c.n=1;c.at=Date.now();items.unshift(c);n++});
   save();return n;
 }
 function parse(txt){
@@ -315,7 +318,7 @@ function render(){
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
      +'<div class="dsw"><div class="ds">'+(it.desc?esc(it.desc):'<span class="no">Опису ще немає. З’явиться в новому звіті.</span>')+'</div></div>'
      +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
-     +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span></div>'})()
+     +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span>'+(it.alt&&it.alt.length?' <span class="hs">· також: '+it.alt.map(function(u){var a=safeUrl(u);return a?'<a href="'+esc(a.href)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(a.host)+'</a>':''}).filter(Boolean).join(', ')+'</span>':'')+'</div>'})()
      +'</div></div></div>';
   });
   $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Оновити» у меню внизу.</div>';
