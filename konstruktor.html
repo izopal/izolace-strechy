@@ -2049,7 +2049,7 @@ function mpDraw(){if(MP.rq){cancelAnimationFrame(MP.rq);MP.rq=0}var c=$('mc'),r=
     if(NB<200&&!lq){g.lineWidth=.6/sc;g.strokeStyle='rgba(10,60,30,.3)';for(q=0;q<6;q++)if(W[q])g.stroke(W[q])}
     g.fillStyle='#c4e6c6';g.fill(rp);g.strokeStyle='#6fae7c';g.lineWidth=1/sc;g.stroke(rp);g.globalAlpha=1}
   if(soft){  order.forEach(function(i){var B=BL[i],k=mpK(B);if(k<=0)return;g.globalAlpha=k;var hv=Math.min(B.h,24)*k3*k+2,ox=.1*hv,oy=.07*hv,lf=.65*hv/(H-hv),rx=(B.c[0]-vx)*lf,ry=(B.c[1]-vy)*lf;WT(ox*cs+oy*sn+rx,-ox*sn+oy*cs+ry,1);g.fillStyle='rgba(8,64,32,.22)';
-      var bpp=B.pp||(B.pp=mpPP(B.p,1.5));if(blur){g.save();g.lineJoin='round';g.strokeStyle='rgba(8,64,32,.14)';g.lineWidth=Math.min(14,2+hv*.5)*sc/2;g.stroke(bpp);g.restore()}g.fill(bpp)});
+      if(blur){g.shadowColor='rgba(8,64,32,.3)';g.shadowBlur=Math.min(14,2+hv*.5)*sc/4}g.fill(B.pp||(B.pp=mpPP(B.p,1.5)));if(blur){g.shadowColor='transparent';g.shadowBlur=0}});
     g.globalAlpha=1;order.forEach(function(i){var B=BL[i],k=mpK(B);if(k>0)one(B,k,B===SB)})}
   else{var items=[],GS=k3?30:1e9;order.forEach(function(i){var B=BL[i];if(B===SB)return;var k=mpK(B);if(k<=0)return;items.push([B,k]);if(items.length>=GS){grp(items);items=[]}});if(items.length)grp(items);
     if(SB&&BL.indexOf(SB)>=0){var ks=mpK(SB);if(ks>0)one(SB,ks,true)}}
@@ -2612,7 +2612,8 @@ GPS.K_HOLD=[['Drž telefon a jdi!','Тримай телефон і йди!']];
 GPS.K_IDLE=[['Pojď, jdeme dál!','Ходімо далі!'],['Hop, hop, jdeme!','Гоп-гоп, ходімо!'],['Kde je další roh?','Де наступний кут?'],['Já čekám na tebe.','Я чекаю на тебе.']];
 GPS.K_SENS=[['Zavolej dospělého!','Поклич дорослого!']];
 GPS.K_NOCOMP=[['Jdeme rovně!','Йдемо прямо!']];
-function gSpeak(tx){if(!GM.voice||!tx)return;try{var S=window.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance==='undefined')return;var u=new SpeechSynthesisUtterance(String(tx));u.lang=lang==='ua'?'uk-UA':'cs-CZ';u.rate=.95;u.pitch=G.skin==='dragon'?.7:G.skin==='girl'?1.4:G.skin==='boy'?1.15:.9;S.cancel();S.speak(u)}catch(e){}}
+function gVoice(S,L){try{var k='_v'+L;if(gVoice[k])return gVoice[k];var a=S.getVoices()||[],p=L.slice(0,2),c=a.filter(function(v){return v.lang&&v.lang.replace('_','-').toLowerCase().indexOf(p)===0});if(!c.length)return null;function sc(v){var n=(v.name||'').toLowerCase(),r=0;if(/premium|enhanced|neural|natural|siri|online|google/.test(n))r+=5;if(v.localService)r+=1;if(/compact|eloquence|espeak/.test(n))r-=5;if(v.lang.replace('_','-').toLowerCase()===L.toLowerCase())r+=2;return r}c.sort(function(x,y){return sc(y)-sc(x)});return gVoice[k]=c[0]}catch(e){return null}}
+function gSpeak(tx){if(!GM.voice||!tx)return;try{var S=window.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance==='undefined')return;var u=new SpeechSynthesisUtterance(String(tx));var L=lang==='ua'?'uk-UA':'cs-CZ';u.lang=L;var v=gVoice(S,L);if(v)u.voice=v;u.rate=1;u.pitch=G.skin==='dragon'?.85:G.skin==='girl'?1.1:1;S.cancel();S.speak(u)}catch(e){}}
 function gTone(seq){try{if(gLg('izo_snd')==='0')return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!GAC)GAC=new C();if(GAC.state==='suspended')GAC.resume();var t=GAC.currentTime;seq.forEach(function(f,i){var o=GAC.createOscillator(),g=GAC.createGain(),s=t+i*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.07,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.34);o.connect(g);g.connect(GAC.destination);o.start(s);o.stop(s+.36)})}catch(e){}}
 function gVib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function gMReset(){GM.cs=0;GM.as=0;GM.credit=0;GM.fly=[];GM.conf=[];GM.bt=-9;GM.pdone=false;GM.wasDone=false;GM.err='';GM.ph='';GM.grow=1}
