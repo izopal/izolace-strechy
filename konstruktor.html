@@ -57,6 +57,12 @@ canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height
 .chk[hidden]{display:none}
 .size input[type=range]{width:min(34vw,150px);accent-color:var(--amber)}
 .size output{min-width:3.4em;font-variant-numeric:tabular-nums;font-weight:700}
+.mp{position:absolute;inset:0;z-index:9;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.mp[hidden]{display:none}
+.mp .mh{display:flex;gap:8px;padding:10px;align-items:center}.mp input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:0 12px;font:500 16px system-ui,sans-serif}
+.mp button{height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.mp button.go{background:var(--amber);color:#1b2a20}.mp button:disabled{opacity:.4}
+.mp .mcw{position:relative;min-height:0;overflow:hidden}.mp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}.mp .mf{padding:10px 12px;display:flex;gap:10px;align-items:center}.mp .mf span{flex:1;font:500 13px/1.3 system-ui,sans-serif;color:var(--muted)}
+.wk{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(14px,env(safe-area-inset-bottom,0px));font:600 15px/1.3 system-ui,sans-serif;color:#fff}.wk[hidden]{display:none}
+.wk .wt{align-self:center;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:12px;text-align:center;max-width:94%}.wk .wb{display:flex;gap:8px;pointer-events:auto}.wk .wb button[hidden]{display:none}.wk .wc{pointer-events:auto;align-self:center;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px}.wk .wc[hidden]{display:none}.wk .wc input{width:80px;height:40px;border-radius:8px;border:0;font:600 16px system-ui,sans-serif;padding:0 8px}.wk button{flex:1;height:54px;border-radius:14px;border:0;background:rgba(0,0,0,.65);color:#fff;font:700 16px system-ui,sans-serif}.wk button.go{background:#e8891c;color:#1b1b1b}
 .toast{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 86px + 76px);transform:translateX(-50%);z-index:6;max-width:min(92%,520px);padding:9px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--shadow);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}
 .toast b{color:var(--amber)}
@@ -225,6 +231,12 @@ html.dopen body{background:transparent}
 
   <div class="size" id="size" hidden><span id="bsl"></span><input id="bs" type="range" min="1" max="8" step="1" value="2" aria-label="Velikost štětce"><output id="bso">2 m</output><label class="chk" id="autow"><input type="checkbox" id="auto" checked><span id="autol"></span></label><div class="tip" id="autotip" hidden></div></div>
   <div class="zoom"><button class="zb" id="zo" type="button" aria-label="Oddálit"></button><button class="zb" id="zi" type="button" aria-label="Přiblížit"></button></div>
+  <div class="mp" id="mp" hidden>
+    <div class="mh"><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button></div>
+    <div class="mcw"><canvas id="mc"></canvas></div>
+    <div class="mf"><span id="mst"></span><button id="mtake" class="go" type="button" disabled>Vzít</button></div>
+  </div>
+  <div class="wk" id="wk" hidden><div class="wt" id="wkt"></div><div class="wc" id="wkc" hidden><input id="wkm" type="number" inputmode="decimal" value="10" min="1" step="0.5"><span>m</span></div><div class="wb"><button id="wkb" type="button">↶</button><button id="wkl" type="button">⟲ 90°</button><button id="wkr" type="button">⟳ 90°</button><button id="wkp" class="go" type="button">Bod</button><button id="wkd" class="go" type="button">Hotovo</button><button id="wkx" type="button">✕</button></div></div>
   <div class="toast" id="toast" role="status"></div>
 
   <div class="card" id="dims" hidden>
@@ -300,13 +312,15 @@ var P={
  undo:'<path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62C8.76 11.2 10.55 10.5 12.5 10.5c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>',
  sum:'<path d="M4 5h16v2H4zM4 11h16v2H4zM4 17h10v2H4z"/>',
  ruler:'<path fill-rule="evenodd" d="M2 7h20v10H2zm2 2v6h16V9z"/><path d="M6 9h2v3H6zm4 0h2v2h-2zm4 0h2v3h-2z"/>',
+ pin:'<path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
+ walk:'<path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 18 14v-2c-1.6 0-2.9-.8-3.7-2l-1-1.6C12.9 7.7 12.4 7.5 12 7.5c-.3 0-.6.1-.9.1L6 9.7V14h2v-3.3z"/>',
  auto:'<path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9zM18 3l.9 2.6L21.5 6.5l-2.6.9L18 10l-.9-2.6L14.5 6.5l2.6-.9zM18 14l.9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9z"/>'
 };
 function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>'}
 function $(id){return document.getElementById(id)}
 
 var T={
- cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Objekt / adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat PDF',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na msakal85@icloud.com nebo na +420 607 943 346.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',
+ cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Objekt / adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat PDF',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na msakal85@icloud.com nebo na +420 607 943 346.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',map:'Z mapy',walk:'Obejít',
   brush:'Štětec',rect:'Obdélník',curve:'Oblouk',h_curve:'<b>Nakreslete obrys jedním tahem prstu</b>. Stránka ho uzavře, zaoblí a vyplní střechu. Okrajová pole se ořežou podle křivky.',sides:'Strany',erase:'Guma',drain:'Vpust',pan:'Posun',undo:'Zpět',more:'Akce',
   real:'Skutečné míry',proj:'Projekty',acopen:'Otevřít',tokn:'Do Kanceláře: kalkulace',acsave:'Uložit',svh:'Uložit',svpdf:'PDF do souboru',svprj:'Projekt do telefonu',under:'Podklad',auto:'Auto vpusti',water:'Voda',thk:'Tloušťka',wok:'Odtok v pořádku · nejmenší sklon {s} %',wbad:'{n} polí, kde voda stojí',wtoast:'Modré kapky ukazují, kudy poteče voda po klínech.',dims:'Rozměry',sumb:'Souhrn',clr:'Smazat vše',fit:'Střed',
   width:'Šířka (m)',length:'Délka (m)',mk:'Vytvořit obdélník',bsize:'Štětec',segw:'Šířka úseku',autot:'Vyplnit a vyrovnat tvar',filled:'Tvar uzavřen, vyplněn a vyrovnán',
@@ -328,7 +342,7 @@ var T={
   s4:'Za pásem {last} začíná znovu klín I, pod něj se přidá podkladní deska {p} mm (u {n} polí). Součet je plynulý, žádná jáma nevzniká.',
   s8:'Diagonální pole: úžlabí {n}, hřeben {r}. Klín se řeže po úhlopříčce na dva trojúhelníky, každé pole potřebuje 2. V úžlabí se použije trojúhelník s tenkou špičkou u vpusti (např. u klínu I 50-50-20), v hřebeni trojúhelník opačný (např. u klínu III 80-80-110). Zbytek jednoho je přesně to, co potřebuje druhé místo, proto se počítá 2 × větší z obou počtů pro každý typ klínu.',s7:'Hřeben ({n} šrafovaných polí): rovný úsek se řeže na míru, 1 kus na pole.',slope:'Sklon klínů',plus2:'podkladní deska',cutl:'řezané ve hřebeni',
   s5:'Úžlabí (modře) vedou šikmo od vpusti do rohů. Klíny se tam stýkají v pokosu.',s6:'Na rozvodí (růžově) se stýkají sousední vpusti. Tam jsou klíny nejtlustší.'},
- ua:{back:'Izolace střechy',exp:'PDF і надсилання',f_obj:'Об\'єкт / адреса',f_objp:'напр. Прага 10, котельня',f_who:'Ім\'я та контакт',f_whop:'ім\'я, телефон або e-mail',f_note:'Примітка',pdfb:'Завантажити PDF',sndb:'Надіслати PDF',pdf:'PDF',send:'Надіслати PDF',sendnote:'«Надіслати» відкриває меню телефона (повідомлення, WhatsApp, Telegram, пошта). На комп\'ютері PDF завантажується. Запит можна надіслати на msakal85@icloud.com або на +420 607 943 346.',pdfwait:'Готую PDF…',pdfok:'PDF готовий',pdfagain:'Файл готовий. Натисніть «Надіслати» ще раз.',pdfdl:'PDF завантажено. Додайте його до листа чи повідомлення.',pdferr:'Не вдалося створити PDF.',p_sub:'Ухилоутворюючі клини · орієнтовний план укладання',p_plan:'План укладання клинів',p_thk:'Товщина ізоляції в кожній клітинці (мм)',p_mat:'Матеріал',p_steps:'Порядок укладання',p_obj:'Об\'єкт',p_who:'Контакт',p_note:'Примітка',p_date:'Дата',p_disc:'Орієнтовний розрахунок на квадратній сітці 1×1 м. Це не проєкт. Перед замовленням його підтверджує замір або проєктна документація.',p_page:'сторінка',p_slope:'ухил',p_grid:'Клітинки 1×1 м. Стрілки показують напрям ухилу, риски — тип клина.',title:'Конструктор даху',
+ ua:{back:'Izolace střechy',exp:'PDF і надсилання',f_obj:'Об\'єкт / адреса',f_objp:'напр. Прага 10, котельня',f_who:'Ім\'я та контакт',f_whop:'ім\'я, телефон або e-mail',f_note:'Примітка',pdfb:'Завантажити PDF',sndb:'Надіслати PDF',pdf:'PDF',send:'Надіслати PDF',sendnote:'«Надіслати» відкриває меню телефона (повідомлення, WhatsApp, Telegram, пошта). На комп\'ютері PDF завантажується. Запит можна надіслати на msakal85@icloud.com або на +420 607 943 346.',pdfwait:'Готую PDF…',pdfok:'PDF готовий',pdfagain:'Файл готовий. Натисніть «Надіслати» ще раз.',pdfdl:'PDF завантажено. Додайте його до листа чи повідомлення.',pdferr:'Не вдалося створити PDF.',p_sub:'Ухилоутворюючі клини · орієнтовний план укладання',p_plan:'План укладання клинів',p_thk:'Товщина ізоляції в кожній клітинці (мм)',p_mat:'Матеріал',p_steps:'Порядок укладання',p_obj:'Об\'єкт',p_who:'Контакт',p_note:'Примітка',p_date:'Дата',p_disc:'Орієнтовний розрахунок на квадратній сітці 1×1 м. Це не проєкт. Перед замовленням його підтверджує замір або проєктна документація.',p_page:'сторінка',p_slope:'ухил',p_grid:'Клітинки 1×1 м. Стрілки показують напрям ухилу, риски — тип клина.',title:'Конструктор даху',map:'З карти',walk:'Пройти',
   brush:'Пензель',rect:'Прямокутник',curve:'Крива',h_curve:'<b>Намалюйте контур одним рухом пальця</b>. Сторінка замкне його, заокруглить і заповнить дах. Крайні клітинки обрізаються по кривій.',sides:'Сторони',erase:'Гумка',drain:'Воронка',pan:'Пересув',undo:'Назад',more:'Дії',
   real:'Точні розміри',proj:'Проєкти',acopen:'Відкрити',tokn:'У Офіс: калькуляція',acsave:'Зберегти',svh:'Зберегти',svpdf:'PDF у файл',svprj:'Проєкт у телефон',under:'Підкладка',auto:'Авто воронки',water:'Вода',thk:'Товщина',wok:'Стік у нормі · мін. ухил {s} %',wbad:'{n} клітинок, де вода стоїть',wtoast:'Сині краплі показують, куди потече вода по клинах.',dims:'Розміри',sumb:'Підсумок',clr:'Стерти все',fit:'По центру',
   width:'Ширина (м)',length:'Довжина (м)',mk:'Створити прямокутник',bsize:'Пензель',segw:'Ширина ділянки',autot:'Заповнити і вирівняти форму',filled:'Форму замкнено, заповнено і вирівняно',
@@ -357,7 +371,7 @@ function t(k){return T[lang][k]}
 var TOOLS=[['brush','pencil'],['rect','rect'],['curve','curve'],['sides','sides'],['erase','eraser'],['drain','drain'],['pan','move']];
 var tdock=$('tools'),adock=$('acts'),drumT,drumA;
 function mkItem(id,ic_,key,onclick){var b=document.createElement('button');b.className='tb';b.type='button';b.id=id;b.innerHTML=ic(ic_)+'<span data-i="'+key+'"></span>';if(onclick)b.onclick=onclick;return b}
-var ACTS=[['undo','undo'],['auto','auto'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
+var ACTS=[['undo','undo'],['auto','auto'],['map','pin'],['walk','walk'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
 /* bubnový volič: položky leží na válci, tažením nahoru a dolů se otáčí, po puštění zapadne na nejbližší položku */
 function makeDrum(host,items,opt){
   var N=items.length,STEP=.46,pos=opt.start||0,H=0,pitch=60,R=130,anim=0,drag=null,els=items,D={};
@@ -1901,6 +1915,124 @@ $('mk').onclick=function(){var w=Math.max(2,Math.min(MAXR,Math.round(+$('w').val
     lastRect={i:a0,j:b0,w:w,l:l};drains=drains.filter(function(d){return inRoof(d.i,d.j)});if(!drains.length)autoDrains();touch();dimsUpd();toast(Lg('Rozměry změněny.','Розміри змінено.'));return}
   pushUndo();roof.fill(0);CRV=[];var a=Math.floor((GW-w)/2),b=Math.floor((GH-l)/2);
   for(var j=0;j<l;j++)for(var i=0;i<w;i++)roof[ix(a+i,b+j)]=1;lastRect={i:a,j:b,w:w,l:l};autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain')};
+
+/* ---- kontur z mapy a obchůzka po obvodu (orientační, síť 1×1 m) ---- */
+function pip(P,x,y){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function polyAlign(P){var sx=0,sy=0,n=P.length;for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),th=Math.atan2(dy,dx);sx+=l*Math.cos(4*th);sy+=l*Math.sin(4*th)}
+  var f=Math.atan2(sy,sx)/4,c=Math.cos(-f),sn=Math.sin(-f);return P.map(function(p){return [p[0]*c-p[1]*sn,p[0]*sn+p[1]*c]})}
+function importPoly(P0){
+  if(!P0||P0.length<3){toast(Lg('Obrys má málo bodů.','Контур має замало точок.'));return false}
+  var P=polyAlign(P0),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  var w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
+  if(w<2||h<2){toast(Lg('Obrys je příliš malý.','Контур занадто малий.'));return false}
+  if(w>MAXR||h>MAXR){toast(Lg('Obrys je větší než '+MAXR+' m, nevejde se.','Контур більший за '+MAXR+' м, не вміщується.'));return false}
+  var a=Math.floor((GW-w)/2),b=Math.floor((GH-h)/2),n=0;
+  pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
+  for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(pip(P,x0+i+.5,y0+j+.5)){roof[ix(a+i,b+j)]=1;n++}
+  if(!n){undo.pop();toast(Lg('Obrys se nepodařilo převést.','Контур не вдалося перенести.'));return false}
+  autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain');
+  toast(Lg('Obrys vložen ('+n+' m²). Orientační, ověřte míry.','Контур вставлено ('+n+' м²). Орієнтовно, перевірте розміри.'));return true}
+
+/* --- A: výběr budovy z mapy (OpenStreetMap, jen obrysy budov) --- */
+var MP={b:[],sel:-1,lat:0,lon:0,sc:1,cx:0,cy:0};
+function mpSt(x){$('mst').textContent=x}
+function mpLocal(lat,lon){var k=111320;return [(lon-MP.lon)*k*Math.cos(MP.lat*Math.PI/180),-(lat-MP.lat)*111132]}
+function mpDraw(){var c=$('mc'),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
+  var g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);g.fillStyle='#143826';g.fillRect(0,0,r.width,r.height);
+  var R=70;MP.sc=Math.min(r.width,r.height)/(2*R);MP.cx=r.width/2;MP.cy=r.height/2;
+  g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(var m=-R;m<=R;m+=10){g.beginPath();g.moveTo(MP.cx+m*MP.sc,0);g.lineTo(MP.cx+m*MP.sc,r.height);g.moveTo(0,MP.cy+m*MP.sc);g.lineTo(r.width,MP.cy+m*MP.sc);g.stroke()}
+  MP.b.forEach(function(B,i){g.beginPath();B.p.forEach(function(q,k){var x=MP.cx+q[0]*MP.sc,y=MP.cy+q[1]*MP.sc;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();
+    g.fillStyle=i===MP.sel?'rgba(232,137,28,.75)':'rgba(234,246,239,.22)';g.fill();g.strokeStyle=i===MP.sel?'#ffb84d':'rgba(234,246,239,.7)';g.lineWidth=i===MP.sel?3:1.5;g.stroke()});
+  g.fillStyle='#ff5252';g.beginPath();g.arc(MP.cx,MP.cy,5,0,6.3);g.fill();
+  g.fillStyle='rgba(234,246,239,.7)';g.font='12px system-ui,sans-serif';g.fillText('10 m',MP.cx-R*MP.sc+8,r.height-10);g.fillRect(MP.cx-R*MP.sc+8,r.height-26,10*MP.sc,2)}
+function mpLoad(lat,lon){MP.lat=lat;MP.lon=lon;MP.b=[];MP.sel=-1;$('mtake').disabled=true;mpSt(Lg('Načítám budovy…','Завантажую будівлі…'));mpDraw();
+  var q='[out:json][timeout:20];way["building"](around:110,'+lat+','+lon+');out geom;';
+  fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    MP.b=(j.elements||[]).filter(function(e){return e.geometry&&e.geometry.length>=4}).map(function(e){var p=e.geometry.map(function(g){return mpLocal(g.lat,g.lon)});p.pop();return {p:p,t:e.tags||{}}});
+    mpSt(MP.b.length?Lg('Klepněte na budovu.','Торкніться будівлі.'):Lg('Tady nejsou obrysy budov. Zkuste jinou adresu.','Тут немає контурів будівель. Спробуйте іншу адресу.'));mpDraw()})
+  .catch(function(){mpSt(Lg('Mapa se nenačetla. Zkontrolujte připojení.','Карта не завантажилась. Перевірте інтернет.'))})}
+function mpFind(){var q=$('mq').value.trim();if(!q)return;mpSt(Lg('Hledám adresu…','Шукаю адресу…'));
+  fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var f=j.features&&j.features[0];if(!f)throw 0;mpLoad(f.geometry.coordinates[1],f.geometry.coordinates[0])})
+  .catch(function(){mpSt(Lg('Adresa nenalezena.','Адресу не знайдено.'))})}
+function mpInfo(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,A=0;P.forEach(function(p,i){var q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1];x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  var ad=(B.t['addr:street']?B.t['addr:street']+' '+(B.t['addr:housenumber']||''):'');return (ad?ad+' · ':'')+Math.round(x1-x0)+'×'+Math.round(y1-y0)+' m · ≈'+Math.round(Math.abs(A)/2)+' m²'}
+$('mc').addEventListener('click',function(e){var r=this.getBoundingClientRect(),x=(e.clientX-r.left-MP.cx)/MP.sc,y=(e.clientY-r.top-MP.cy)/MP.sc,hit=-1,bd=1e9;
+  MP.b.forEach(function(B,i){if(pip(B.p,x,y)){var a=Math.abs(B.p.reduce(function(s2,p,k){var q=B.p[(k+1)%B.p.length];return s2+p[0]*q[1]-q[0]*p[1]},0));if(a<bd){bd=a;hit=i}}});
+  if(hit<0)return;MP.sel=hit;$('mtake').disabled=false;mpSt(mpInfo(MP.b[hit]));mpDraw()});
+$('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
+$('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
+  navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:true,timeout:15000})};
+$('mx').onclick=function(){$('mp').hidden=true};
+$('mtake').onclick=function(){if(MP.sel<0)return;var ok=importPoly(MP.b[MP.sel].p);if(ok)$('mp').hidden=true};
+$('a-map').onclick=function(){$('mp').hidden=false;$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
+window.addEventListener('resize',function(){if(!$('mp').hidden)mpDraw()});
+
+/* --- B: obchůzka po obvodu (WebXR, jen Android Chrome s ARCore) --- */
+function walkStart(){
+  if(!navigator.xr||!navigator.xr.isSessionSupported){toast(Lg('Obchůzka funguje jen na Androidu v Chrome (ARCore). Na iPhonu zadejte míry ručně.','Обхід працює лише на Android у Chrome (ARCore). На iPhone введіть розміри вручну.'));return}
+  navigator.xr.isSessionSupported('immersive-ar').then(function(ok){
+    if(!ok){toast(Lg('Tento telefon nepodporuje AR měření.','Цей телефон не підтримує AR-вимір.'));return}
+    var ov=$('wk'),tx=$('wkt'),pts=[],hit=null,sess=null,gl,done=false,rs,src;
+    function len(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+    function upd(){var per=0;for(var i=1;i<pts.length;i++)per+=len(pts[i-1],pts[i]);var live=(hit&&pts.length)?len(pts[pts.length-1],[hit.x,hit.z]):0;
+      tx.innerHTML=(!pts.length?Lg('Stůjte v rohu a klepněte na Bod.','Станьте в куті й натисніть «Точка».'):Lg('Body: '+pts.length+' · obvod '+per.toFixed(1)+' m · úsek '+live.toFixed(1)+' m','Точок: '+pts.length+' · периметр '+per.toFixed(1)+' м · відрізок '+live.toFixed(1)+' м'))+(hit?'':'<br>'+Lg('Hledám podlahu… pohybujte telefonem.','Шукаю поверхню… рухайте телефоном.'))}
+    function end(){if(sess){try{sess.end()}catch(e){}}}
+    ov.hidden=false;$('wkp').hidden=false;$('wkl').hidden=true;$('wkr').hidden=true;upd();
+    navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','local'],optionalFeatures:['dom-overlay'],domOverlay:{root:ov}}).then(function(ss){
+      sess=ss;var c=document.createElement('canvas');gl=c.getContext('webgl',{xrCompatible:true});
+      ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,gl)});
+      ss.addEventListener('end',function(){ov.hidden=true;sess=null;if(done&&pts.length>=3)importPoly(pts.map(function(p){return [p[0],p[1]]}));else if(done)toast(Lg('Potřeba aspoň 3 body.','Потрібно щонайменше 3 точки.'))});
+      ['wkb','wkp','wkd'].forEach(function(id){$(id).addEventListener('beforexrselect',function(e){e.preventDefault()})});
+      $('wkp').onclick=function(){if(!hit)return;pts.push([hit.x,hit.z]);upd()};
+      $('wkb').onclick=function(){pts.pop();upd()};
+      $('wkd').onclick=function(){done=true;end()};$('wkx').onclick=function(){end()};
+      ss.requestReferenceSpace('local').then(function(r1){rs=r1;return ss.requestReferenceSpace('viewer')}).then(function(vs){return ss.requestHitTestSource({space:vs})}).then(function(sr){src=sr;
+        ss.requestAnimationFrame(function fr(t,f){if(!sess)return;ss.requestAnimationFrame(fr);
+          gl.bindFramebuffer(gl.FRAMEBUFFER,ss.renderState.baseLayer.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+          var r=f.getHitTestResults(src),h0=r.length?r[0].getPose(rs):null,nh=h0?h0.transform.position:null;if(!!nh!==!!hit||nh)hit=nh;upd()})})
+      .catch(function(){toast(Lg('AR se nepodařilo spustit.','AR не вдалося запустити.'));end()})
+    }).catch(function(){ov.hidden=true;toast(Lg('AR bylo odmítnuto. Povolte kameru pro Chrome.','AR відхилено. Дозвольте камеру для Chrome.'))})
+  }).catch(function(){toast(Lg('AR není dostupné.','AR недоступний.'))})}
+
+/* --- C: obchůzka po krocích (iPhone a telefony bez AR; chyba zhruba 3–8 %, pravé úhly) --- */
+function stepWalk(perm){
+  var ov=$('wk'),tx=$('wkt'),SLK='izo_stepm',sl=0.7,steps=0,cal=false,sides=[],turns=[],lastT=0,gz=9.81,DX=[1,0,-1,0],DY=[0,1,0,-1];
+  try{var q0=parseFloat(localStorage.getItem(SLK));if(q0>0.3&&q0<1.2)sl=q0}catch(e){}
+  function fmt(x){return x.toFixed(1).replace('.',',')}
+  function upd(){var tot=sides.reduce(function(a,b){return a+b},0)+steps*sl;
+    tx.innerHTML=(cal?Lg('Kalibrace: kroky '+steps+'. Ujděte známou vzdálenost, zadejte ji a klepněte Hotovo.','Калібрування: кроків '+steps+'. Пройдіть відому відстань, введіть її й натисніть «Готово».')
+     :Lg('Strana '+(sides.length+1)+' · kroky '+steps+' · '+fmt(steps*sl)+' m · celkem '+fmt(tot)+' m<br>Na rohu klepněte ⟲ nebo ⟳ podle směru zatáčky. Poslední stranu ukončete Hotovo.','Сторона '+(sides.length+1)+' · кроків '+steps+' · '+fmt(steps*sl)+' м · разом '+fmt(tot)+' м<br>На куті натисніть ⟲ або ⟳ за напрямом повороту. Останню сторону завершіть «Готово».'))
+     +'<br><small>'+Lg('Krok ','Крок ')+fmt(sl)+' m · <u id="wkcal">'+Lg('kalibrovat','калібрувати')+'</u></small>';
+    var c=$('wkcal');if(c)c.onclick=function(){cal=true;steps=0;$('wkc').hidden=false;upd()}}
+  function onM(e){var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;var m=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);gz=gz*.97+m*.03;var hp=m-gz,t=e.timeStamp||Date.now();
+    if(hp>1.4&&t-lastT>300){lastT=t;steps++;upd()}}
+  function stop(){window.removeEventListener('devicemotion',onM);ov.hidden=true;['wkl','wkr','wkp'].forEach(function(i){$(i).hidden=false});$('wkc').hidden=true}
+  function turn(k){if(cal)return;if(steps<1){toast(Lg('Nejdřív ujděte stranu.','Спочатку пройдіть сторону.'));return}sides.push(steps*sl);turns.push(k);steps=0;upd()}
+  $('wkl').onclick=function(){turn(-1)};$('wkr').onclick=function(){turn(1)};
+  $('wkb').onclick=function(){if(cal||steps>0){steps=0}else if(sides.length){var L=sides.pop();turns.pop();steps=Math.round(L/sl)}upd()};
+  $('wkx').onclick=stop;
+  $('wkd').onclick=function(){
+    if(cal){var m=parseFloat($('wkm').value);if(steps<5||!(m>0)){toast(Lg('Ujděte aspoň 5 kroků a zadejte vzdálenost.','Пройдіть щонайменше 5 кроків і введіть відстань.'));return}
+      sl=Math.max(.3,Math.min(1.2,m/steps));try{localStorage.setItem(SLK,String(sl))}catch(e){}cal=false;steps=0;$('wkc').hidden=true;upd();toast(Lg('Délka kroku '+fmt(sl)+' m uložena.','Довжину кроку '+fmt(sl)+' м збережено.'));return}
+    if(steps>0){sides.push(steps*sl);steps=0}
+    if(sides.length<4||sides.length%2){toast(Lg('Obejděte celý obvod: sudý počet stran, aspoň 4.','Обійдіть увесь периметр: парна кількість сторін, щонайменше 4.'));upd();return}
+    var d=0,ds=[],hs=0,vs=0,eH=0,eV=0,i;
+    for(i=0;i<sides.length;i++){ds.push(d);if(DX[d]!==0){hs+=sides[i];eH+=DX[d]*sides[i]}else{vs+=sides[i];eV+=DY[d]*sides[i]}d=(d+(turns[i]||0)+4)%4}
+    if(!hs||!vs){toast(Lg('Obrys musí mít vodorovné i svislé strany.','Контур має мати горизонтальні й вертикальні сторони.'));return}
+    var P=[[0,0]],x=0,y=0;
+    for(i=0;i<sides.length-1;i++){var dd=ds[i],L=sides[i];if(DX[dd]!==0)L=L-DX[dd]*eH*L/hs;else L=L-DY[dd]*eV*L/vs;x+=DX[dd]*L;y+=DY[dd]*L;P.push([x,y])}
+    stop();importPoly(P)};
+  if(window.DeviceMotionEvent===undefined){toast(Lg('Telefon nemá snímač pohybu.','Телефон не має датчика руху.'));return}
+  ov.hidden=false;$('wkp').hidden=true;$('wkl').hidden=false;$('wkr').hidden=false;$('wkc').hidden=true;
+  Promise.resolve(perm).then(function(r){if(r!=='granted'){toast(Lg('Povolte přístup k pohybu v Safari.','Дозвольте доступ до руху в Safari.'));stop();return}
+    window.addEventListener('devicemotion',onM);upd()}).catch(function(){stop()})}
+function walkEntry(){
+  var perm=(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')?DeviceMotionEvent.requestPermission():'granted';
+  if(!navigator.xr||!navigator.xr.isSessionSupported){stepWalk(perm);return}
+  navigator.xr.isSessionSupported('immersive-ar').then(function(ok){if(ok)walkStart();else stepWalk(perm)}).catch(function(){stepWalk(perm)})}
+$('a-walk').onclick=walkEntry;
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
 $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
