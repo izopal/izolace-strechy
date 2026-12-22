@@ -927,7 +927,10 @@ function draw(){
   ctx.save();if(CRV.length)crvClipLines();
   ctx.lineWidth=2.5;ctx.strokeStyle='#1f4fd8';ctx.setLineDash([9,4,2,4]);ctx.beginPath();
   for(var j3=j0;j3<=j1;j3++)for(var i3=i0;i3<=i1;i3++){var o=A.own[ix(i3,j3)];if(o<0)continue;var dx=i3-drains[o].i,dy=j3-drains[o].j;
-    if(dx!==0&&Math.abs(dx)===Math.abs(dy)&&A.dist[ix(i3,j3)]===Math.abs(dx)){var X=ox+i3*s,Y=oy+j3*s;if(dx*dy>0){ctx.moveTo(X,Y);ctx.lineTo(X+s,Y+s)}else{ctx.moveTo(X+s,Y);ctx.lineTo(X,Y+s)}}}
+    if(dx!==0&&Math.abs(dx)===Math.abs(dy)&&A.dist[ix(i3,j3)]===Math.abs(dx)){var X=ox+i3*s,Y=oy+j3*s,sxn=dx>0?1:-1,syn=dy>0?1:-1,ni=i3+sxn,nj=j3+syn,lastC=!(ni>=0&&nj>=0&&ni<GW&&nj<GH&&roof[ix(ni,nj)]&&A.own[ix(ni,nj)]===o&&A.dist[ix(ni,nj)]===Math.abs(dx)+1),tieC=false;
+      if(lastC)for(var tq=0;tq<drains.length;tq++){if(tq!==o&&Math.max(Math.abs(i3-drains[tq].i),Math.abs(j3-drains[tq].j))===Math.abs(dx)){tieC=true;break}}
+      if(tieC){/* rozvodí vede středem této buňky: úžlabí tam končí, nevyčnívá za rozvodí o půl buňky */var ax=dx>0?X:X+s,ay=dy>0?Y:Y+s;ctx.moveTo(ax,ay);ctx.lineTo(X+s/2,Y+s/2)}
+      else if(dx*dy>0){ctx.moveTo(X,Y);ctx.lineTo(X+s,Y+s)}else{ctx.moveTo(X+s,Y);ctx.lineTo(X,Y+s)}}}
   /* úžlabí musí dojít až k rozvodí: prodloužení po úhlopříčce, dokud není jiná vpust blíž */
   drains.forEach(function(d,o){[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(v){var k=0;
     while(true){var ci=d.i+v[0]*(k+1),cj=d.j+v[1]*(k+1);if(ci<0||cj<0||ci>=GW||cj>=GH)break;var c=ix(ci,cj);if(!roof[c]||A.own[c]!==o||A.dist[c]!==k+1)break;k++}
