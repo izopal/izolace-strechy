@@ -509,7 +509,7 @@ function flagFx(ix){
   }catch(x){if(c&&c.parentNode)c.parentNode.removeChild(c)}
 }
 var flying=0;
-function pgDel(r,di){flying=1;var o=$('list'),rows=o.children,old={},i,rc=r.getBoundingClientRect(),ns={},k,oT={};
+function pgDel(r,di){flying=1;try{window.fxSnd&&fxSnd('whoosh')}catch(e){}var o=$('list'),rows=o.children,old={},i,rc=r.getBoundingClientRect(),ns={},k,oT={};
   for(i=0;i<rows.length;i++){var ixx=rows[i].getAttribute('data-ix');if(ixx!=null)oT[ixx]=rows[i].style.transform}
   for(i=0;i<rows.length;i++)if(rows[i].style.display!=='none'&&rows[i].getAttribute('data-ix')!=null)old[rows[i].getAttribute('data-ix')]=rows[i].getBoundingClientRect().top;
   Object.keys(sel).forEach(function(q){var n=+q;if(!sel[q]||n===di)return;ns[n>di?n-1:n]=true});
