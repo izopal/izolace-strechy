@@ -160,7 +160,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .arc .tb[aria-pressed="true"]:not(.cen){color:var(--ink);box-shadow:var(--shadow)} /* v барабані svítí jen střední nástroj */
 .zoom{display:none!important}
 .hud{opacity:0;transition:opacity .4s ease}.hud.on{opacity:1}
-html,body{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;height:auto;min-height:-webkit-fill-available}
+html,body{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%}#app{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;height:auto}
 
 /* ===== virtual-sity vzhled (zelené pozadí) + doplňky ===== */
 :root{--font-ui:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
@@ -248,16 +248,45 @@ html.dopen body{background:transparent}
 #mp{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100lvh;display:block;padding:0;background:#e3ebe1}#mp[hidden]{display:none}
 #mp .mcw{position:absolute;inset:0}
 #mp .mh{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;padding:0;gap:8px}
-#mp .mh input{height:42px;border:0;border-radius:21px;background:rgba(12,46,30,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:0 16px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-#mp .mh input::placeholder{color:rgba(238,246,239,.6)}
+#mp{--gl:rgba(255,255,255,.66);--gi:#1d2b22}
+#mp .mh input,#mp #mqb,#mp #mx{height:42px;border:0;outline:0;border-radius:21px;background:var(--gl);color:var(--gi);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 8px rgba(0,0,0,.14)}
+#mp .mh input{flex:0 0 0;width:0;min-width:0;padding:0;opacity:0;transition:flex-grow .32s cubic-bezier(.3,.8,.3,1),opacity .2s,padding .32s;font-size:16px}
+#mp .mh.open input{flex:1 1 0;padding:0 16px;opacity:1}
+#mp .mh input::placeholder{color:rgba(29,43,34,.5)}
+#mp #mqb{display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;font:600 16px system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;max-width:200px;transition:max-width .32s cubic-bezier(.3,.8,.3,1),opacity .2s,padding .32s;-webkit-tap-highlight-color:transparent}
+#mp .mh.open #mqb{max-width:0;padding:0;opacity:0;pointer-events:none}
+#mp .mh{justify-content:flex-start}
+#mp .mh #mx{margin-left:auto}
 #mp #mgo,#mp #mgps{display:none}
-#mp #mx{height:42px;width:42px;min-width:42px;padding:0;border-radius:21px;background:rgba(12,46,30,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#mp #mx{width:42px;min-width:42px;padding:0;color:var(--gi);font-size:18px}
 #mp .mt{top:calc(env(safe-area-inset-top,0px) + 62px)}
 #mp .ml{top:calc(env(safe-area-inset-top,0px) + 56px);left:24px;right:24px;border-radius:2px}
-#mp .mf{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;padding:8px 8px 8px 14px;border-radius:20px;background:rgba(12,46,30,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 12px rgba(0,0,0,.3);gap:8px}
-#mp .mf span{color:#eef6ef;font-size:13px}
-#mp .mf button{height:42px;border-radius:14px}
-#mp #march{bottom:calc(env(safe-area-inset-bottom,0px) + 62px)!important;left:96px!important}
+#mp .mf{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;padding:6px 6px 6px 16px;border-radius:24px;background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 10px rgba(0,0,0,.16);gap:8px}
+#mp .mf span{color:var(--gi);font-size:13px}
+#mp .mf button{height:42px;border-radius:21px}
+#mp #mdone{background:rgba(29,43,34,.08);color:var(--gi);border:0;width:46px;min-width:46px;padding:0}
+#mp #mtake{background:var(--amber);color:#1b2a20;border:0;padding:0 22px;font-weight:700}
+#mp #mtake:disabled,#mp #mdone:disabled{opacity:.4}
+#mp #march{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;left:16px!important;color:rgba(20,50,30,.85)!important;text-shadow:none!important;z-index:5}
+html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!important}
+
+/* гра, звичайний режим: у шапці лише ✕, ⋯ і Старт; решта у розкритому меню ⋯; знизу одна компактна капсула */
+.gp #gmore{display:none}
+.gp:not(.kid) #gmore{display:grid;place-items:center;flex:none;width:44px;min-width:44px;padding:0;margin-left:auto;order:2}
+.gp:not(.kid) .mh{flex-wrap:wrap;row-gap:8px}
+.gp:not(.kid) #gx{order:1}.gp:not(.kid) #gsens{order:3;flex:none;padding:0 18px}
+.gp:not(.kid) #gtt,.gp:not(.kid) #gkid,.gp:not(.kid) #gvo,.gp:not(.kid) #gstep{display:none;order:5}
+.gp.mo:not(.kid) #gtt{display:block;order:4;flex:1 1 100%;height:40px;font-size:14px}
+.gp.mo:not(.kid) #gkid,.gp.mo:not(.kid) #gvo{display:grid;flex:1 1 0;width:auto;height:40px}
+.gp.mo:not(.kid) #gstep{display:block;flex:1 1 0;width:auto;height:40px}
+.gp.mo #gmore{background:var(--amber);color:#1b2a20}
+.gp:not(.kid) .gh{display:none}
+.gp.mo:not(.kid) .gh{display:block;left:10px;right:auto;bottom:auto;top:10px}.gp.mo:not(.kid) .gh.gb{top:52px}
+.gp:not(.kid){grid-template-rows:auto minmax(0,1fr)}
+.gp:not(.kid) .mf{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;padding:5px;gap:4px;border-radius:24px;background:rgba(6,30,20,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0;box-shadow:none}
+.gp:not(.kid) .mf button{flex:0 0 auto;height:42px;padding:0 16px;font-size:14px;border-radius:21px;background:transparent;border:0;color:#eef6ef}
+.gp:not(.kid) .mf #gtake{flex:1 1 auto;background:var(--amber);color:#1b2a20;font-weight:700}
+.gp:not(.kid) .mf button:disabled{opacity:.4}
 #gx,.ui-ic.ui-x{min-width:var(--ui-tap)}
 </style>
 
@@ -274,12 +303,12 @@ html.dopen body{background:transparent}
   <div class="size" id="size" hidden><span id="bsl"></span><input id="bs" type="range" min="1" max="8" step="1" value="2" aria-label="Velikost štětce"><output id="bso">2 m</output><label class="chk" id="autow"><input type="checkbox" id="auto" checked><span id="autol"></span></label><div class="tip" id="autotip" hidden></div></div>
   <div class="zoom"><button class="zb" id="zo" type="button" aria-label="Oddálit"></button><button class="zb" id="zi" type="button" aria-label="Přiblížit"></button></div>
   <div class="mp" id="mp" hidden>
-    <div class="mh"><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button></div>
+    <div class="mh" id="mh"><button id="mqb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span id="mqt">Пошук</span></button><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button></div>
     <div class="mcw"><canvas id="mc"></canvas><div id="march" style="position:absolute;left:12px;bottom:calc(8px + env(safe-area-inset-bottom));font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)"></div><div class="ml" id="ml" hidden><i></i></div><div class="mt"><button id="mcomp" type="button" aria-label="Sever" hidden><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l4.5 9h-9z" fill="#e53935"/><path d="M12 21l-4.5-9h9z" fill="#8a8a8a"/></svg></button><button id="m3d" type="button">3D</button><button id="mloc" type="button" aria-label="Poloha"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11l18-8-8 18-2-8z" fill="#2f7cf6"/></svg></button></div></div>
     <div class="mf"><span id="mst"></span><button id="mdone" type="button" disabled aria-label="Hotovo / Зроблено"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="mtake" class="go" type="button" disabled>Vzít</button></div>
   </div>
   <div class="mp gp" id="gp" hidden>
-    <div class="mh"><button id="gx" type="button" aria-label="Zavřít"><i class="ui-ic ui-x"></i></button><button id="gtt" type="button" class="gtt"></button><button id="gkid" type="button" class="gk" aria-label="Kid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0"/></svg></button><button id="gvo" type="button" class="gk" aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sl" d="M3 3l18 18" stroke="#e53935" stroke-width="2.6"/></svg></button><input id="gstep" type="number" inputmode="decimal" min="0.3" max="1.5" step="0.01" value="0.75" aria-label="Délka kroku, m"><button id="gsens" type="button"></button></div>
+    <div class="mh"><button id="gx" type="button" aria-label="Zavřít"><i class="ui-ic ui-x"></i></button><button id="gmore" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><button id="gtt" type="button" class="gtt"></button><button id="gkid" type="button" class="gk" aria-label="Kid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/><path d="M8.5 14.5q3.5 3 7 0"/></svg></button><button id="gvo" type="button" class="gk" aria-label="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="sl" d="M3 3l18 18" stroke="#e53935" stroke-width="2.6"/></svg></button><input id="gstep" type="number" inputmode="decimal" min="0.3" max="1.5" step="0.01" value="0.75" aria-label="Délka kroku, m"><button id="gsens" type="button"></button></div>
     <div class="mcw"><canvas id="gw"></canvas><canvas id="gc"></canvas><button id="ghero" type="button" class="gh"></button><button id="gbld" type="button" class="gh gb"></button><div class="gcor" id="gcor"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></div></div>
     <div class="mf"><button id="gundo" type="button">Zpět</button><button id="gclose" type="button" disabled>Uzavřít</button><button id="gtake" class="go" type="button" disabled>Vzít</button><button id="gmain" class="gmain" type="button"></button></div>
     <div class="gsafe" id="gsafe"><div class="gsr"><div class="gsc no"><svg class="bg" viewBox="0 0 100 100" fill="#8a8f98"><path d="M8 58L50 22l42 36z"/><rect x="22" y="58" width="56" height="30"/></svg><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></b></div><div class="gsc ok"><svg class="bg" viewBox="0 0 100 100"><path d="M6 78L26 46h48l20 32z" fill="#7ed957"/><ellipse cx="42" cy="66" rx="5" ry="8" fill="#2b2a26"/><ellipse cx="58" cy="60" rx="5" ry="8" fill="#2b2a26"/></svg><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></div></div><button id="gsok" type="button" aria-label="OK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
@@ -2204,7 +2233,7 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
     return osmLoad('g'+bb,Q("way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];"),gen).catch(function(e){if(e==='x')throw e;return null})})
   .then(function(j3){if(gen!==MP.gen)throw 'x';if(j3){var ng=[];mpWays(j3).forEach(function(w){if(!w.t.highway&&w.P.length>=4)ng.push({id:w.id,p:w.P})});ng.forEach(mpPrep);MP.g=mpMerge(MP.g,ng,MP.dg);mpDraw()}fin(true)},
     function(e){if(e==='x'||gen!==MP.gen)return;fin(false);mpFailUI(stage==='b'?Lg('Budovy se nenačetly','Будівлі не завантажились'):Lg('Cesty se nenačetly','Дороги не завантажились'))})}
-(function(){function tx(s){var u=false;try{u=lang==='ua'}catch(e){};if(!s||!s.total)return '';if(s.full)return u?'Архів карти: місце закінчилось':'Archiv mapy: došlo místo';var p=Math.floor(100*s.done/s.total);return s.on?(u?'Архів карти: '+p+'%':'Archiv mapy: '+p+' %'):(u?'Архів карти: готово':'Archiv mapy: hotovo')}
+(function(){function tx(s){var u=false;try{u=lang==='ua'}catch(e){};if(!s||!s.total)return '';if(s.full)return u?'Архів карти: місце закінчилось':'Archiv mapy: došlo místo';var p=Math.floor(100*s.done/s.total);return s.on?(u?'Архів карти: '+p+'% ('+s.done+' з '+s.total+')':'Archiv mapy: '+p+' % ('+s.done+'/'+s.total+')')+(s.err?(u?' · мережа: ':' · síť: ')+s.err:''):(u?'Архів карти: готово':'Archiv mapy: hotovo')}
 function hook(){if(window.MA&&MA.on){MA.on(function(s){var e=document.getElementById('march');if(e)e.textContent=tx(s)});var e=document.getElementById('march');if(e)e.textContent=tx(MA.st)}else setTimeout(hook,1500)}hook()})();
 function mpMore(){mpRegion()}
 /* posun, zvětšení, otočení prsty; setrvačnost; dvojklep; kompas */
@@ -2602,7 +2631,7 @@ function gsOff(){if(!GS.on)return;GS.on=0;window.removeEventListener('devicemoti
 function gsToggle(){if(GS.on){gsOff();gTalk(gPh('PAUSE'),2600,true);return}
   var P=[];try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')P.push(DeviceMotionEvent.requestPermission());if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')P.push(DeviceOrientationEvent.requestPermission())}catch(e){}
   Promise.all(P).then(function(r){if(r.some(function(x){return x!=='granted'})){gSensErr('denied');return}if(!window.DeviceMotionEvent){gSensErr('nosensor');return}gsStart()}).catch(function(){gSensErr('denied')})}
-function gpExit(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}GM.err='';GM.fly=[];GM.conf=[];try{$('gsafe').style.display='none'}catch(e){}GCAL=null;try{$('gtt').classList.remove('act')}catch(e){}gsOff();G.on=0;if(G.raf)cancelAnimationFrame(G.raf);G.raf=0;$('gp').hidden=true}
+function gpExit(){try{$('gp').classList.remove('mo')}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}GM.err='';GM.fly=[];GM.conf=[];try{$('gsafe').style.display='none'}catch(e){}GCAL=null;try{$('gtt').classList.remove('act')}catch(e){}gsOff();G.on=0;if(G.raf)cancelAnimationFrame(G.raf);G.raf=0;$('gp').hidden=true}
 /* ===== Місія: сюжет, зірки, дитячий режим, голос (izo_kid, izo_voice, izo_stars; лише локально) ===== */
 function gLg(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function gLset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -2647,7 +2676,7 @@ function gSensErr(k){GM.err=k;gTalk(gPh(GM.kid?'K_SENS':(k==='denied'?'SENS':'ER
 function gNext(){var was=G.skin;G.skin=GHERO[(GHERO.indexOf(G.skin)+1)%GHERO.length];gStepHero();gLset('izo_hero',G.skin);gHeroLab();gsOff();GS.raw=[[0,0]];GS.steps=0;GS.noAuto=0;GS.nearSaid=0;GS.longAt=0;gpNew();gAn('cheer',1.2);gTalk(gPh('SWITCH'),2800,true);gTone([784,988]);gsToggle()}
 function gMainTap(){gTone([]);if(!GP)return;if(GP.done){if(G.t-GM.bt>=3.1)gNext();return}if(GM.err){GM.err='';gsToggle();return}if(!GS.on){gsToggle();return}if(GP.pts.length+(GP.L>.2?1:0)<3){gEmpty();return}gpClose(false)}
 function gKLab(){var a=$('gkid'),b=$('gvo');if(a)a.classList.toggle('on',GM.kid);if(b)b.classList.toggle('on',GM.voice)}
-function gKid(on){GM.kid=!!on;gLset('izo_kid',on?'1':'0');$('gp').classList.toggle('kid',GM.kid);gStepHero();gHeroLab();if(on){if(gLg('izo_voice')==null)GM.voice=true;G.bub=null;if(G.on&&!(GS.on&&GS.steps>0))gSafeShow()}else{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}$('gsafe').style.display='none'}gKLab()}
+function gKid(on){GM.kid=!!on;try{$('gp').classList.remove('mo')}catch(e){}gLset('izo_kid',on?'1':'0');$('gp').classList.toggle('kid',GM.kid);gStepHero();gHeroLab();if(on){if(gLg('izo_voice')==null)GM.voice=true;G.bub=null;if(G.on&&!(GS.on&&GS.steps>0))gSafeShow()}else{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}$('gsafe').style.display='none'}gKLab()}
 function gSafeShow(){$('gsafe').style.display='grid'}
 function gSafeOk(){$('gsafe').style.display='none';gTone([]);if(G.on&&GP&&!GS.on&&!GP.done&&GS.steps===0)gsToggle()}
 function gStarP(c,x,y,r,rot){c.beginPath();for(var k=0;k<10;k++){var a=(rot||0)+k*Math.PI/5,q=k%2?r*.46:r;c[k?'lineTo':'moveTo'](x+Math.sin(a)*q,y-Math.cos(a)*q)}c.closePath()}
@@ -2706,14 +2735,17 @@ function mpNet(B,H){if(!H.length)return Math.abs(mpArea(B.p));var x0=1e9,y0=1e9,
 function mpInfo(B){var i0=mpInfo0(B),d=DONE[B.id];return d?Lg('Hotovo','Готово')+' · '+(d.a&&i0.indexOf(d.a)<0?d.a+' · ':'')+i0:i0}
 function mpInfo0(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var ad=(B.t['addr:street']?B.t['addr:street']+' '+(B.t['addr:housenumber']||''):'');return (ad?ad+' · ':'')+Math.round(x1-x0)+'×'+Math.round(y1-y0)+' m · ≈'+Math.round(mpNet(B,mpHoles(B)))+' m²'+(mpHoles(B).length&&mpNet(B,mpHoles(B))<Math.abs(mpArea(B.p))-1?Lg(' (bez sousedních staveb)',' (без суміжних будівель)'):'')+(B.t['building:levels']?' · '+B.t['building:levels']+' '+Lg('podl.','пов.'):'')}
+(function(){var h=$('mh'),q=$('mq'),b=$('mqb'),t=$('mqt');function op(){h.classList.add('open');setTimeout(function(){try{q.focus()}catch(e){}},60)}function cl(){if(!q.value.trim())h.classList.remove('open')}
+b.addEventListener('click',op);q.addEventListener('blur',function(){setTimeout(cl,150)});window.mqLab=function(){t.textContent=Lg('Hledat','Пошук')};mqLab()})();
 $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
   navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
 $('mx').onclick=function(){$('mp').hidden=true};
+try{var _mpo=function(){document.documentElement.classList.toggle('mpo',!$('mp').hidden)};new MutationObserver(_mpo).observe($('mp'),{attributes:true,attributeFilter:['hidden']});_mpo();var _sr=function(){if(window.scrollY||window.pageYOffset)window.scrollTo(0,0)};window.addEventListener('scroll',_sr,{passive:true});if(window.visualViewport)visualViewport.addEventListener('scroll',_sr)}catch(e){}
 $('mdone').onclick=function(){var B=MP.b[MP.sel];if(!B)return;if(DONE[B.id])delete DONE[B.id];else DONE[B.id]={a:mpStreet(B),t:Date.now()};doneSave();mpSt(mpInfo(B));mpDraw()};
 $('mtake').onclick=function(){if(MP.sel<0)return;var B=MP.b[MP.sel],ok=importPoly(B.p,mpHoles(B));if(ok){curAkce=mpStreet(B);curBid=B.id;curArea=roofCnt();$('mp').hidden=true}};
-$('a-map').onclick=function(){$('mp').hidden=false;$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
-$('a-game').onclick=gpOpen;$('gsens').onclick=gsToggle;$('gtt').onclick=gcalTap;var _ht=0,_hl=0;$('gbld').onclick=gBldTap;$('ghero').onclick=function(){if(_hl){_hl=0;return}gHeroTap()};$('ghero').addEventListener('pointerdown',function(){_hl=0;clearTimeout(_ht);_ht=setTimeout(function(){if(GM.kid)return;_hl=1;var n=window.prompt(Lg('Jak se jmenuje hrdina? (jen v tomto telefonu)','Як звати героя? (лише в цьому телефоні)'),'');if(n!=null){n=n.trim().slice(0,16);try{if(n)localStorage.setItem('izo_hn_'+G.skin,n);else localStorage.removeItem('izo_hn_'+G.skin)}catch(e){}gHeroLab()}},700)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){$('ghero').addEventListener(ev,function(){clearTimeout(_ht)})});try{var sv=parseFloat(localStorage.getItem('izo_step'));if(sv>=.3&&sv<=1.5)$('gstep').value=sv}catch(e){}$('gstep').onchange=function(){try{localStorage.setItem(gStepKey(),String(gsLen()))}catch(e){}};$('gx').onclick=gpExit;$('gundo').onclick=gpUndo;$('gclose').onclick=function(){if(GP&&!GP.done)gpClose(false)};$('gtake').onclick=function(){if(!GP||!GP.done)return;if(importPoly(GP.pts.map(function(q){return [q[0],q[1]]})))gpExit()};
+$('a-map').onclick=function(){$('mp').hidden=false;try{mqLab();$('mh').classList.remove('open')}catch(e){}$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
+$('a-game').onclick=gpOpen;$('gsens').onclick=gsToggle;$('gmore').onclick=function(){$('gp').classList.toggle('mo')};$('gtt').onclick=gcalTap;var _ht=0,_hl=0;$('gbld').onclick=gBldTap;$('ghero').onclick=function(){if(_hl){_hl=0;return}gHeroTap()};$('ghero').addEventListener('pointerdown',function(){_hl=0;clearTimeout(_ht);_ht=setTimeout(function(){if(GM.kid)return;_hl=1;var n=window.prompt(Lg('Jak se jmenuje hrdina? (jen v tomto telefonu)','Як звати героя? (лише в цьому телефоні)'),'');if(n!=null){n=n.trim().slice(0,16);try{if(n)localStorage.setItem('izo_hn_'+G.skin,n);else localStorage.removeItem('izo_hn_'+G.skin)}catch(e){}gHeroLab()}},700)});['pointerup','pointercancel','pointerleave'].forEach(function(ev){$('ghero').addEventListener(ev,function(){clearTimeout(_ht)})});try{var sv=parseFloat(localStorage.getItem('izo_step'));if(sv>=.3&&sv<=1.5)$('gstep').value=sv}catch(e){}$('gstep').onchange=function(){try{localStorage.setItem(gStepKey(),String(gsLen()))}catch(e){}};$('gx').onclick=gpExit;$('gundo').onclick=gpUndo;$('gclose').onclick=function(){if(GP&&!GP.done)gpClose(false)};$('gtake').onclick=function(){if(!GP||!GP.done)return;if(importPoly(GP.pts.map(function(q){return [q[0],q[1]]})))gpExit()};
 window.addEventListener('resize',function(){if(!$('mp').hidden)mpDraw()});
 
 /* --- B: obchůzka po obvodu (WebXR, jen Android Chrome s ARCore) --- */
