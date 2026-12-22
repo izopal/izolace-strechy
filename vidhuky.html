@@ -295,7 +295,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   <div class="rw"><button class="go" id="pok" type="button">Додати</button><button class="g2" id="pdemo" type="button">Завантажити приклад</button><span class="ok" id="pmsg"></span></div>
 </div>
 
-<div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді список очиститься</span><button class="go" id="done" type="button">Готово</button></div></div>
+<div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді оголошення з міткою зникнуть</span><button class="go" id="done" type="button">Готово</button></div></div>
 <div class="dockrow" id="dock">
   <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
   <button class="dk" id="bAct" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Дії</span><b class="bd0" id="bAb" hidden></b></button>
@@ -718,9 +718,9 @@ $('out').addEventListener('click',function(e){
 $('back').addEventListener('click',function(){show('L')});
 $('done').addEventListener('click',function(){
   var b=$('done');
-  if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Так, очистити';$('dn').textContent='Усі оголошення зі списку зникнуть';setTimeout(function(){b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді список очиститься'},4000);return}
-  b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді список очиститься';
-  items=[];sel={};fresh={};save();render();show('L');gst('Список очищено');
+  if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Так, очистити';$('dn').textContent='Оголошення з міткою зникнуть зі списку';setTimeout(function(){b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді оголошення з міткою зникнуть'},4000);return}
+  b.removeAttribute('data-c');b.textContent='Готово';$('dn').textContent='Після відповіді оголошення з міткою зникнуть';
+  var nd=0;items=items.filter(function(x,ix){if(sel[ix]){nd++;return false}return true});sel={};save();render();show('L');gst(nd?('Видалено з міткою: '+nd):'Позначених оголошень немає');
 });
 $('pback').addEventListener('click',function(){show('L')});
 function afterAdd(n){LS=0;fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel={};render();show('L');window.fxIn&&fxIn(document.querySelectorAll('#list .row'),{max:6})}
