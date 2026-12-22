@@ -209,8 +209,8 @@ body.fly #dock{display:flex!important;z-index:70}
 .tail .tq{height:26px;background:var(--bg2);border-color:#2c4468;box-shadow:0 4px 8px rgba(0,6,20,.35)}
 .tail .tf{box-shadow:0 5px 10px rgba(0,6,20,.5)}
 .tail .tq{transition:opacity 2.4s ease}
-.lst.pg{justify-content:space-between}
-#ltop{height:58px;margin:0 0 -12px}
+.lst.pg{justify-content:flex-start}
+#ltop{height:0;margin:0 0 -12px}
 #ltop .tl{box-shadow:0 -5px 10px rgba(0,6,20,.4)}
 .lst.pg.pk{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--pkh,80px));mask-image:linear-gradient(180deg,transparent 0,#000 var(--pkh,80px))}
 .lst.pg.pk>.row{pointer-events:auto}
@@ -382,6 +382,7 @@ function lcalc(ls,full){var tot=0,i,s=0,e=ls;for(i=ls;i<LH.length;i++)tot+=LH[i]
 function lrefresh0(){
   var o=$('list');if($('L').hidden||$('pn-list').hidden)return;
   var rows=o.children,i;if(!rows.length||rows[0].className.indexOf('row')<0)return;
+  if(LS>=rows.length)LS=Math.max(0,rows.length-1);ltop();
   o.style.maxHeight='none';o.style.height='auto';
   for(i=0;i<rows.length;i++)rows[i].style.display='';
   LH=[];for(i=0;i<rows.length;i++)LH.push(rows[i].offsetHeight);
@@ -389,16 +390,16 @@ function lrefresh0(){
   if(selm){o.classList.remove('pg');var sm=0;for(i=0;i<rows.length;i++){if(sm+LH[i]>full&&i>0)break;sm+=LH[i]+(i?10:0)}o.style.height=sm+'px';LS=0;LE=rows.length;return}
   o.classList.add('pg');o.scrollTop=0;
   if(LS>=rows.length)LS=Math.max(0,rows.length-1);
-  var c=lcalc(LS,full);LE=c.e;
-  for(i=0;i<rows.length;i++)rows[i].style.display=(i<LS||i>=LE)?'none':'';
+  var c=lcalc(LS,full);LE=c.e;var nv=LE<rows.length?LE+1:LE;
+  for(i=0;i<rows.length;i++)rows[i].style.display=(i<LS||i>=nv)?'none':'';
   o.style.height=(c.e<LH.length?Math.max(c.s,full-ldeck(8)):c.s)+'px';lpk(c);
 }
 function ltop(){
   var t=$('ltop'),o=$('list'),q,L,m;if(!t)return;
   if(selm||$('L').hidden||$('pn-list').hidden||!o.children.length||o.children[0].className.indexOf('row')<0){t.hidden=true;return}
-  t.hidden=false;m=Math.min(7,LS);
-  if(t.children.length!==7){var lay='';for(q=7;q>=1;q--)lay+='<div class="tl tq'+(q===1?' tf':'')+'" data-q="'+q+'" style="top:'+(58-q*8)+'px;width:'+(100-q*3.4).toFixed(1)+'%;z-index:'+(5-Math.min(4,q-1))+';opacity:0"></div>';t.innerHTML=lay}
-  for(q=1;q<=7;q++){L=t.querySelector('[data-q="'+q+'"]');if(L)L.style.opacity=q<=m?(1-(q-1)*.1).toFixed(2):'0'}
+  t.hidden=false;m=Math.min(7,LS);var H=lrs(LS);t.style.height=H+'px';
+  if(t.children.length!==7){var lay='';for(q=7;q>=1;q--)lay+='<div class="tl tq'+(q===1?' tf':'')+'" data-q="'+q+'" style="top:'+(H-q*8)+'px;width:'+(100-q*3.4).toFixed(1)+'%;z-index:'+(5-Math.min(4,q-1))+';opacity:0"></div>';t.innerHTML=lay}
+  for(q=1;q<=7;q++){L=t.querySelector('[data-q="'+q+'"]');if(L){L.style.opacity=q<=m?(1-(q-1)*.1).toFixed(2):'0';L.style.top=(H-q*8)+'px'}}
 }
 function ltail(){ltop();ltail0()}
 function ltail0(){
@@ -413,24 +414,26 @@ function ltail0(){
 /* dir>0: karta se vysune z balíčku dolů do seznamu; dir<0: vrací se zpět */
 var SLOWK=6;/* ТИМЧАСОВО: повільно, повернути 1 */
 function lpk(c){}
-function lmove(dir){var o=$('list'),rows=o.children,n=rows.length,oS=LS,oE=LE,i,ns,full=lfull();
+function lrs(k){k=Math.min(7,Math.max(0,k));return k?k*8+2:0}
+function lmove(dir){var o=$('list'),rows=o.children,n=rows.length,oS=LS,oE=LE,oV=LE<n?LE+1:LE,nV,i,ns,full=lfull();
   if(!n||selm||!LH.length)return;
   if(dir>0){if(oE>=n)return;ns=oS+1;while(ns<n-1&&lcalc(ns,full).e<=oE)ns++}
   else{if(oS<=0)return;ns=oS-1}
-  var c=lcalc(ns,full),nE=c.e,old={},dk=$('ltail').getBoundingClientRect(),cl=[];if(!dk.height||$('ltail').hidden)dk={top:o.getBoundingClientRect().top+Math.max(0,full-ldeck(8))+10,height:ldeck(8)};
-  for(i=oS;i<oE;i++)old[i]=rows[i].getBoundingClientRect();
+  full=full-(lrs(ns)-lrs(oS));var c=lcalc(ns,full),nE=c.e,old={},dk=$('ltail').getBoundingClientRect(),cl=[];if(!dk.height||$('ltail').hidden)dk={top:o.getBoundingClientRect().top+Math.max(0,full-ldeck(8))+10,height:ldeck(8)};
+  nV=nE<n?nE+1:nE;
+  for(i=oS;i<oV;i++)old[i]=rows[i].getBoundingClientRect();
   var gcs={};
   function ghost(i,to,z,fo,du){var r=old[i],g=rows[i].cloneNode(true),k,ids=g.querySelectorAll('[id]');g.removeAttribute('id');for(k=0;k<ids.length;k++)ids[k].removeAttribute('id');
     var lr=o.getBoundingClientRect(),gc=gcs[z||15];if(!gc){gc=gcs[z||15]=document.createElement('div');gc.style.cssText='position:fixed;left:'+lr.left+'px;top:'+lr.top+'px;width:'+lr.width+'px;height:'+lr.height+'px;overflow:hidden;pointer-events:none;z-index:'+(z||15);document.body.appendChild(gc)}
     g.style.cssText='display:block;position:absolute;left:'+(r.left-lr.left)+'px;top:'+(r.top-lr.top)+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;pointer-events:none;transform-origin:50% 0';
     gc.appendChild(g);var a=g.animate(fo?[{transform:'none',opacity:1},{offset:fo,opacity:1},to]:[{transform:'none',opacity:1},to],{duration:(du||560)*SLOWK,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});a.onfinish=function(){g.remove();if(!gc.children.length)gc.remove()};}
-  for(i=oS;i<oE;i++){if(i<ns)ghost(i,{transform:'translateY('+(-(old[i].height+10))+'px)',opacity:1},15);else if(i>=nE)ghost(i,{transform:'translateY('+(old[i].height+10)+'px)',opacity:1},3)}
+  for(i=oS;i<oV;i++){if(i<ns)ghost(i,{transform:'translateY('+(-(old[i].height+10))+'px)',opacity:1},15);else if(i>=nV)ghost(i,{transform:'translateY('+(old[i].height+10)+'px)',opacity:1},3)}
   LS=ns;LE=nE;
-  for(i=0;i<n;i++)rows[i].style.display=(i<LS||i>=LE)?'none':'';
-  o.style.height=(c.e<LH.length?Math.max(c.s,lfull()-ldeck(8)):c.s)+'px';lpk(c);ltail();
-  for(i=LS;i<LE;i++){(function(r,i){var nr=r.getBoundingClientRect(),from;
+  for(i=0;i<n;i++)rows[i].style.display=(i<LS||i>=nV)?'none':'';
+  ltop();o.style.height=(c.e<LH.length?Math.max(c.s,lfull()-ldeck(8)):c.s)+'px';lpk(c);ltail();
+  for(i=LS;i<nV;i++){(function(r,i){var nr=r.getBoundingClientRect(),from;
     if(old[i])from={transform:'translateY('+(old[i].top-nr.top)+'px)',opacity:1};
-    else if(i>=oE)from={transform:'translateY('+(nr.height+10)+'px)',opacity:1};
+    else if(i>=oV)from={transform:'translateY('+(nr.height+10)+'px)',opacity:1};
     else from={transform:'translateY('+(-(nr.height+10))+'px)',opacity:1};
     r.style.transformOrigin='50% 0';
     r.animate([from,{transform:'none',opacity:1}],{duration:560*SLOWK,easing:'cubic-bezier(.3,.1,.2,1)'})})(rows[i],i)}
