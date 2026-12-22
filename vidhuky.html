@@ -206,7 +206,9 @@ body.fly #dock{display:flex!important;z-index:70}
 @keyframes vtO{to{opacity:0;filter:blur(18px) brightness(.7);transform:scale(1.08)}}
 @keyframes vtN{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
-.tail .tq{background:#1a2f4e;box-shadow:0 4px 8px rgba(0,6,20,.35)}
+.tail .tq{height:26px;background:var(--bg2);border-color:#2c4468;box-shadow:0 4px 8px rgba(0,6,20,.35)}
+.tail .tf{box-shadow:0 5px 10px rgba(0,6,20,.5)}
+.lst.pg{justify-content:flex-end}
 html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
@@ -388,8 +390,8 @@ function ltail(){
   var t=$('ltail'),o=$('list'),rows=o.children,n=rows.length,i;
   if(!t)return;
   if(selm||$('L').hidden||$('pn-list').hidden||!n||rows[0].className.indexOf('row')<0||LE>=n){t.hidden=true;return}
-  var f=LE,left=n-f,it=items[+rows[f].getAttribute('data-ix')]||{},m=Math.min(7,left),lay='',q;for(q=m-1;q>=1;q--)lay+='<div class="tl tq" style="top:'+(q*9)+'px;width:'+(96-q*3.4).toFixed(1)+'%;opacity:'+(1-q*.14).toFixed(2)+';z-index:'+(10-q)+'"></div>';t.style.height=ldeck(8)+'px';
-  t.innerHTML=lay+'<div class="tl t1" style="z-index:12"><span class="ch '+esc(it.t||'job')+'">'+esc(TL[it.t]||'')+'</span><b>'+esc(it.ua||it.title||'')+'</b><em>Ще '+left+'</em></div>';
+  var f=LE,left=n-f,m=Math.min(7,left),lay='',q;for(q=m-1;q>=0;q--)lay+='<div class="tl tq'+(q?'':' tf')+'" style="top:'+(q*9)+'px;width:'+(100-q*3.4).toFixed(1)+'%;opacity:'+(1-q*.1).toFixed(2)+';z-index:'+(12-q)+'"></div>';t.style.height=ldeck(8)+'px';
+  t.innerHTML=lay;
   t.hidden=false;t._f=f;
 }
 /* dir>0: karta se vysune z balíčku dolů do seznamu; dir<0: vrací se zpět */
@@ -421,8 +423,8 @@ $('ltail').addEventListener('click',function(){if(Date.now()-(this._pulled||0)<4
 /* potáhnout balíček nahoru: karta se z něj vytáhne */
 (function(){var t=$('ltail'),y0=null,mv=false,dy=0;
   t.addEventListener('pointerdown',function(e){y0=e.clientY;mv=false;dy=0;try{t.setPointerCapture(e.pointerId)}catch(_){}});
-  t.addEventListener('pointermove',function(e){if(y0==null)return;dy=Math.max(0,y0-e.clientY);if(dy>8)mv=true;var c=t.querySelector('.t1');if(mv&&c)c.style.transform='translateY('+(-Math.min(dy,70)*.9).toFixed(1)+'px)'});
-  function end(){if(y0==null)return;y0=null;if(mv){t._pulled=Date.now();var c=t.querySelector('.t1');if(c)c.style.transform='';if(dy>28)lmove(1)}}
+  t.addEventListener('pointermove',function(e){if(y0==null)return;dy=Math.max(0,y0-e.clientY);if(dy>8)mv=true;var c=t.querySelector('.tf');if(mv&&c)c.style.transform='translateY('+(-Math.min(dy,70)*.9).toFixed(1)+'px)'});
+  function end(){if(y0==null)return;y0=null;if(mv){t._pulled=Date.now();var c=t.querySelector('.tf');if(c)c.style.transform='';if(dy>28)lmove(1)}}
   ['pointerup','pointercancel'].forEach(function(n){t.addEventListener(n,end)})})();
 /* svislý švih po seznamu: dál / zpět */
 (function(){var o=$('list'),x0=0,y0=null,sw=0,wt=0;
