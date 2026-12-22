@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="uk">
 <head>
+<script src="perf.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Odpovědi</title>
@@ -697,6 +698,12 @@ function fit(){var o=$('out'),c=o.children[curIdx()];if(c)o.style.height=(c.offs
 function growAll(){var o=$('out');o.style.height='auto';Array.prototype.forEach.call(o.querySelectorAll('textarea'),grow);fit()}
 window.addEventListener('resize',function(){if(!$('M').hidden)growAll()});
 $('out').addEventListener('toggle',function(){growAll()},true);
+/* endless swipe: after the last page continues with the first, before the first comes the last */
+(function(){var o=$('out'),st=null;function atEnd(){return o.scrollLeft+o.clientWidth>=o.scrollWidth-4}function atStart(){return o.scrollLeft<=3}
+o.addEventListener('touchstart',function(e){st=null;if(e.touches.length!==1)return;var t=e.target;if(t.closest&&t.closest('.it,.acts,textarea,input,select,[contenteditable]'))return;st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),s:atStart(),e:atEnd()}},{passive:true});
+o.addEventListener('touchend',function(e){if(!st)return;var s=st;st=null;var c=e.changedTouches[0],dx=c.clientX-s.x,dy=c.clientY-s.y;if(Date.now()-s.t>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;
+  if(dx<0&&s.e&&atEnd())o.scrollTo({left:0,behavior:'smooth'});else if(dx>0&&s.s&&atStart())o.scrollTo({left:o.scrollWidth,behavior:'smooth'})},{passive:true})})();
+
 $('out').addEventListener('input',function(e){if(e.target&&e.target.tagName==='TEXTAREA'){grow(e.target);fit()}});
 function dots(i){
   var o=$('out'),n=o.children.length,d=$('dots');

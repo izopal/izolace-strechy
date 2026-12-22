@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="uk">
 <head>
+<script src="perf.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -1206,7 +1207,7 @@ function rAna0(m){var ys=anaYears(),now=new Date(),cy=String(now.getFullYear());
   (function(){var kt=$('an-tabs'),on=kt&&kt.querySelector('.on');if(on)kt.scrollLeft=Math.max(0,on.offsetLeft-(kt.clientWidth-on.offsetWidth)/2);
     if(m._anSw)m.removeEventListener('touchstart',m._anSw.s);var st=null;function s0(e){if(e.touches.length!==1||e.target.closest('.kt,.tw,.stk,svg,canvas,input,select,textarea,.sw,[data-chart]')){st=null;return}st={x:e.touches[0].clientX,y:e.touches[0].clientY}}
     function e0(e){if(!st)return;var t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;st=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;var ids=tabs.map(function(q){return q[0]}),i=ids.indexOf(V.anaT||'z')+(dx<0?1:-1);if(i<0||i>=ids.length)return;anaSw(m,ids[i]);window.scrollTo(0,0)}
-    m._anSw={s:s0};m.ontouchstart=s0;m.ontouchend=e0})()}
+    m._anSw={s:s0}})()}
 function costSum(a){return a.reduce(function(x,y){return x+y},0)}
 function rArch(m){var A=V.arch,roky=[];DB.faktury.forEach(function(f){var y=String(f.datum||'').slice(0,4);if(y&&roky.indexOf(y)<0)roky.push(y)});roky.sort().reverse();
   var odbs=[];DB.faktury.forEach(function(f){if(f.odb&&odbs.indexOf(f.odb)<0)odbs.push(f.odb)});
@@ -1876,6 +1877,16 @@ var actArc=null,ALLOW=['k-ed','k-fa','k-pdf','k-snd','k-cp','f-pdf','f-snd','f-s
 function edToggle(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()}
 function secLabel(){bSec.innerHTML=ico(tab)+'<span>'+SH[tab]+'</span>';bSec.setAttribute('aria-label',SH[tab]);var al=trhAlerts().filter(function(x){return x.ch>=10}).length;bSec.classList.toggle('al',al>0&&tab!=='ana')}
 function curIdx(){return TABS.map(function(t){return t[0]}).indexOf(tab==='tyd'?'pom':tab)}
+/* swipe left/right: next/previous sub-tab, endless loop (last -> first, first -> last); without sub-tabs the same between sections */
+(function(){var st=null,BAD='.kt,.tw,.stk,svg,canvas,input,select,textarea,.sw,[data-chart],.ai,.dr,.arc,.dockrow,.kbar,[contenteditable],.pk-l,.fb';
+function hs(el){while(el&&el!==document.body&&el.nodeType===1){var ox=getComputedStyle(el).overflowX;if((ox==='auto'||ox==='scroll')&&el.scrollWidth>el.clientWidth+2)return true;el=el.parentElement}return false}
+function modalOn(){var o=document.getElementById('ov');return !!(o&&(o.classList.contains('on')||(o.offsetParent&&o.children.length&&getComputedStyle(o).display!=='none')))||!!arcOpen}
+document.addEventListener('touchstart',function(e){st=null;if(e.touches.length!==1||modalOn())return;var t=e.target,x=e.touches[0].clientX;if(x<24||x>innerWidth-24)return;if(t.closest&&t.closest(BAD))return;if(hs(t))return;st={x:x,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+document.addEventListener('touchend',function(e){if(!st)return;var s=st;st=null;var c=e.changedTouches[0],dx=c.clientX-s.x,dy=c.clientY-s.y;if(Date.now()-s.t>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7||modalOn())return;
+  var d=dx<0?1:-1,m=document.getElementById('main'),kt=m&&[].filter.call(m.querySelectorAll('.kt'),function(k){return k.offsetParent})[0];
+  if(kt){var bs=[].slice.call(kt.querySelectorAll('button')).filter(function(b){return !b.disabled&&b.offsetParent});if(bs.length<2)return;var i=bs.findIndex(function(b){return b.classList.contains('on')});if(i<0)i=0;var nb=bs[(i+d+bs.length)%bs.length];nb.click();setTimeout(function(){var k2=m.querySelector('.kt .on');if(k2&&k2.parentElement)k2.parentElement.scrollLeft=Math.max(0,k2.offsetLeft-(k2.parentElement.clientWidth-k2.offsetWidth)/2)},80);if(window.fxSnd)try{fxSnd('swipe')}catch(x){}return}
+  var ids=TABS.map(function(q){return q[0]}),ci=curIdx();if(ci<0)ci=0;go(ids[(ci+d+ids.length)%ids.length]);if(window.fxSnd)try{fxSnd('swipe')}catch(x){}},{passive:true})})();
+
 function rebuild(){secLabel();var idx=curIdx();var aln=trhAlerts().filter(function(x){return x.ch>=10}).length,ai=TABS.map(function(t){return t[0]}).indexOf('ana');secArc.panel.querySelectorAll('.tb').forEach(function(b,i){b.classList.toggle('pri',i===idx);b.classList.toggle('al',i===ai&&aln>0)});
   var AI={'k-ed':['Змінити тип','pen'],'k-fa':['У фактуру','doc2'],'k-pdf':['Зберегти PDF','pdf'],'k-snd':['Надіслати PDF','send'],'k-cp':['Копіювати','cp'],'f-pdf':['Зберегти PDF','pdf'],'f-snd':['Надіслати PDF','send'],'f-sv':['В архів','sv'],'f-new':['Нова','plus'],'a-paid':['Оплачено','chk'],'a-send':['Надіслати PDF','send'],'a-imp':['Розпис','up'],'a-odb':['Замовник','userp'],'an-t-z':['Загал','ana'],'an-t-f':['Фірма','fir'],'an-t-p':['Помічники','pom'],'an-t-w':['Огляд робіт','ana'],'an-t-wm':['Ринок','cen'],'an-t-wy':['Рік до року','tyd'],'p-wk':['Тиждень','tyd'],'t-back':['Помічники','pom'],'p-imp':['Імпорт','up'],'p-newd':['Помічник','userp'],'c-imp':['Прайс','up'],'p-pdf':['Прайс PDF','send'],'p-xls':['Прайс Excel','send'],'p-pdf2':['Зберегти PDF','dl'],'p-xls2':['Зберегти Excel','dl'],'c-add':['Робота','plus'],'c-list':['Ціник','tagp'],'fi-add':['Замовник','userp'],'fi-addd':['Постачальник','userp'],'d-bk':['Копія','dl'],'d-pw':['Пароль','key'],'t-snd':['Надіслати PDF','send'],'t-pdf':['Зберегти PDF','pdf']};
   var items=[],GR={'p-pdf':['Надіслати прайс','send','Надіслати прайс',['p-pdf','p-xls'],['PDF','Excel']],'c-add':['Додати','plus','Що додати',['c-add','c-list'],['Роботу','Ціник']]},GM={};
