@@ -2009,7 +2009,7 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
   if(R&&!R.small){var mA=Math.min(ex*mm,(R.n-R.s-ex)*.35),mO=Math.min(ey*mm,(R.e-R.w-ey)*.35);if(v.s>=R.s+mA&&v.n<=R.n-mA&&v.w>=R.w+mO&&v.e<=R.e-mO)return}
   if(Date.now()-MP.fail<6000)return;
   if(Date.now()-(MP.last||0)<700){if(!MP.gt)MP.gt=setTimeout(function(){MP.gt=0;mpRegion()},750);return}
-  var cLa=(v.s+v.n)/2,cLo=(v.w+v.e)/2,sm=!R,kk=sm?.8:Math.max(1,Math.min(2.5,.5+2*mm)),hl=Math.min(.012,Math.max(sm?.0016:.003,ex*kk)),ho=Math.min(.018,Math.max(sm?.0025:.0045,ey*kk));
+  var cLa=(v.s+v.n)/2,cLo=(v.w+v.e)/2,sm=!R,kk=sm?.8:Math.max(1,Math.min(2.5,.5+2*mm)),hl=Math.min(.012,Math.max(sm?.0016:.005,ex*kk)),ho=Math.min(.018,Math.max(sm?.0025:.0075,ey*kk));
   if(!sm&&MP.dn){var ar0=4*hl*ho,mx=((window.izoPerf&&izoPerf.cap)||5000)/MP.dn;if(ar0>mx){var f0=Math.max(.5,Math.sqrt(mx/ar0));hl=Math.max(ex*.9,hl*f0);ho=Math.max(ey*.9,ho*f0)}}
  
   cLa=Math.round(cLa/.0004)*.0004;cLo=Math.round(cLo/.0006)*.0006;
