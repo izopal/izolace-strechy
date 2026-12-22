@@ -1998,7 +1998,7 @@ function mpRace(q){return new Promise(function(res,rej){var done=false,left=MPEP
     .then(function(j){if(!done){done=true;fin();res(j)}}).catch(function(e){if(!er||String(er).indexOf('odpověď')!==0)er=String(e&&e.name==='AbortError'?er:(e&&e.name)||e);if(--left===0&&!done){fin();rej(er||'síť')}})},k*1500))});
   tms.push(setTimeout(function(){if(!done){done=true;fin();rej(er||'čas vypršel')}},32000))})}
 function mpWays(j){var N={};(j.elements||[]).forEach(function(e){if(e.type==='node')N[e.id]=e});
-  return (j.elements||[]).filter(function(e){return e.type==='way'&&e.nodes}).map(function(e){return {id:e.id,t:e.tags||{},P:e.nodes.map(function(id){return N[id]}).filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)})}})}
+  return (j.elements||[]).filter(function(e){return e.type==='way'&&(e.geometry||e.nodes)}).map(function(e){return {id:e.id,t:e.tags||{},P:e.geometry?e.geometry.filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)}):e.nodes.map(function(id){return N[id]}).filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)})}})}
 function mpCached(key,q){var K='izo_mp_'+key;try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.t<12096e5)return Promise.resolve(c.j)}catch(e){}
   return mpRace(q).then(function(j){try{localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e){try{Object.keys(localStorage).filter(function(x){return x.indexOf('izo_mp_')===0}).forEach(function(x){localStorage.removeItem(x)});localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e2){}}return j})}
 function mpIdx(N,bb,dn){try{var ix=JSON.parse(localStorage.getItem('izo_mp_idx')||'[]').filter(function(x){return x.bb!==bb});ix.unshift({bb:bb,s:N.s,n:N.n,w:N.w,e:N.e,dn:dn||0});localStorage.setItem('izo_mp_idx',JSON.stringify(ix.slice(0,8)))}catch(e){}}
@@ -2019,12 +2019,12 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
   if(R&&!R.small){var mA=Math.min(ex*mm,(R.n-R.s-ex)*.35),mO=Math.min(ey*mm,(R.e-R.w-ey)*.35);if(v.s>=R.s+mA&&v.n<=R.n-mA&&v.w>=R.w+mO&&v.e<=R.e-mO)return}
   if(Date.now()-MP.fail<6000)return;
   if(Date.now()-(MP.last||0)<700){if(!MP.gt)MP.gt=setTimeout(function(){MP.gt=0;mpRegion()},750);return}
-  var cLa=(v.s+v.n)/2,cLo=(v.w+v.e)/2,sm=!R,kk=sm?.8:Math.max(1,Math.min(2.5,.5+2*mm)),hl=Math.min(.012,Math.max(sm?.0016:.005,ex*kk)),ho=Math.min(.018,Math.max(sm?.0025:.0075,ey*kk));
+  var cLa=(v.s+v.n)/2,cLo=(v.w+v.e)/2,sm=!R,kk=sm?.8:Math.max(1,Math.min(2.5,.5+2*mm)),hl=Math.min(.012,Math.max(sm?.0011:.005,ex*kk)),ho=Math.min(.018,Math.max(sm?.0017:.0075,ey*kk));
   if(!sm&&MP.dn){var ar0=4*hl*ho,mx=((window.izoPerf&&izoPerf.cap)||5000)/MP.dn;if(ar0>mx){var f0=Math.max(.5,Math.sqrt(mx/ar0));hl=Math.max(ex*.9,hl*f0);ho=Math.max(ey*.9,ho*f0)}}
  
   cLa=Math.round(cLa/.0004)*.0004;cLo=Math.round(cLo/.0006)*.0006;
   var N={s:cLa-hl,n:cLa+hl,w:cLo-ho,e:cLo+ho,small:sm},bb=[N.s,N.w,N.n,N.e].map(function(x){return x.toFixed(5)}).join(','),gen=MP.gen;
-  function Q(body){return '[bbox:'+bb+'][out:json][timeout:25];('+body+');out body;>;out skel;'}
+  function Q(body){return '[bbox:'+bb+'][out:json][timeout:25];('+body+');out geom;'}
   MP.busy=true;MP.last=Date.now();MP.ts=performance.now();$('ml').hidden=false;if(MP.sel<0)mpSt(Lg('Načítám okolí…','Завантажую околиці…'));
   var pr=mpCached('r'+bb,Q("way['highway']['highway'!~'platform|steps'];way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];"));pr.catch(function(){});
   mpCached('b'+bb,Q("way['building'];")).then(function(j){if(gen!==MP.gen)throw 'x';
