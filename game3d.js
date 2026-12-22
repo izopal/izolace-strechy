@@ -7,6 +7,8 @@ export function create(canvas){
   var lost=false;canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();lost=true},false);
   var scene=new T.Scene();scene.background=new T.Color(0x0b2a3a);scene.fog=new T.Fog(0x12483a,22,95);
   var cam=new T.PerspectiveCamera(50,1,.2,200);
+  // environment (soft sky/ground gradient for reflections)
+  (function(){try{var c=document.createElement('canvas');c.width=16;c.height=256;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#9fd8ff');gr.addColorStop(.45,'#dff3ea');gr.addColorStop(.5,'#6a8f7c');gr.addColorStop(1,'#10382a');g.fillStyle=gr;g.fillRect(0,0,16,256);var tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;var es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(10,32,16),new T.MeshBasicMaterial({map:tx,side:T.BackSide})));var pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(es,.04).texture;scene.environmentIntensity=.55;pm.dispose()}catch(e){}})();
   // lights
   scene.add(new T.HemisphereLight(0xcfeede,0x06201a,.55));
   var sun=new T.DirectionalLight(0xfff0d2,1.9);sun.position.set(-5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=-5;sc.right=5;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=30;sun.shadow.bias=-.0004;sun.shadow.radius=3;scene.add(sun);scene.add(sun.target);
@@ -77,9 +79,10 @@ export function create(canvas){
       var ed=new T.LineSegments(new T.EdgesGeometry(eg,20),new T.LineBasicMaterial({color:0xffe2a8}));roofG.add(ed)}}
   var cur=new T.Mesh(BOX,mPath),curG=new T.Mesh(BOX,mGlow);scene.add(cur);scene.add(curG);
   var W0=0,H0=0,rcache=0;
-  function resize(w,h,dpr){W0=w;H0=h;R.setPixelRatio(Math.min(dpr||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  var ok=true,fireI=0,lastT=null;
-  function render(S){if(lost)return false;if(S.W!==W0||S.H!==H0||S.dpr!==rcache){rcache=S.dpr;resize(S.W,S.H,S.dpr)}
+  function resize(w,h,dpr){W0=w;H0=h;R.setPixelRatio(Math.min(dpr||1,dprCap));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  var ok=true,fireI=0,lastT=null,qLv=0,ft=0,fN=0,pT=0,dprCap=2,headLag=0;
+  function adapt(){var n=performance.now();if(pT){var d=n-pT;if(d<250){ft+=d;fN++;if(fN>=60){var av=ft/fN;ft=0;fN=0;if(av>23&&qLv<3){qLv++;if(qLv===1)dprCap=1.5;else if(qLv===2){dprCap=1;}else{R.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(function(o){if(o.material)o.material.needsUpdate=true})}rcache=-1}}}}pT=n}
+  function render(S){if(lost)return false;adapt();if(S.W!==W0||S.H!==H0||S.dpr!==rcache){rcache=S.dpr;resize(S.W,S.H,S.dpr)}
     cam.fov=2*Math.atan(S.H/(2*S.F))*180/Math.PI;cam.setViewOffset(S.W,S.H,0,S.H/2-S.oy,S.W,S.H);cam.position.set(S.C[0],S.C[2],S.C[1]);cam.lookAt(S.C[0]+S.fw[0],S.C[2]+S.fw[2],S.C[1]+S.fw[1]);cam.updateProjectionMatrix();
     rebuild(S);
     // current (live) segment
@@ -87,9 +90,9 @@ export function create(canvas){
     ring.position.x=P[0][0];ring.position.z=P[0][1];var pr=1+.12*Math.sin(S.t*4);ring.scale.set(pr,pr,pr);
     // bull
     var t=S.t,mv=S.mv,ph=S.ph,jump=S.jump;bull.scale.setScalar(S.done?1.5:2.1);bull.position.set(S.hero[0],jump*2.1,S.hero[1]);bull.rotation.y=-S.yaw;
-    var bob=Math.abs(Math.sin(ph))*.03*mv+Math.sin(t*2.2)*.007*(1-mv);body.position.y=bob;body.rotation.z=Math.sin(ph)*.03*mv;body.rotation.x=Math.sin(ph*.5)*.02*mv;
+    var bob=Math.abs(Math.sin(ph))*.03*mv+Math.sin(t*2.2)*.007*(1-mv);body.position.y=bob;body.rotation.z=Math.sin(ph)*.03*mv;body.position.z=Math.sin(ph)*.025*mv;body.rotation.x=Math.sin(ph*.5)*.02*mv;
     legs.forEach(function(L){var a=ph+L.off,sw=Math.sin(a)*.62*mv,lift=Math.max(0,Math.cos(a));L.hip.rotation.z=-sw;L.knee.rotation.z=(lift*.9*mv)+.12*(S.cheer?1:0)}); 
-    var nod=S.talk?Math.sin(t*9)*.05:0;head.rotation.z=nod+(S.cheer?.28:0)+Math.sin(ph)*.05*mv;head.rotation.y=Math.sin(t*.9)*.12*(1-mv);
+    var nod=S.talk?Math.sin(t*9)*.05:0;headLag+=(Math.sin(ph-.9)*.06*mv-headLag)*.2;head.rotation.z=nod+(S.cheer?.28:0)+headLag;head.rotation.y=Math.sin(t*.9)*.12*(1-mv);
     var bl=(t%3.4)<.12?.15:1;eyes.forEach(function(e){e.scale.y=.026*bl});
     tail.rotation.z=Math.sin(t*3+ph)*(.12+.12*mv);tail.rotation.x=Math.sin(t*2.1)*.1;
     sun.position.set(S.hero[0]-5,9,S.hero[1]+6);sun.target.position.set(S.hero[0],0,S.hero[1]);sun.target.updateMatrixWorld();
