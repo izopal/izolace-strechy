@@ -3,8 +3,13 @@
 var P=window.izoPerf={level:0,dpr:3,cap:5000,fps:60},H=document.documentElement,hist=[],act=0,lastAct=0,raf=0,prev=0,good=0,lvT=0;
 var st=document.createElement('style');st.textContent=
  'html[data-perf="1"] *,html[data-perf="2"] *{text-shadow:none!important}'+
- 'html[data-perf="2"] *{filter:none!important;box-shadow:none!important;transition-duration:.08s!important}';
+ 'html[data-perf="2"] *{filter:none!important;box-shadow:none!important;transition-duration:.08s!important}'+
+ 'html,body{overscroll-behavior-y:none}';
 (document.head||H).appendChild(st);
+/* nested scrollers never pass the gesture on to the page (no header drag / bounce at the end of an inner list); page itself does not rubber-band */
+function contain(el){var n=0;while(el&&el!==document.documentElement&&el.nodeType===1&&n++<30){var c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&c.overscrollBehaviorY!=='contain'&&c.overscrollBehaviorY!=='none')el.style.overscrollBehavior='contain';el=el.parentElement}}
+document.addEventListener('touchstart',function(e){contain(e.target)},{passive:true,capture:true});
+document.addEventListener('wheel',function(e){contain(e.target)},{passive:true,capture:true});
 function apply(l){if(l===P.level)return;lvT=performance.now();P.level=l;P.dpr=[3,2,1.5][l];P.cap=[5000,3200,1800][l];H.setAttribute('data-perf',l);try{window.dispatchEvent(new Event('izoperf'))}catch(e){}}
 function mark(){lastAct=performance.now();if(!raf){prev=0;raf=requestAnimationFrame(tick)}}
 ['pointermove','touchmove','scroll','wheel','pointerdown'].forEach(function(n){addEventListener(n,mark,{passive:true,capture:true})});
