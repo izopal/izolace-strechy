@@ -209,6 +209,7 @@ body.fly #dock{display:flex!important;z-index:70}
 .tail .tq{height:26px;background:var(--bg2);border-color:#2c4468;box-shadow:0 4px 8px rgba(0,6,20,.35)}
 .tail .tf{box-shadow:0 5px 10px rgba(0,6,20,.5)}
 .lst.pg{justify-content:flex-end}
+.lst{position:relative;z-index:6}
 html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
@@ -390,7 +391,7 @@ function ltail(){
   var t=$('ltail'),o=$('list'),rows=o.children,n=rows.length,i;
   if(!t)return;
   if(selm||$('L').hidden||$('pn-list').hidden||!n||rows[0].className.indexOf('row')<0||LE>=n){t.hidden=true;return}
-  var f=LE,left=n-f,m=Math.min(7,left),lay='',q;for(q=m-1;q>=0;q--)lay+='<div class="tl tq'+(q?'':' tf')+'" style="top:'+(q*9)+'px;width:'+(100-q*3.4).toFixed(1)+'%;opacity:'+(1-q*.1).toFixed(2)+';z-index:'+(12-q)+'"></div>';t.style.height=ldeck(8)+'px';
+  var f=LE,left=n-f,m=Math.min(7,left),lay='',q;for(q=m;q>=1;q--)lay+='<div class="tl tq'+(q===1?' tf':'')+'" style="top:'+(q*9-26)+'px;width:'+(100-q*3.4).toFixed(1)+'%;opacity:'+(1-(q-1)*.1).toFixed(2)+';z-index:'+(5-Math.min(4,q-1))+'"></div>';t.style.height=ldeck(8)+'px';
   t.innerHTML=lay;
   t.hidden=false;t._f=f;
 }
