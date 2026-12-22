@@ -1948,11 +1948,11 @@ function mpLocal(lat,lon){var k=111320;return [(lon-MP.lon)*k*Math.cos(MP.lat*Ma
 function mpArea(P){var A=0;for(var i=0;i<P.length;i++){var q=P[(i+1)%P.length];A+=P[i][0]*q[1]-q[0]*P[i][1]}return A/2}
 function mpH(t){var h=parseFloat(String(t.height||'').replace(',','.'));if(!(h>0)){var l=parseFloat(t['building:levels']);h=l>0?l*3+1:(t.building==='garage'||t.building==='shed'?3:9)}return Math.min(h,70)}
 var MPW={motorway:12,trunk:12,primary:10,secondary:9,tertiary:8,residential:6,unclassified:6,living_street:5,service:4,pedestrian:4,track:3,footway:2,path:1.5,cycleway:2,steps:1.5};
-function mpK(o){var n=performance.now(),k=1;if(o.t0!=null){var a=(n-o.t0)/520;k=a<=0?0:a>=1?1:1-Math.pow(1-a,3);if(a<1)MP.an=true}if(o.d!=null){var b=(n-o.d)/380;k=b>=1?0:k*(1-b);MP.an=true}return k}
+function mpK(o){var n=performance.now(),k=1;if(o.t0!=null){var a=(n-o.t0)/240;k=a<=0?0:a>=1?1:1-Math.pow(1-a,3);if(a<1)MP.an=true}if(o.d!=null){var b=(n-o.d)/200;k=b>=1?0:k*(1-b);MP.an=true}return k}
 function mpPrep(o){var P=o.p,n=P.length,cx=0,cy=0,i;for(i=0;i<n;i++){cx+=P[i][0];cy+=P[i][1]}cx/=n;cy/=n;var m=0;for(i=0;i<n;i++){var d=Math.hypot(P[i][0]-cx,P[i][1]-cy);if(d>m)m=d}o.c=[cx,cy];o.rad=m;if(o.h!==undefined)o.ar=mpArea(P);return o}
 function mpMerge(old,nw,dead){var m={},seen={},out=[],now=performance.now(),rank=0,vx=MP.vx,vy=MP.vy;old.forEach(function(o){m[o.id]=o});
   nw.forEach(function(o){var cx=0,cy=0,P=o.p;for(var i=0;i<P.length;i++){cx+=P[i][0];cy+=P[i][1]}o.dd=Math.hypot(cx/P.length-vx,cy/P.length-vy)});nw.sort(function(a,b){return a.dd-b.dd});
-  nw.forEach(function(o){seen[o.id]=1;var ex=m[o.id];if(ex)out.push(ex);else{o.t0=now+Math.min(900,rank*10);rank++;out.push(o)}});
+  nw.forEach(function(o){seen[o.id]=1;var ex=m[o.id];if(ex)out.push(ex);else{o.t0=now+Math.min(140,rank*1.5);rank++;out.push(o)}});
   old.forEach(function(o){if(!seen[o.id]){o.d=now;dead.push(o)}});return out}
 function mpBase(){var c=$('mc');return Math.min(c.clientWidth,c.clientHeight)/170}
 function mpS(q){var dx=q[0]-MP.vx,dy=q[1]-MP.vy,c=Math.cos(MP.rot),s=Math.sin(MP.rot);return [MP.cx+(dx*c-dy*s)*MP.sc,MP.cy+(dx*s+dy*c)*MP.sc]}
@@ -1999,7 +1999,15 @@ function mpWays(j){var N={};(j.elements||[]).forEach(function(e){if(e.type==='no
   return (j.elements||[]).filter(function(e){return e.type==='way'&&e.nodes}).map(function(e){return {id:e.id,t:e.tags||{},P:e.nodes.map(function(id){return N[id]}).filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)})}})}
 function mpCached(key,q){var K='izo_mp_'+key;try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.t<12096e5)return Promise.resolve(c.j)}catch(e){}
   return mpRace(q).then(function(j){try{localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e){try{Object.keys(localStorage).filter(function(x){return x.indexOf('izo_mp_')===0}).forEach(function(x){localStorage.removeItem(x)});localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e2){}}return j})}
-function mpLoad(lat,lon){MP.lat=lat;MP.lon=lon;MP.reg=null;MP.busy=false;MP.want=0;MP.fail=0;MP.b=[];MP.r=[];MP.g=[];MP.db=[];MP.dr=[];MP.dg=[];MP.vx=0;MP.vy=0;MP.z=1;MP.rot=0;MP.sel=-1;MP.gen++;mpStop();$('mtake').disabled=true;mpSt(Lg('Načítám budovy…','Завантажую будівлі…'));mpDraw();mpRegion()}
+function mpIdx(N,bb,dn){try{var ix=JSON.parse(localStorage.getItem('izo_mp_idx')||'[]').filter(function(x){return x.bb!==bb});ix.unshift({bb:bb,s:N.s,n:N.n,w:N.w,e:N.e,dn:dn||0});localStorage.setItem('izo_mp_idx',JSON.stringify(ix.slice(0,8)))}catch(e){}}
+function mpArch(lat,lon){try{var ix=JSON.parse(localStorage.getItem('izo_mp_idx')||'[]'),best=null;
+  ix.forEach(function(R){var mh=(R.n-R.s)*.18,mw=(R.e-R.w)*.18;if(lat>R.s+mh&&lat<R.n-mh&&lon>R.w+mw&&lon<R.e-mw&&(!best||(R.n-R.s)*(R.e-R.w)>(best.n-best.s)*(best.e-best.w)))best=R});
+  if(!best)return false;var cb=JSON.parse(localStorage.getItem('izo_mp_b'+best.bb)||'null'),cr=JSON.parse(localStorage.getItem('izo_mp_r'+best.bb)||'null');
+  if(!cb||Date.now()-cb.t>=12096e5)return false;
+  var nb=[];mpWays(cb.j).forEach(function(w){if(w.P.length>=4&&w.t.building){w.P.pop();nb.push({id:w.id,p:w.P,t:w.t,h:mpH(w.t)})}});nb.forEach(mpPrep);MP.b=nb;
+  if(cr&&cr.j){var nr=[],ng=[];mpWays(cr.j).forEach(function(w){if(w.t.highway)nr.push({id:w.id,p:w.P,w:MPW[w.t.highway]||3,n:w.t.name||''});else if(w.P.length>=4)ng.push({id:w.id,p:w.P})});nr.forEach(mpPrep);ng.forEach(mpPrep);MP.r=nr;MP.g=ng}
+  MP.reg={s:best.s,n:best.n,w:best.w,e:best.e,small:false};if(best.dn)MP.dn=best.dn;return true}catch(e){MP.b=[];MP.r=[];MP.g=[];MP.reg=null;return false}}
+function mpLoad(lat,lon){MP.lat=lat;MP.lon=lon;MP.reg=null;MP.busy=false;MP.want=0;MP.fail=0;MP.b=[];MP.r=[];MP.g=[];MP.db=[];MP.dr=[];MP.dg=[];MP.vx=0;MP.vy=0;MP.z=1;MP.rot=0;MP.sel=-1;MP.gen++;mpStop();$('mtake').disabled=true;var hit=mpArch(lat,lon);mpSt(hit?Lg('Budov '+MP.b.length+' · cest '+MP.r.length+'. Klepněte na budovu.','Будівель '+MP.b.length+' · доріг '+MP.r.length+'. Торкніться будівлі.'):Lg('Načítám budovy…','Завантажую будівлі…'));mpDraw();mpRegion()}
 function mpView(){var r=$('mc').getBoundingClientRect(),la=[],lo=[],kx=111320*Math.cos(MP.lat*Math.PI/180);
   [[0,0],[r.width,0],[0,r.height],[r.width,r.height]].forEach(function(p){var w=mpW(p[0],p[1]);la.push(MP.lat-w[1]/111132);lo.push(MP.lon+w[0]/kx)});
   return {s:Math.min.apply(0,la),n:Math.max.apply(0,la),w:Math.min.apply(0,lo),e:Math.max.apply(0,lo)}}
@@ -2021,7 +2029,7 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
     MP.sel=sb?MP.b.indexOf(sb):-1;if(MP.sel<0)$('mtake').disabled=true;
     MP.lt=MP.lt?(MP.lt+(performance.now()-MP.ts)/1000)/2:(performance.now()-MP.ts)/1000;if(!N.small)MP.dn=Math.max(1,nb.length)/(4*hl*ho);MP.reg=N;if(MP.sel<0)mpSt(MP.b.length?Lg('Klepněte na budovu. Posun, zvětšení a otočení prsty.','Торкніться будівлі. Двигайте, збільшуйте й обертайте пальцями.'):Lg('Tady zatím nejsou obrysy budov. Posuňte mapu.','Тут поки немає контурів будівель. Посуньте карту.'));mpDraw();
     return mpCached('r'+bb,Q("way['highway']['highway'!~'platform|steps'];way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];")).then(function(j2){if(gen!==MP.gen)return;
-      var nr=[],ng=[];mpWays(j2).forEach(function(w){if(w.t.highway)nr.push({id:w.id,p:w.P,w:MPW[w.t.highway]||3,n:w.t.name||''});else if(w.P.length>=4)ng.push({id:w.id,p:w.P})});nr.forEach(mpPrep);ng.forEach(mpPrep);MP.r=mpMerge(MP.r,nr,MP.dr);MP.g=mpMerge(MP.g,ng,MP.dg);
+      var nr=[],ng=[];mpWays(j2).forEach(function(w){if(w.t.highway)nr.push({id:w.id,p:w.P,w:MPW[w.t.highway]||3,n:w.t.name||''});else if(w.P.length>=4)ng.push({id:w.id,p:w.P})});nr.forEach(mpPrep);ng.forEach(mpPrep);MP.r=mpMerge(MP.r,nr,MP.dr);MP.g=mpMerge(MP.g,ng,MP.dg);mpIdx(N,bb,MP.dn);
       if(MP.sel<0)mpSt(Lg('Budov '+MP.b.length+' · cest '+MP.r.length+'. Klepněte na budovu.','Будівель '+MP.b.length+' · доріг '+MP.r.length+'. Торкніться будівлі.'));mpDraw()}).catch(function(){})})
   
   .then(function(){MP.busy=false;$('ml').hidden=true;MP.fail=0;MP.want=0;if(gen===MP.gen)mpRegion()},function(e){MP.busy=false;$('ml').hidden=true;if(e==='x')return;MP.fail=Date.now();
