@@ -1,8 +1,10 @@
 /* offline cache: HTML network-first (always fresh when online), assets cache-first */
-var V='izo-v18',PRE=['./','perf.js','app.html','zakazky.html','vidhuky.html','index.html','konstruktor.html','kancelar.html','cenik-tpl.js','pdfjs/pdf.js','pdfjs/pdf.worker.js','logo-bull.png','game3d.js','vendor/three.module.js','vendor/three.core.js','vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js','vendor/SkeletonUtils.js','models/bull.glb','icon-192.png','icon-maskable-512.png','manifest.webmanifest'];
+var V='izo-v19',PRE=['./','perf.js','app.html','zakazky.html','vidhuky.html','index.html','konstruktor.html','kancelar.html','cenik-tpl.js','pdfjs/pdf.js','pdfjs/pdf.worker.js','logo-bull.png','game3d.js','vendor/three.module.js','vendor/three.core.js','vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js','vendor/SkeletonUtils.js','models/bull.glb','icon-192.png','icon-maskable-512.png','manifest.webmanifest'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(PRE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  var html=r.mode==='navigate'||/\.html?(\?|$)|\/perf\.js(\?|$)/.test(r.url);
-  if(html)e.respondWith(fetch(r,{cache:'no-cache'}).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)});return res}).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||caches.match('konstruktor.html')})}));
+var CDN=/^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
+self.addEventListener('fetch',function(e){var r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
+  if(u.origin!==location.origin){if(!CDN.test(u.hostname))return;e.respondWith(caches.match(r).then(function(m){var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==='opaque')){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)})}return res}).catch(function(){return m});return m||net}));return}
+  var html=r.mode==='navigate'||/\.html?(\?|$)|\/(perf|game3d|cenik-tpl)\.js(\?|$)/.test(r.url);
+  if(html)e.respondWith(fetch(r,{cache:'no-cache'}).then(function(res){if(res.ok){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(m){return m||caches.match('konstruktor.html')})}));
   else e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(res){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)});return res})}))});
