@@ -1943,22 +1943,23 @@ function mpH(t){var h=parseFloat(String(t.height||'').replace(',','.'));if(!(h>0
 var MPW={motorway:12,trunk:12,primary:10,secondary:9,tertiary:8,residential:6,unclassified:6,living_street:5,service:4,pedestrian:4,track:3,footway:2,path:1.5,cycleway:2,steps:1.5};
 function mpDraw(){var c=$('mc'),r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
   var g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#f3efe6';g.fillRect(0,0,r.width,r.height);
-  var R=62,sc=Math.min(r.width,r.height)/(2*R)*MP.z;MP.sc=sc;MP.cx=r.width/2;MP.cy=r.height/2;var H=95,vx=MP.vx,vy=MP.vy;
+  var R=85,sc=Math.min(r.width,r.height)/(2*R)*MP.z;MP.sc=sc;MP.cx=r.width/2;MP.cy=r.height/2;var H=250,vx=MP.vx,vy=MP.vy;
   function X(q){return MP.cx+(q[0]-vx)*sc}function Y(q){return MP.cy+(q[1]-vy)*sc}
   function path(P,close){g.beginPath();P.forEach(function(q,k){k?g.lineTo(X(q),Y(q)):g.moveTo(X(q),Y(q))});if(close)g.closePath()}
-  MP.g.forEach(function(P){path(P,true);g.fillStyle='#cfe5b8';g.fill()});
+  function rpath(P,rd){var n=P.length;g.beginPath();for(var i=0;i<n;i++){var a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1,r1=Math.min(rd,l1/2)/l1,r2=Math.min(rd,l2/2)/l2,p1=[b[0]+(a[0]-b[0])*r1,b[1]+(a[1]-b[1])*r1],p2=[b[0]+(c[0]-b[0])*r2,b[1]+(c[1]-b[1])*r2];i?g.lineTo(X(p1),Y(p1)):g.moveTo(X(p1),Y(p1));g.quadraticCurveTo(X(b),Y(b),X(p2),Y(p2))}g.closePath()}
+  MP.g.forEach(function(P){rpath(P,3);g.fillStyle='#cfe5b8';g.fill()});
   g.lineCap='round';g.lineJoin='round';
   MP.r.forEach(function(o){path(o.p,false);g.strokeStyle='#ddd7c8';g.lineWidth=(o.w+1.6)*sc;g.stroke()});
   MP.r.forEach(function(o){path(o.p,false);g.strokeStyle='#ffffff';g.lineWidth=o.w*sc;g.stroke()});
   function roofOf(q,h){var f=H/(H-h);return [vx+(q[0]-vx)*f,vy+(q[1]-vy)*f]}
   var order=MP.b.map(function(B,i){var cx=0,cy=0;B.p.forEach(function(q){cx+=q[0];cy+=q[1]});B.c=[cx/B.p.length,cy/B.p.length];return i}).sort(function(i,j){return Math.hypot(MP.b[j].c[0]-vx,MP.b[j].c[1]-vy)-Math.hypot(MP.b[i].c[0]-vx,MP.b[i].c[1]-vy)});
-  order.forEach(function(i){var B=MP.b[i];path(B.p.map(function(q){return [q[0]+B.h*.28,q[1]+B.h*.2]}),true);g.fillStyle='rgba(60,50,30,.12)';g.fill()});
-  order.forEach(function(i){var B=MP.b[i],sel=i===MP.sel,ar=mpArea(B.p),sg=ar>0?1:-1,n=B.p.length,rp=B.p.map(function(q){return roofOf(q,B.h)});B.rp=rp;
+  order.forEach(function(i){var B=MP.b[i];rpath(B.p.map(function(q){return [q[0]+Math.min(B.h,30)*.22,q[1]+Math.min(B.h,30)*.16]}),1.4);g.fillStyle='rgba(60,50,30,.12)';g.fill()});
+  order.forEach(function(i){var B=MP.b[i],sel=i===MP.sel,ar=mpArea(B.p),sg=ar>0?1:-1,n=B.p.length,rp=B.p.map(function(q){return roofOf(q,Math.min(B.h,30))});B.rp=rp;
     for(var k=0;k<n;k++){var a=B.p[k],b2=B.p[(k+1)%n],dx=b2[0]-a[0],dy=b2[1]-a[1],l=Math.hypot(dx,dy)||1,nx=sg*dy/l,ny=-sg*dx/l,mx=(a[0]+b2[0])/2,my=(a[1]+b2[1])/2;
       if(nx*(vx-mx)+ny*(vy-my)<=0)continue;
       var sh=.5+.5*(nx*-.55+ny*-.83),v=Math.round(190+40*sh);
       path([a,b2,rp[(k+1)%n],rp[k]],true);g.fillStyle=sel?'rgb('+(Math.round(v*1.02))+','+Math.round(v*.62)+','+Math.round(v*.3)+')':'rgb('+v+','+(v-4)+','+(v-12)+')';g.fill();g.strokeStyle='rgba(90,80,60,.25)';g.lineWidth=.6;g.stroke()}
-    path(rp,true);g.fillStyle=sel?'#ffa646':'#f7f4ee';g.fill();g.strokeStyle=sel?'#c8670a':'#cfc8b8';g.lineWidth=sel?2:1;g.stroke()});
+    rpath(rp,1.5);g.fillStyle=sel?'#ffa646':'#f7f4ee';g.fill();g.strokeStyle=sel?'#c8670a':'#cfc8b8';g.lineWidth=sel?2:1;g.stroke()});
   g.fillStyle='#e53935';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X([0,0]),Y([0,0]),5,0,6.3);g.fill();g.stroke();
   g.fillStyle='rgba(60,50,30,.7)';g.font='600 12px system-ui,sans-serif';g.fillText('10 m',10,r.height-10);g.fillRect(10,r.height-26,10*sc,2)}
 var MPEP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
