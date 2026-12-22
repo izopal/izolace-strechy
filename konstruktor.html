@@ -1995,7 +1995,7 @@ function mpRace(q){return new Promise(function(res,rej){var done=false,left=MPEP
   function fin(){acs.forEach(function(x){try{x.abort()}catch(e){}});tms.forEach(clearTimeout)}
   MPEP.forEach(function(u,k){tms.push(setTimeout(function(){if(done)return;var ac=window.AbortController?new AbortController():null;if(ac)acs.push(ac);
     fetch(u,{method:'POST',body:q,signal:ac?ac.signal:undefined}).then(function(r){return r.text().then(function(tx){if(!r.ok)throw 'HTTP '+r.status;try{return JSON.parse(tx)}catch(e){throw 'odpověď: '+tx.replace(/\s+/g,' ').slice(0,70)}})})
-    .then(function(j){if(!done){done=true;fin();res(j)}}).catch(function(e){if(!er||String(er).indexOf('odpověď')!==0)er=String(e&&e.name==='AbortError'?er:(e&&e.name)||e);if(--left===0&&!done){fin();rej(er||'síť')}})},k*4000))});
+    .then(function(j){if(!done){done=true;fin();res(j)}}).catch(function(e){if(!er||String(er).indexOf('odpověď')!==0)er=String(e&&e.name==='AbortError'?er:(e&&e.name)||e);if(--left===0&&!done){fin();rej(er||'síť')}})},k*1500))});
   tms.push(setTimeout(function(){if(!done){done=true;fin();rej(er||'čas vypršel')}},32000))})}
 function mpWays(j){var N={};(j.elements||[]).forEach(function(e){if(e.type==='node')N[e.id]=e});
   return (j.elements||[]).filter(function(e){return e.type==='way'&&e.nodes}).map(function(e){return {id:e.id,t:e.tags||{},P:e.nodes.map(function(id){return N[id]}).filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)})}})}
@@ -2026,11 +2026,12 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
   var N={s:cLa-hl,n:cLa+hl,w:cLo-ho,e:cLo+ho,small:sm},bb=[N.s,N.w,N.n,N.e].map(function(x){return x.toFixed(5)}).join(','),gen=MP.gen;
   function Q(body){return '[bbox:'+bb+'][out:json][timeout:25];('+body+');out body;>;out skel;'}
   MP.busy=true;MP.last=Date.now();MP.ts=performance.now();$('ml').hidden=false;if(MP.sel<0)mpSt(Lg('Načítám okolí…','Завантажую околиці…'));
+  var pr=mpCached('r'+bb,Q("way['highway']['highway'!~'platform|steps'];way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];"));pr.catch(function(){});
   mpCached('b'+bb,Q("way['building'];")).then(function(j){if(gen!==MP.gen)throw 'x';
     var sb=MP.b[MP.sel],nb=[];mpWays(j).forEach(function(w){if(w.P.length>=4&&w.t.building){w.P.pop();nb.push({id:w.id,p:w.P,t:w.t,h:mpH(w.t)})}});nb.forEach(mpPrep);MP.b=mpMerge(MP.b,nb,MP.db);
     MP.sel=sb?MP.b.indexOf(sb):-1;if(MP.sel<0)$('mtake').disabled=true;
     MP.lt=MP.lt?(MP.lt+(performance.now()-MP.ts)/1000)/2:(performance.now()-MP.ts)/1000;if(!N.small)MP.dn=Math.max(1,nb.length)/(4*hl*ho);MP.reg=N;if(MP.sel<0)mpSt(MP.b.length?Lg('Klepněte na budovu. Posun, zvětšení a otočení prsty.','Торкніться будівлі. Двигайте, збільшуйте й обертайте пальцями.'):Lg('Tady zatím nejsou obrysy budov. Posuňte mapu.','Тут поки немає контурів будівель. Посуньте карту.'));mpDraw();
-    return mpCached('r'+bb,Q("way['highway']['highway'!~'platform|steps'];way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];")).then(function(j2){if(gen!==MP.gen)return;
+    return pr.then(function(j2){if(gen!==MP.gen)return;
       var nr=[],ng=[];mpWays(j2).forEach(function(w){if(w.t.highway)nr.push({id:w.id,p:w.P,w:MPW[w.t.highway]||3,n:w.t.name||''});else if(w.P.length>=4)ng.push({id:w.id,p:w.P})});nr.forEach(mpPrep);ng.forEach(mpPrep);MP.r=mpMerge(MP.r,nr,MP.dr);MP.g=mpMerge(MP.g,ng,MP.dg);mpIdx(N,bb,MP.dn);
       if(MP.sel<0)mpSt(Lg('Budov '+MP.b.length+' · cest '+MP.r.length+'. Klepněte na budovu.','Будівель '+MP.b.length+' · доріг '+MP.r.length+'. Торкніться будівлі.'));mpDraw()}).catch(function(){})})
   
