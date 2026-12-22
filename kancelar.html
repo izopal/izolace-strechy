@@ -763,7 +763,7 @@ function swDrag(w){if(w._sd)return;w._sd=1;var raf=0,st=null,moved=false;
   w.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button)return;cancelAnimationFrame(raf);moved=false;st={x:e.clientX,y:e.clientY,s:w.scrollLeft,l:0,id:e.pointerId,v:[{t:e.timeStamp,x:e.clientX}]}});
   w.addEventListener('pointermove',function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.l){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2){st.l=1;moved=true;try{w.setPointerCapture(e.pointerId)}catch(x){}}else if(Math.abs(dy)>8){st.l=-1}}
     if(st.l!==1)return;var p=st.s-dx,m=mx();if(p<0)p*=.35;else if(p>m)p=m+(p-m)*.35;w.scrollLeft=p;st.v.push({t:e.timeStamp,x:e.clientX});while(st.v.length>2&&e.timeStamp-st.v[0].t>100)st.v.shift()});
-  function end(e){if(!st)return;var s=st;st=null;if(s.l!==1)return;var a=s.v[0],b=s.v[s.v.length-1],v=b.t>a.t&&e.timeStamp-b.t<100?(a.x-b.x)/(b.t-a.t):0,P=pw(),i0=Math.round(s.s/P),d=w.scrollLeft-s.s,i=i0;if(Math.abs(v)>.3)i=i0+(v>0?1:-1);else if(Math.abs(d)>P*.28)i=i0+(d>0?1:-1);i=Math.max(0,Math.min(w.children.length-1,i));anim(i*P,Math.min(460,Math.max(240,Math.abs(i*P-w.scrollLeft)*1.1)))}
+  function end(e){if(!st)return;var s=st;st=null;if(s.l!==1)return;var a=s.v[0],b=s.v[s.v.length-1],v=b.t>a.t&&e.timeStamp-b.t<100?(a.x-b.x)/(b.t-a.t):0,P=pw(),i0=Math.round(s.s/P),d=w.scrollLeft-s.s,i=i0;if(Math.abs(v)>.3)i=i0+(v>0?1:-1);else if(Math.abs(d)>P*.28)i=i0+(d>0?1:-1);var L=w.children.length-1;if(L>0){if(i>L)i=0;else if(i<0)i=L}else i=0;anim(i*P,Math.min(460,Math.max(240,Math.abs(i*P-w.scrollLeft)*1.1)))}
   w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
   w.addEventListener('click',function(e){if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}
 function swFit(w){var pw=Math.max(w.clientWidth+(parseFloat(getComputedStyle(w).columnGap)||0),1),sl=w.children[Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollLeft/pw)))];if(sl){var h=Math.ceil(sl.getBoundingClientRect().height);if(h>0&&w._fh!==h){w._fh=h;w.style.height=h+'px'}}}
@@ -1877,6 +1877,11 @@ var actArc=null,ALLOW=['k-ed','k-fa','k-pdf','k-snd','k-cp','f-pdf','f-snd','f-s
 function edToggle(){EDITALL=!EDITALL;clearTimeout(EDT);if(EDITALL)EDT=setTimeout(function(){EDITALL=false;render()},120000);render()}
 function secLabel(){bSec.innerHTML=ico(tab)+'<span>'+SH[tab]+'</span>';bSec.setAttribute('aria-label',SH[tab]);var al=trhAlerts().filter(function(x){return x.ch>=10}).length;bSec.classList.toggle('al',al>0&&tab!=='ana')}
 function curIdx(){return TABS.map(function(t){return t[0]}).indexOf(tab==='tyd'?'pom':tab)}
+/* endless loop for the native stage pager (.stw): after the last stage the first one, before the first the last */
+(function(){var o=null,st=null;function ae(w){return w.scrollLeft+w.clientWidth>=w.scrollWidth-4}function as(w){return w.scrollLeft<=3}
+document.addEventListener('touchstart',function(e){st=null;if(e.touches.length!==1)return;var t=e.target,w=t.closest&&t.closest('.stw');if(!w||t.closest('input,select,textarea,.ai,.dr,.pk-l,[contenteditable]'))return;st={w:w,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),s:as(w),e:ae(w)}},{passive:true,capture:true});
+document.addEventListener('touchend',function(e){if(!st)return;var q=st,w=q.w;st=null;var c=e.changedTouches[0],dx=c.clientX-q.x,dy=c.clientY-q.y;if(Date.now()-q.t>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;
+  if(dx<0&&q.e&&ae(w))w.scrollTo({left:0,behavior:'smooth'});else if(dx>0&&q.s&&as(w))w.scrollTo({left:w.scrollWidth,behavior:'smooth'})},{passive:true,capture:true})})();
 /* swipe left/right: next/previous sub-tab, endless loop (last -> first, first -> last); without sub-tabs the same between sections */
 (function(){var st=null,BAD='.kt,.tw,.stk,svg,canvas,input,select,textarea,.sw,[data-chart],.ai,.dr,.arc,.dockrow,.kbar,[contenteditable],.pk-l,.fb';
 function hs(el){while(el&&el!==document.body&&el.nodeType===1){var ox=getComputedStyle(el).overflowX;if((ox==='auto'||ox==='scroll')&&el.scrollWidth>el.clientWidth+2)return true;el=el.parentElement}return false}
