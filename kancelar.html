@@ -236,6 +236,14 @@ input,select,textarea,#lock input{background:var(--bg);border:1px solid var(--li
 .top{box-shadow:none;border-bottom:1px solid var(--line)}
 .brand img,.brand .bw{filter:none}
 .brand span,#lock .logo{color:var(--ui-ink);text-shadow:none}
+/* шапка: стрілка й лого поруч ліворуч, назва посередині, один колір і один плоский стиль */
+.top .bar{position:relative;gap:0;padding:4px 0}
+.top .bkb{width:34px;height:44px;margin:0}
+.top .brand{flex-direction:row;align-items:center;margin:0}
+.top .brand .bw{width:64px;filter:none}
+.top .brand .bw .bm{background:#8fb0dc}
+.top .brand span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:700 20px/1 var(--ui-font);letter-spacing:.02em;color:#8fb0dc;text-shadow:none;pointer-events:none}
+.top .bar #lockbtn{margin-left:auto}
 .lklinks a,.lklinks label{display:inline-flex;align-items:center;min-height:var(--ui-tap);padding:0 8px}
 </style>
 <script>(function(){var st=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(st)addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="./"]').forEach(function(a){a.setAttribute("href","app.html")})})})()</script>
@@ -490,7 +498,7 @@ function kalkSum(){var K=DB.kalk,sub=0;K.radky.forEach(function(r){r.celkem=Math
 function kSw(m,id,at,key){id=id||'k-sw';at=at||'data-ks';key=key||'kS';var sw=$(id);if(!sw)return;swInit(m);var tabs=m.querySelectorAll('['+at+']'),pw=function(){return sw.clientWidth+(parseFloat(getComputedStyle(sw).columnGap)||0)},ix=function(){return Math.max(0,Math.min(sw.children.length-1,Math.round(sw.scrollLeft/Math.max(pw(),1))))},fit=function(){swFit(sw)},mark=function(){var i=ix();V[key]=i;tabs.forEach(function(b,j){b.classList.toggle('on',j===i)})},st;
   sw.addEventListener('scroll',function(){fit();mark()});tabs.forEach(function(b){b.onclick=function(){sw.scrollTo({left:pw()*(+b.getAttribute(at)),behavior:'smooth'})}});
   if(window.ResizeObserver){var ro=new ResizeObserver(fit);[].forEach.call(sw.children,function(c){ro.observe(c)})}
-  if(V[key]){sw.scrollLeft=pw()*V[key]}mark();fit();if(sw.onscroll)sw.onscroll()}
+  tabs.forEach(function(b){b.style.transition='none'});if(V[key]){sw.scrollLeft=pw()*V[key]}mark();fit();if(sw.onscroll)sw.onscroll();void m.offsetWidth;tabs.forEach(function(b){b.style.transition=''})}
 function rKalk(m){var K=DB.kalk,L=priceList(),typy=[];DB.cenik.items.forEach(function(i){if(typy.indexOf(i.typ)<0)typy.push(i.typ)});
   m.innerHTML='<h2>Калькулятор</h2>'+'<div class="kt" id="k-tabs"><button type="button" data-ks="0" class="on">Замовлення</button><button type="button" data-ks="1">Розміри</button><button type="button" data-ks="2">Позиції <span id="k-cnt"></span></button></div>'+swp([
    '<div class="card"><div class="g2">'+
@@ -596,8 +604,15 @@ async function outFaktura(D,share){var f=firmaBy(D.odb);if(!f){toast('Вибер
 function readyDlg(files,text){modal('<h2>PDF готовий</h2><div class="note">Файлів: '+files.length+'. Натисніть «Надіслати», щоб вибрати Telegram, пошту чи Viber.</div><div class="row"><button class="btn" id="rd-sh" type="button">Надіслати</button><button class="btn g" id="rd-dl" type="button">Зберегти</button><button class="btn g" id="rd-x" type="button">Закрити</button></div>');
   $('rd-x').onclick=closeModal;$('rd-dl').onclick=function(){closeModal();deliver(files,text,false)};
   $('rd-sh').onclick=function(){navigator.share({files:files,title:text,text:text}).then(closeModal).catch(function(e){if(e&&e.name!=='AbortError')toast('Не вдалося відкрити меню. Спробуйте «Зберегти»')})}}
+function previewDlg(fl,text){var U=fl.map(function(f){return URL.createObjectURL(f)}),cur=0,done=function(){U.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}})};
+  modal('<h2>Перегляд PDF</h2>'+(fl.length>1?'<div class="kt" id="pv-t" style="margin:0 0 8px;padding:0">'+fl.map(function(f,i){return '<button type="button" data-i="'+i+'" class="'+(i?'':'on')+'">'+esc(/Soupis/i.test(f.name)?'Розпис':fl.length>1&&i===0?'Фактура':f.name.replace(/\.pdf$/i,''))+'</button>'}).join('')+'</div>':'')+'<iframe id="pv-f" title="PDF" src="'+U[0]+'" style="display:block;width:100%;height:min(58vh,520px);border:0;border-radius:10px;background:#fff"></iframe><div class="note" style="margin:6px 0 10px">'+esc(fl.map(function(f){return f.name}).join(', '))+'</div><div class="row"><button class="btn" id="pv-sh" type="button">Надіслати</button><button class="btn g" id="pv-dl" type="button">Зберегти</button><button class="btn g" id="pv-x" type="button">Закрити</button></div>');
+  var t=$('pv-t');if(t)t.onclick=function(e){var b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;[].forEach.call(t.children,function(x){x.classList.toggle('on',x===b)});$('pv-f').src=U[cur]};
+  $('pv-x').onclick=function(){done();closeModal()};
+  $('pv-dl').onclick=function(){done();closeModal();deliver(fl,text,false)};
+  $('pv-sh').onclick=function(){if(navigator.canShare&&navigator.canShare({files:fl})){navigator.share({files:fl,title:text,text:text}).then(function(){done();closeModal()}).catch(function(e){if(e&&e.name!=='AbortError')toast('Не вдалося відкрити меню. Спробуйте «Зберегти»')})}else{done();closeModal();deliver(fl,text,false)}}}
 async function deliver(file,text,share){var fl=[].concat(file);
-  if(share&&navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,title:text,text:text});return}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){readyDlg(fl,text);return}}}
+  if(share){previewDlg(fl,text);return}
+  if(false&&share&&navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,title:text,text:text});return}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){readyDlg(fl,text);return}}}
   fl.forEach(function(fi,i){setTimeout(function(){var u=URL.createObjectURL(fi),a=document.createElement('a');a.href=u;a.download=fi.name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)},i*700)});toast(fl.length>1?'Файли завантажено ('+fl.length+')':'Файл завантажено')}
 
 /* --- Архів --- */
@@ -800,7 +815,7 @@ function swDrag(w){if(w._sd)return;w._sd=1;var raf=0,st=null,moved=false;
   w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
   w.addEventListener('click',function(e){if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true)}
 function swFit(w){if(w._fx)return;var pw=Math.max(w.clientWidth+(parseFloat(getComputedStyle(w).columnGap)||0),1),sl=w.children[Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollLeft/pw)))];if(sl){var h=Math.ceil(sl.getBoundingClientRect().height);if(h>0&&w._fh!==h){w._fh=h;w.style.height=h+'px'}}}
-function fitView(m){var R=document.documentElement;R.classList.remove('noscroll');if(m.querySelector('.lscr')){fitScroll(m);return}window.scrollTo(0,0);
+function fitView(m){var R=document.documentElement;R.classList.remove('noscroll');if([].some.call(m.querySelectorAll('.lscr'),function(e){return !e.closest('.sw')})){fitScroll(m);return}window.scrollTo(0,0);
   var H=function(el){return Math.max(240,Math.round(window.innerHeight-(el.getBoundingClientRect().top+window.scrollY)-104))},old=m.querySelector(':scope>.vscr');
   if(old){old.style.maxHeight=H(old)+'px';R.classList.add('noscroll');return}
   var kids=[].slice.call(m.children),i=0;
@@ -809,9 +824,9 @@ function fitView(m){var R=document.documentElement;R.classList.remove('noscroll'
   var ws=m.querySelectorAll('.sw'),w=ws[ws.length-1],T=w;while(T&&T.parentNode!==m)T=T.parentNode;
   if(w&&T===tail[0]&&w.children.length){w._fx=1;w.style.transition='none';w.style.alignItems='stretch';
     if(T===w){var dt=w.nextElementSibling;if(!(dt&&dt.classList.contains('dots')&&dt.offsetParent))dt=null;var base=H(w)-(dt?dt.offsetHeight+12:0),kb=m.querySelector('.kbar');
-      var setH=function(){var h=base;if(kb&&kb.offsetParent)h-=kb.offsetHeight+12;h=Math.max(200,h);w.style.height=h+'px';[].forEach.call(w.children,function(sl){var one=sl.children.length===1&&sl.firstElementChild.classList.contains('card')?sl.firstElementChild:null;if(one){sl.style.overflowY='hidden';one.style.maxHeight=h+'px';one.style.overflowY='auto';one.style.marginBottom='0';one.style.overscrollBehavior='contain'}else{sl.style.overflowY='auto';sl.style.overscrollBehavior='contain'}})};
+      var setH=function(){var h=base;if(kb&&getComputedStyle(kb).display!=='none')h-=kb.offsetHeight+12;h=Math.max(200,h);w.style.height=h+'px';[].forEach.call(w.children,function(sl){var one=sl.children.length===1&&sl.firstElementChild.classList.contains('card')?sl.firstElementChild:null;var li=one&&one.querySelector('.lscr');if(li){sl.style.overflowY='hidden';one.style.cssText+=';height:'+h+'px;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0';li.style.cssText+=';max-height:none;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch'}else if(one){sl.style.overflowY='hidden';one.style.maxHeight=h+'px';one.style.overflowY='auto';one.style.marginBottom='0';one.style.overscrollBehavior='contain'}else{sl.style.overflowY='auto';sl.style.overscrollBehavior='contain'}})};
       setH();if(!w._fxl){w._fxl=1;w.addEventListener('scroll',setH)}}
-    else{T.style.cssText+=';height:'+H(T)+'px;display:flex;flex-direction:column;overflow:hidden';w.style.cssText+=';height:auto;flex:1 1 0;min-height:0';[].forEach.call(w.children,function(x){x.style.cssText+=';overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch'});var d2=T.querySelector('.dots');if(d2)d2.style.flex='none'}
+    else{T.style.cssText+=';height:'+H(T)+'px;display:flex;flex-direction:column;overflow:hidden';w.style.cssText+=';height:auto;flex:1 1 0;min-height:0';[].forEach.call(w.children,function(x){x.style.cssText+=';overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch'});var d2=T.querySelector('.dots');if(d2)d2.style.flex='none';[].forEach.call(w.querySelectorAll('.lscr'),function(e){e.style.maxHeight='none';e.style.overflow='visible'})}
     R.classList.add('noscroll');return}
   var d=document.createElement('div');d.className='vscr';m.appendChild(d);tail.forEach(function(n){d.appendChild(n)});d.style.cssText='overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:'+H(d)+'px';R.classList.add('noscroll')}
 function fitScroll(m){var R=document.documentElement,ls=m.querySelectorAll('.lscr'),ok=ls.length>0;R.classList.remove('noscroll');if(ok)window.scrollTo(0,0);ls.forEach(function(e){e.style.maxHeight='none';var t=e.getBoundingClientRect().top+window.scrollY,h=window.innerHeight-t-112;if(h<240){h=240;ok=false}e.style.maxHeight=Math.round(h)+'px';e.style.overflowY='auto'});if(ok)R.classList.add('noscroll')}
