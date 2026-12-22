@@ -1925,18 +1925,20 @@ $('mk').onclick=function(){var w=Math.max(2,Math.min(MAXR,Math.round(+$('w').val
 
 /* ---- kontur z mapy a obchůzka po obvodu (orientační, síť 1×1 m) ---- */
 function pip(P,x,y){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++){var a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function polyAlign(P){var sx=0,sy=0,n=P.length;for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),th=Math.atan2(dy,dx);sx+=l*Math.cos(4*th);sy+=l*Math.sin(4*th)}
-  var f=Math.atan2(sy,sx)/4,c=Math.cos(-f),sn=Math.sin(-f);return P.map(function(p){return [p[0]*c-p[1]*sn,p[0]*sn+p[1]*c]})}
-function importPoly(P0){
+function polyAng(P){var sx=0,sy=0,n=P.length;for(var i=0;i<n;i++){var a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),th=Math.atan2(dy,dx);sx+=l*Math.cos(4*th);sy+=l*Math.sin(4*th)}
+  return Math.atan2(sy,sx)/4}
+function polyRot(P,f){var c=Math.cos(-f),sn=Math.sin(-f);return P.map(function(p){return [p[0]*c-p[1]*sn,p[0]*sn+p[1]*c]})}
+function polyAlign(P){return polyRot(P,polyAng(P))}
+function importPoly(P0,H0){
   if(!P0||P0.length<3){toast(Lg('Obrys má málo bodů.','Контур має замало точок.'));return false}
-  var P=polyAlign(P0),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  var fa=polyAng(P0),P=polyRot(P0,fa),H=(H0||[]).map(function(q){return polyRot(q,fa)}),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
   if(w<2||h<2){toast(Lg('Obrys je příliš malý.','Контур занадто малий.'));return false}
   if(w>MAXR||h>MAXR){toast(Lg('Obrys je větší než '+MAXR+' m, nevejde se.','Контур більший за '+MAXR+' м, не вміщується.'));return false}
   var a=Math.floor((GW-w)/2),b=Math.floor((GH-h)/2),n=0;
   pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
-  for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(pip(P,x0+i+.5,y0+j+.5)){roof[ix(a+i,b+j)]=1;n++}
+  for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(pip(P,x0+i+.5,y0+j+.5)&&!H.some(function(q){return pip(q,x0+i+.5,y0+j+.5)})){roof[ix(a+i,b+j)]=1;n++}
   if(!n){undo.pop();toast(Lg('Obrys se nepodařilo převést.','Контур не вдалося перенести.'));return false}
   autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain');
   toast(Lg('Obrys vložen ('+n+' m²). Orientační, ověřte míry.','Контур вставлено ('+n+' м²). Орієнтовно, перевірте розміри.'));return true}
@@ -2079,13 +2081,16 @@ function mpFind(){var q=$('mq').value.trim();if(!q)return;mpSt(Lg('Hledám adres
   fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(!j||!j[0])throw 0;mpLoad(parseFloat(j[0].lat),parseFloat(j[0].lon))})
   .catch(function(){fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var f=j.features&&j.features[0];if(!f)throw 0;mpLoad(f.geometry.coordinates[1],f.geometry.coordinates[0])})
     .catch(function(){mpSt(Lg('Adresa nenalezena.','Адресу не знайдено.'))})})}
+function mpHoles(B){var H=[],ab=Math.abs(mpArea(B.p));MP.b.forEach(function(O){if(O===B||!O.c||!B.c)return;if(Math.hypot(O.c[0]-B.c[0],O.c[1]-B.c[1])>B.rad+O.rad)return;if(Math.abs(mpArea(O.p))<ab*.98)H.push(O.p)});return H}
+function mpNet(B,H){if(!H.length)return Math.abs(mpArea(B.p));var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.p.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  var st=Math.max(.5,Math.sqrt((x1-x0)*(y1-y0)/30000)),n=0;for(var y=y0+st/2;y<y1;y+=st)for(var x=x0+st/2;x<x1;x+=st)if(pip(B.p,x,y)&&!H.some(function(q){return pip(q,x,y)}))n++;return n*st*st}
 function mpInfo(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
-  var ad=(B.t['addr:street']?B.t['addr:street']+' '+(B.t['addr:housenumber']||''):'');return (ad?ad+' · ':'')+Math.round(x1-x0)+'×'+Math.round(y1-y0)+' m · ≈'+Math.round(Math.abs(mpArea(B.p)))+' m²'+(B.t['building:levels']?' · '+B.t['building:levels']+' '+Lg('podl.','пов.'):'')}
+  var ad=(B.t['addr:street']?B.t['addr:street']+' '+(B.t['addr:housenumber']||''):'');return (ad?ad+' · ':'')+Math.round(x1-x0)+'×'+Math.round(y1-y0)+' m · ≈'+Math.round(mpNet(B,mpHoles(B)))+' m²'+(mpHoles(B).length&&mpNet(B,mpHoles(B))<Math.abs(mpArea(B.p))-1?Lg(' (bez sousedních staveb)',' (без суміжних будівель)'):'')+(B.t['building:levels']?' · '+B.t['building:levels']+' '+Lg('podl.','пов.'):'')}
 $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
   navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
 $('mx').onclick=function(){$('mp').hidden=true};
-$('mtake').onclick=function(){if(MP.sel<0)return;var ok=importPoly(MP.b[MP.sel].p);if(ok)$('mp').hidden=true};
+$('mtake').onclick=function(){if(MP.sel<0)return;var ok=importPoly(MP.b[MP.sel].p,mpHoles(MP.b[MP.sel]));if(ok)$('mp').hidden=true};
 $('a-map').onclick=function(){$('mp').hidden=false;$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
 window.addEventListener('resize',function(){if(!$('mp').hidden)mpDraw()});
 
