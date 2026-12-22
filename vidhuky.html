@@ -415,7 +415,7 @@ function ltail0(){
 /* dir>0: karta se vysune z balíčku dolů do seznamu; dir<0: vrací se zpět */
 var SLOWK=6;/* ТИМЧАСОВО: повільно, повернути 1 */
 function lpk(c){}
-var LCOL=['#1e3355','#1b3050','#182c49','#152842','#12243b','#102035','#0e1d30'];
+var LCOL=['var(--bg2)','var(--bg2)','var(--bg2)','var(--bg2)','var(--bg2)','var(--bg2)','var(--bg2)'];
 function lrs(k){k=Math.min(7,Math.max(0,k));return k?k*8+2:0}
 function lmove(dir){var o=$('list'),rows=o.children,n=rows.length,oS=LS,oE=LE,oV=LE<n?LE+1:LE,nV,i,ns,full=lfull();
   if(!n||selm||!LH.length)return;
