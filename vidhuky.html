@@ -244,12 +244,15 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   <div class="box" id="gm" hidden>
     <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
     <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
-    <p class="hint" style="margin:14px 0 6px;font-weight:700;color:#cfe0f7">Дії</p>
-    <div class="rw"><button class="pill p" id="bUpd2" type="button">Оновити</button><button class="pill" id="bClr" type="button">Очистити список</button></div>
+    <div class="rw"><button class="pill" id="bClr" type="button">Очистити список</button></div>
     <label class="aut"><input type="checkbox" id="f-auto" checked> Перевіряти пошту при відкритті розділу</label>
     <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
   </div>
   </div>
+
+<div class="w" id="dz" hidden>
+  <div class="rw" style="flex-direction:column;gap:12px;align-items:stretch;margin-top:8px"><button class="pill p" id="bUpd2" type="button">Оновити</button><button class="pill" id="bOpt2" type="button">Опції</button></div>
+</div>
 
 <div class="w" id="zk" hidden>
   <p class="n">Швидкий доступ до джерел тендерів і робіт. Нові знахідки приходять у розділ «Список».</p>
@@ -347,7 +350,7 @@ function render(){
      +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span>'+(it.alt&&it.alt.length?' <span class="hs">· також: '+it.alt.map(function(u){var a=safeUrl(u);return a?'<a href="'+esc(a.href)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(a.host)+'</a>':''}).filter(Boolean).join(', ')+'</span>':'')+'</div>'})()
      +'</div></div></div>';
   });
-  $('list').innerHTML=h||'<div class="em">Список порожній. Відкрийте «Опції» й натисніть «Оновити».<br><button type="button" class="pill" id="bEx" style="margin-top:14px">Показати приклад</button></div>';
+  $('list').innerHTML=h||'<div class="em">Список порожній. Відкрийте «Дії» й натисніть «Оновити».<br><button type="button" class="pill" id="bEx" style="margin-top:14px">Показати приклад</button></div>';
   $('ldots').hidden=true;
   (function(){var L=$('list');[].slice.call(L.children).filter(function(r){return r.classList&&r.classList.contains('row')&&sel[r.getAttribute('data-ix')]}).forEach(function(r){L.appendChild(r)})})();
   upd();lrefresh();if(typeof selUi==='function')selUi();
@@ -567,10 +570,10 @@ var TABN='list';
 function tab(n){
   if(selm&&n!=='list')selMode(false);
   TABN=n;
-  ['list','zk','vz','tp','gm'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
+  ['list','zk','vz','tp','gm','dz'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
   $('bar').hidden=$('L').hidden||n!=='list';
-  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
+  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
   if(n==='list')lrefresh();
   if(n==='tp')['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))});
 }
@@ -634,6 +637,7 @@ $('pok').addEventListener('click',function(){
 });
 $('pdemo').addEventListener('click',function(){addAll(DEMO);afterAdd()});
 $('bUpd2').addEventListener('click',function(){tab('list');$('bUpd').click()});
+$('bOpt2').addEventListener('click',function(){tab('gm')});
 $('bClr').addEventListener('click',function(){
   if($('bClr').getAttribute('data-c')!=='1'){$('bClr').setAttribute('data-c','1');$('bClr').textContent='Точно очистити?';setTimeout(function(){$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити'},3000);return}
   items=[];sel={};save();$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити';render();
@@ -692,7 +696,7 @@ function listNew(tok){
 }
 function checkNew(tok){
   return listNew(tok).then(function(l){setPend(l.length);NEEDLOGIN=false;ui();
-    gst(l.length?('Нових чернеток у пошті: '+l.length+'. «Опції» → «Оновити».'):'Нових чернеток немає.')})
+    gst(l.length?('Нових чернеток у пошті: '+l.length+'. «Дії» → «Оновити».'):'Нових чернеток немає.')})
    .catch(function(e){gst('Не вдалось перевірити пошту: '+(e&&e.message||e))});
 }
 function pullNew(tok){
@@ -741,6 +745,7 @@ var ICO={list:'M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z',
  zk:'M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z',
  vz:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm2 0v12h14V6zm2 3h5v2H7zm0 4h5v2H7zm8-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-2.5 6c0-1 1.2-1.7 2.5-1.7s2.5.7 2.5 1.7z',
  tp:'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4v2h10V8zm0 4v2h7v-2z',
+ dz:'M13 2 4 14h6l-1 8 9-12h-6z',
  gm:'M4 6h9v2H4zm11 0h5v2h-5zM13 4h2v6h-2zM4 11h5v2H4zm7 0h9v2h-9zM9 9h2v6H9zM4 16h11v2H4zm13 0h3v2h-3zM15 14h2v6h-2z',
  up:'M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z',
  nx:'M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z',
@@ -781,14 +786,14 @@ function makeArc(items,opt){
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){D.to(i,true);var keep=opt.onTap&&opt.onTap(i)===false;if(!keep)setTimeout(closeArc,230)}}},true);
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
-var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['gm','Опції']];
+var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['dz','Дії']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var allTiles=secTiles;
 function tileId(i){return allTiles[i].id}
 var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){var id=tileId(i);if(id.indexOf('s-')===0){tab(id.slice(2));return}}});
 var bSecEl=$('bSec'),bAb=$('bAb');
 bSecEl.addEventListener('click',function(){
-  var id='s-'+TABN,k=0;
+  var id='s-'+(TABN==='gm'?'dz':TABN),k=0;
   allTiles.forEach(function(t,i){if(t.id===id)k=i});
   arcS.to(k,true);arcS.open(bSecEl)});
 window.addEventListener('resize',function(){arcS.size()});
