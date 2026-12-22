@@ -1815,7 +1815,7 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
   var q=h.q,K=DB.kalk,P=K.par=K.par||{};K.q=q;
   K.typ='strecha';P.atika=q.per||0;P.okapOn=1;P.osbOn=1;if(P.vys==null)P.vys=.5;if(P.trub==null)P.trub=0;if(P.eps==null)P.eps=160;if(P.hp==null)P.hp=0;if(P.hu==null)P.hu=0;if(P.hs==null)P.hs=0;
   var miss=applyAuto();
-  if(q.akce&&!K.akce)K.akce=q.akce;
+  if(q.akce){K.akce=q.akce;if(akceList().indexOf(q.akce)<0)(DB.nast.akceX=DB.nast.akceX||[]).push(q.akce)}
   try{localStorage.removeItem('izo_handoff')}catch(e){}save();go('kalk');
   toast('Передано '+K.radky.filter(function(r){return r.auto}).length+' поз. у 3 етапах'+(miss?'. ⚠ '+miss+' без ціни: натисніть ⇄ і виберіть позицію з ціннику.':''))}
 function resetIdle(){clearTimeout(idleT);if(KEY||GUEST)idleT=setTimeout(lock,10*60*1000)}

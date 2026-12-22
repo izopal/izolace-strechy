@@ -60,7 +60,7 @@ canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height
 .size output{min-width:3.4em;font-variant-numeric:tabular-nums;font-weight:700}
 .mp{position:absolute;inset:0;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;z-index:9;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.mp[hidden]{display:none}
 .mp .mh{display:flex;gap:6px;padding:10px;min-width:0;align-items:center}.mp input{flex:1 1 0;width:0;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:0 12px;font:500 16px system-ui,sans-serif}
-.mp button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.mp button.go{background:var(--amber);color:#1b2a20}.mp button:disabled{opacity:.4}
+.mp button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.mp button.go{background:var(--amber);color:#1b2a20}.mp button#mdone.on{background:#22a653;color:#fff}.mp .mf #mdone{margin-right:8px}.mp button:disabled{opacity:.4}
 .mp .mcw{position:relative;min-height:0;overflow:hidden}.mp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.mp .ml{position:absolute;left:0;right:0;top:0;height:4px;overflow:hidden;z-index:3;background:rgba(232,137,28,.18)}.mp .ml[hidden]{display:none}.mp .ml i{position:absolute;top:0;bottom:0;width:38%;background:#e8891c;border-radius:2px;animation:mlm 1.1s ease-in-out infinite}@keyframes mlm{0%{left:-38%}100%{left:100%}}
 .mp .mt{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}.mp .mt button{height:44px;width:44px;min-width:44px;padding:0;border-radius:12px;background:rgba(255,255,255,.94);color:#2b2a26;box-shadow:0 2px 8px rgba(0,0,0,.2);font:700 13px system-ui,sans-serif;display:grid;place-items:center}.mp .mt button[hidden]{display:none}
 .mp .mf{padding:10px 12px;display:flex;gap:10px;align-items:center}.mp .mf span{flex:1 1 0;min-width:0;font:500 13px/1.3 system-ui,sans-serif;color:var(--muted)}
@@ -237,7 +237,7 @@ html.dopen body{background:transparent}
   <div class="mp" id="mp" hidden>
     <div class="mh"><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button></div>
     <div class="mcw"><canvas id="mc"></canvas><div class="ml" id="ml" hidden><i></i></div><div class="mt"><button id="mcomp" type="button" aria-label="Sever" hidden><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l4.5 9h-9z" fill="#e53935"/><path d="M12 21l-4.5-9h9z" fill="#8a8a8a"/></svg></button><button id="m3d" type="button">3D</button><button id="mloc" type="button" aria-label="Poloha"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11l18-8-8 18-2-8z" fill="#2f7cf6"/></svg></button></div></div>
-    <div class="mf"><span id="mst"></span><button id="mtake" class="go" type="button" disabled>Vzít</button></div>
+    <div class="mf"><span id="mst"></span><button id="mdone" type="button" disabled aria-label="Hotovo / Зроблено"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="mtake" class="go" type="button" disabled>Vzít</button></div>
   </div>
   <div class="wk" id="wk" hidden><div class="wt" id="wkt"></div><div class="wc" id="wkc" hidden><input id="wkm" type="number" inputmode="decimal" value="10" min="1" step="0.5"><span>m</span></div><div class="wb"><button id="wkb" type="button">↶</button><button id="wkl" type="button">⟲ 90°</button><button id="wkr" type="button">⟳ 90°</button><button id="wkp" class="go" type="button">Bod</button><button id="wkd" class="go" type="button">Hotovo</button><button id="wkx" type="button">✕</button></div></div>
   <div class="toast" id="toast" role="status"></div>
@@ -1937,7 +1937,7 @@ function importPoly(P0,H0){
   if(w<2||h<2){toast(Lg('Obrys je příliš malý.','Контур занадто малий.'));return false}
   if(w>MAXR||h>MAXR){toast(Lg('Obrys je větší než '+MAXR+' m, nevejde se.','Контур більший за '+MAXR+' м, не вміщується.'));return false}
   var a=Math.floor((GW-w)/2),b=Math.floor((GH-h)/2),n=0;
-  pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
+  curAkce='';curBid=0;curArea=0;pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
   for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(pip(P,x0+i+.5,y0+j+.5)&&!H.some(function(q){return pip(q,x0+i+.5,y0+j+.5)})){roof[ix(a+i,b+j)]=1;n++}
   if(!n){undo.pop();toast(Lg('Obrys se nepodařilo převést.','Контур не вдалося перенести.'));return false}
   autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain');
@@ -1945,6 +1945,12 @@ function importPoly(P0,H0){
 
 /* --- A: výběr budovy z mapy (OpenStreetMap přes Overpass, 3D vzhled jako v mapách) --- */
 var MP={b:[],r:[],g:[],db:[],dr:[],dg:[],an:false,af:0,tiles:{},q:[],run:0,tt:0,sel:-1,lat:0,lon:0,sc:1,cx:0,cy:0,vx:0,vy:0,z:1,rot:0,d3:true,gen:0};
+var DONE=(function(){try{return JSON.parse(localStorage.getItem('izo_done')||'{}')||{}}catch(e){return {}}})(),curAkce='',curBid=0,curArea=0;
+function doneSave(){try{var k=Object.keys(DONE);if(k.length>600){k.sort(function(a,b){return (DONE[a].t||0)-(DONE[b].t||0)}).slice(0,k.length-600).forEach(function(x){delete DONE[x]})}localStorage.setItem('izo_done',JSON.stringify(DONE))}catch(e){}}
+function roofCnt(){var n=0;for(var i=0;i<roof.length;i++)n+=roof[i];return n}
+function mpStreet(B){var t=B.t||{},s=t['addr:street']||'',n=t['addr:housenumber']||t['addr:conscriptionnumber']||'';if(s)return s+(n?' '+n:'');
+  var best=1e9,nm='';MP.r.forEach(function(o){if(!o.n||!o.c||Math.hypot(o.c[0]-B.c[0],o.c[1]-B.c[1])-o.rad>best)return;for(var i=0;i<o.p.length-1;i++){var a=o.p[i],b=o.p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,u=l2?Math.max(0,Math.min(1,((B.c[0]-a[0])*dx+(B.c[1]-a[1])*dy)/l2)):0,d=Math.hypot(B.c[0]-(a[0]+u*dx),B.c[1]-(a[1]+u*dy));if(d<best){best=d;nm=o.n}}});
+  return best<=80?nm:(t['addr:place']?t['addr:place']+(n?' '+n:''):'')}
 function mpSt(x){$('mst').textContent=x}
 function mpLocal(lat,lon){var k=111320;return [(lon-MP.lon)*k*Math.cos(MP.lat*Math.PI/180),-(lat-MP.lat)*111132]}
 function mpArea(P){var A=0;for(var i=0;i<P.length;i++){var q=P[(i+1)%P.length];A+=P[i][0]*q[1]-q[0]*P[i][1]}return A/2}
@@ -1982,7 +1988,9 @@ function mpDraw(){var c=$('mc'),r=c.getBoundingClientRect(),d=Math.min(window.de
       if(soft){var sa=mpS(a),sb=mpS(b2),ex=sb[0]-sa[0],ey=sb[1]-sa[1],el=Math.hypot(ex,ey)||1,gx=-ey/el,gy=ex/el,gd=(r0[0]-m0[0])*gx+(r0[1]-m0[1])*gy;if(gd<0){gx=-gx;gy=-gy;gd=-gd}var gr=g.createLinearGradient(m0[0],m0[1],m0[0]+gx*Math.max(gd,1),m0[1]+gy*Math.max(gd,1));if(sel){gr.addColorStop(0,'rgb('+Math.round(v*.8)+','+Math.round(v*.46)+','+Math.round(v*.2)+')');gr.addColorStop(1,'rgb('+Math.min(255,Math.round(v*1.12))+','+Math.round(v*.72)+','+Math.round(v*.38)+')')}else{gr.addColorStop(0,'rgb('+Math.round(vr*.8)+','+Math.round(vg*.82)+','+Math.round(vb*.82)+')');gr.addColorStop(1,'rgb('+Math.min(255,Math.round(vr*1.18))+','+Math.min(255,Math.round(vg*1.1))+','+Math.min(255,Math.round(vb*1.14))+')')}g.fillStyle=gr}
       else g.fillStyle=sel?'rgb('+Math.round(v*1.02)+','+Math.round(v*.62)+','+Math.round(v*.3)+')':'rgb('+vr+','+vg+','+vb+')';
       g.fill();g.strokeStyle='rgba(10,60,30,.3)';g.lineWidth=.6;g.stroke()}
-    rpath(rp,1.5);g.fillStyle=sel?'#ffa646':'#c4e6c6';g.fill();g.strokeStyle=sel?'#c8670a':'#6fae7c';g.lineWidth=sel?2:1;g.stroke();g.globalAlpha=1});
+    rpath(rp,1.5);g.fillStyle=sel?'#ffa646':'#c4e6c6';g.fill();g.strokeStyle=sel?'#c8670a':'#6fae7c';g.lineWidth=sel?2:1;g.stroke();
+    if(DONE[B.id]&&B.rad*sc>5){var ce=mpS(roofOf(B.c,hv)),rr=Math.max(7,Math.min(11,B.rad*sc*.5));g.beginPath();g.arc(ce[0],ce[1],rr,0,6.3);g.fillStyle='#22a653';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.beginPath();g.moveTo(ce[0]-rr*.42,ce[1]+rr*.02);g.lineTo(ce[0]-rr*.1,ce[1]+rr*.36);g.lineTo(ce[0]+rr*.46,ce[1]-rr*.32);g.lineWidth=Math.max(1.8,rr*.2);g.strokeStyle='#fff';g.stroke()}
+    g.globalAlpha=1});
   /* názvy ulic podél cest */
   g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   MP.r.filter(vis).forEach(function(o){if(!o.n||o.w<4)return;var bl=0,bi=-1;for(var i=0;i<o.p.length-1;i++){var l=Math.hypot(o.p[i+1][0]-o.p[i][0],o.p[i+1][1]-o.p[i][1]);if(l>bl){bl=l;bi=i}}
@@ -1992,7 +2000,7 @@ function mpDraw(){var c=$('mc'),r=c.getBoundingClientRect(),d=Math.min(window.de
   g.textAlign='start';g.textBaseline='alphabetic';
   var L0=mpS([0,0]);g.fillStyle='rgba(47,124,246,.18)';g.beginPath();g.arc(L0[0],L0[1],20,0,6.3);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(L0[0],L0[1],9,0,6.3);g.fill();g.fillStyle='#2f7cf6';g.beginPath();g.arc(L0[0],L0[1],6.5,0,6.3);g.fill();
   g.fillStyle='rgba(20,70,40,.8)';g.font='600 12px system-ui,sans-serif';var m10=10*sc;g.fillText('10 m',10,r.height-10);g.fillRect(10,r.height-26,m10,2);
-  var cp=$('mcomp');if(cp){cp.hidden=Math.abs(MP.rot)<.02;cp.firstChild.style.transform='rotate('+MP.rot+'rad)'}
+  var md=$('mdone');if(md){var sb2=MP.b[MP.sel];md.disabled=!sb2;md.classList.toggle('on',!!(sb2&&DONE[sb2.id]))}var cp=$('mcomp');if(cp){cp.hidden=Math.abs(MP.rot)<.02;cp.firstChild.style.transform='rotate('+MP.rot+'rad)'}
   var b3=$('m3d');if(b3)b3.textContent=MP.d3?'3D':'2D';var nw2=performance.now();['db','dr','dg'].forEach(function(k){MP[k]=MP[k].filter(function(o){return nw2-o.d<380})});if(MP.an&&!MP.af)MP.af=requestAnimationFrame(function(){MP.af=0;mpDraw()});if(!MP.tt)MP.tt=setTimeout(function(){MP.tt=0;mpRegion()},180)}
 var MPEP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
 function mpRace(q){return new Promise(function(res,rej){var done=false,left=MPEP.length,er='',acs=[],tms=[];
@@ -2089,13 +2097,15 @@ function mpFind(){var q=$('mq').value.trim();if(!q)return;mpSt(Lg('Hledám adres
 function mpHoles(B){var H=[],ab=Math.abs(mpArea(B.p));MP.b.forEach(function(O){if(O===B||!O.c||!B.c)return;if(Math.hypot(O.c[0]-B.c[0],O.c[1]-B.c[1])>B.rad+O.rad)return;if(Math.abs(mpArea(O.p))<ab*.98)H.push(O.p)});return H}
 function mpNet(B,H){if(!H.length)return Math.abs(mpArea(B.p));var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;B.p.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var st=Math.max(.5,Math.sqrt((x1-x0)*(y1-y0)/30000)),n=0;for(var y=y0+st/2;y<y1;y+=st)for(var x=x0+st/2;x<x1;x+=st)if(pip(B.p,x,y)&&!H.some(function(q){return pip(q,x,y)}))n++;return n*st*st}
-function mpInfo(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+function mpInfo(B){var i0=mpInfo0(B),d=DONE[B.id];return d?'✓ '+(d.a&&i0.indexOf(d.a)<0?d.a+' · ':'')+i0:i0}
+function mpInfo0(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var ad=(B.t['addr:street']?B.t['addr:street']+' '+(B.t['addr:housenumber']||''):'');return (ad?ad+' · ':'')+Math.round(x1-x0)+'×'+Math.round(y1-y0)+' m · ≈'+Math.round(mpNet(B,mpHoles(B)))+' m²'+(mpHoles(B).length&&mpNet(B,mpHoles(B))<Math.abs(mpArea(B.p))-1?Lg(' (bez sousedních staveb)',' (без суміжних будівель)'):'')+(B.t['building:levels']?' · '+B.t['building:levels']+' '+Lg('podl.','пов.'):'')}
 $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
   navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
 $('mx').onclick=function(){$('mp').hidden=true};
-$('mtake').onclick=function(){if(MP.sel<0)return;var ok=importPoly(MP.b[MP.sel].p,mpHoles(MP.b[MP.sel]));if(ok)$('mp').hidden=true};
+$('mdone').onclick=function(){var B=MP.b[MP.sel];if(!B)return;if(DONE[B.id])delete DONE[B.id];else DONE[B.id]={a:mpStreet(B),t:Date.now()};doneSave();mpSt(mpInfo(B));mpDraw()};
+$('mtake').onclick=function(){if(MP.sel<0)return;var B=MP.b[MP.sel],ok=importPoly(B.p,mpHoles(B));if(ok){curAkce=mpStreet(B);curBid=B.id;curArea=roofCnt();$('mp').hidden=true}};
 $('a-map').onclick=function(){$('mp').hidden=false;$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
 window.addEventListener('resize',function(){if(!$('mp').hidden)mpDraw()});
 
@@ -2166,7 +2176,7 @@ $('a-walk').onclick=walkEntry;
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
 $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
-$('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:lastQ}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
+$('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}var q2={};for(var qk in lastQ)q2[qk]=lastQ[qk];var rc=roofCnt();if(curBid&&curArea&&Math.abs(rc-curArea)<=Math.max(5,curArea*.15)){if(curAkce)q2.akce=curAkce;DONE[curBid]={a:curAkce,t:Date.now()};doneSave()}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:q2}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
 
 function exportPdf(){
