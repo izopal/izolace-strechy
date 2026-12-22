@@ -889,16 +889,16 @@ function makeArc(items,opt){
   function go(target,ms,silent){cancelAnimationFrame(anim);target=pos+wrapd(target-pos);var from=pos,t0=performance.now();ms=ms||260;
     (function step(now){var k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);pos=from+(target-from)*e;render();
       if(k<1)anim=requestAnimationFrame(step);else{pos=target;render();if(!silent&&opt.onSettle)opt.onSettle(mod(Math.round(target)))}})(t0)}
-  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now(),t00=tp;(function st(now){var dt=Math.min(.03,Math.max(0,(now-tp)/1000));tp=now;v+=-2*Math.PI*.5*Math.sin(2*Math.PI*pos)*dt;v*=Math.exp(-(2.8+(Math.abs(v)<2.2?3.2:0))*dt);pos+=v*dt;render();if(now-t00<7000&&(Math.abs(v)>.12||Math.abs(pos-Math.round(pos))>.025))anim=requestAnimationFrame(st);else go(Math.round(pos),160)})(tp)}
+  function spin(v0){cancelAnimationFrame(anim);var v=v0,tp=performance.now(),t00=tp;(function st(now){var dt=Math.min(.03,Math.max(0,(now-tp)/1000));tp=now;v+=-2*Math.PI*.5*Math.sin(2*Math.PI*pos)*dt;v*=Math.exp(-(1.5+(Math.abs(v)<2.2?3.2:0))*dt);pos+=v*dt;render();if(now-t00<7000&&(Math.abs(v)>.12||Math.abs(pos-Math.round(pos))>.025))anim=requestAnimationFrame(st);else go(Math.round(pos),160)})(tp)}
   D.to=function(i,silent){go(i,240,silent)};D.index=function(){return mod(Math.round(pos))};D.size=render;D.panel=panel;
   panel.addEventListener('pointerdown',function(e){cancelAnimationFrame(anim);drag={x:e.clientX,p0:pos,moved:false,lastX:e.clientX,lastT:performance.now(),v:0,id:e.pointerId}});
   panel.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x;
     if(!drag.moved&&Math.abs(dx)>6){drag.moved=true;try{panel.setPointerCapture(drag.id)}catch(_){}}
     if(!drag.moved)return;pos=drag.p0-dx/pitch;
-    var now=performance.now(),dt=now-drag.lastT;if(dt>=4){var sm=-(e.clientX-drag.lastX)/pitch/dt*1000;drag.v+=(1-Math.exp(-dt/45))*(sm-drag.v);drag.lastX=e.clientX;drag.lastT=now}render()});
+    var now=performance.now(),dt=Math.max(1,now-drag.lastT);drag.v=.8*drag.v+.2*(-(e.clientX-drag.lastX)/pitch/dt*1000);drag.lastX=e.clientX;drag.lastT=now;render()});
   function end(){if(!drag)return;var d=drag;drag=null;if(!d.moved)return;
     panel._noClick=true;setTimeout(function(){panel._noClick=false},0);
-    var cp=Math.min(18,N*1.2+4),dv=performance.now()-d.lastT>100?0:d.v,vv=Math.max(-cp,Math.min(cp,dv*1.0));if(Math.abs(vv)>3.5)spin(vv);else go(Math.round(pos+Math.max(-6,Math.min(6,dv))*.15),320)}
+    var vv=Math.max(-32,Math.min(32,d.v*1.6));if(Math.abs(vv)>3.5)spin(vv);else go(Math.round(pos+Math.max(-6,Math.min(6,d.v))*.15),320)}
   panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
   panel.addEventListener('click',function(e){if(panel._noClick){e.stopPropagation();e.preventDefault();return}
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){D.to(i,true);var keep=opt.onTap&&opt.onTap(i)===false;if(!keep)setTimeout(closeArc,230)}}},true);
