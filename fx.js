@@ -14,7 +14,7 @@ function ctx(){
  var m=AC.createGain();m.gain.value=.9;var ws=AC.createWaveShaper(),n=1024,cv=new Float32Array(n),i;
  for(i=0;i<n;i++){var x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/1.6}
  ws.curve=cv;ws.oversample='none';m.connect(ws);ws.connect(AC.destination);OUT=m;return AC}
-function wake(c){if(c.state!=='running'){try{var p=c.resume();p&&p.catch&&p.catch(function(){})}catch(e){}}}
+function wake(c){if(c.state!=='running'){try{var p=c.resume();if(p&&p.catch)p.catch(function(){});return p}catch(e){}}}
 /* envelope: starts at exactly 0, linear attack (no click), exponential decay to -80 dB, hard 0 before the oscillator stops */
 function env(g,t,pk,att,d){var p=g.gain;p.setValueAtTime(0,t);p.linearRampToValueAtTime(pk,t+att);p.exponentialRampToValueAtTime(.0001,t+d);p.setValueAtTime(0,t+d+.001)}
 function tone(t,f0,f1,d,pk,ty,att,lp){
@@ -61,11 +61,13 @@ function fx(k,a,b){
   if(k==='unlock'){if(c.state==='running')return;wake(c);try{var ub=c.createBuffer(1,1,22050),us=c.createBufferSource();us.buffer=ub;us.connect(c.destination);us.start(0)}catch(e){}return}
   var f=V[k];if(!f)return;
   var now=Date.now(),gap=MINGAP[k]||30;if(now-(lastK[k]||0)<gap)return;lastK[k]=now;
-  if(c.state!=='running'){wake(c);if(now-lastG>400)return}   /* suspended and not caused by a fresh tap: skip stale sound instead of playing late */
+  if(c.state!=='running'){var pr=wake(c);if(now-lastG>2500)return;   /* no recent touch: skip. Otherwise play as soon as iOS lets the context run (it often sleeps/interrupts between swipes) */
+   if(pr&&pr.then){pr.then(function(){if(c.state==='running'&&Date.now()-now<900)f(c.currentTime+.001,a,b)},function(){});return}return}
   f(c.currentTime+.001,a,b)
  }catch(e){}}
 fx.v=2;fx.kinds=Object.keys(V);fx.enabled=on;fx._ctx=function(){return AC};
 window.fxSnd=fx;
-['touchend','pointerup','click'].forEach(function(ev){document.addEventListener(ev,function(){lastG=Date.now();fx('unlock')},true)});
+['touchstart','pointerdown','touchend','pointerup','click'].forEach(function(ev){document.addEventListener(ev,function(){lastG=Date.now();fx('unlock')},true)});
+try{document.addEventListener('touchmove',function(){lastG=Date.now()},{passive:true,capture:true})}catch(e){}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&AC&&on()&&AC.state!=='running')wake(AC)});
 })();

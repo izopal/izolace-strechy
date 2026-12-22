@@ -28,8 +28,14 @@ function net(q){function one(u,ac){var tm=setTimeout(function(){try{ac.abort()}c
   function bad(e){if(done)return;fails++;if(fails===1&&!st2)s2();else if(fails>=2){done=1;clearTimeout(t2);rej(e)}}
   function s2(){if(st2||done)return;st2=1;clearTimeout(t2);one(EP[1],a1).then(ok,bad)}
   one(EP[0],a0).then(ok,bad);t2=setTimeout(s2,8000)})}
-function fetchTile(lab,i,j){var s=i*TLA,n=s+TLA,w=j*TLO,e=w+TLO,bb=[s,w,n,e].map(function(x){return x.toFixed(5)}).join(',');
- return net('[out:json][timeout:60][bbox:'+bb+'];('+Q[lab]+');out geom qt;').then(function(j0){var c=compact(j0);return put(lab+'|'+i+'|'+j,{t:Date.now(),j:c}).then(function(ok){return ok?c:null})})}
+function layerOf(x){var t=x.tags||{};if(t.building)return 'b';if(t.highway)return 'r';return 'g'}
+function fetchAll(i,j){var s=i*TLA,n=s+TLA,w=j*TLO,e=w+TLO,bb=[s,w,n,e].map(function(x){return x.toFixed(5)}).join(',');
+ return net('[out:json][timeout:60][bbox:'+bb+'];('+Q.b+Q.r+Q.g+');out geom qt;').then(function(j0){var c=compact(j0),o={b:[],r:[],g:[]};
+  c.elements.forEach(function(x){o[layerOf(x)].push(x)});
+  var t=Date.now();return Promise.all(['b','r','g'].map(function(l){return put(l+'|'+i+'|'+j,{t:t,j:{elements:o[l]}})})).then(function(r){return r[0]&&r[1]&&r[2]?o:null})})}
+var INF={};
+function fetchTile(lab,i,j){var k=i+'|'+j;if(!INF[k])INF[k]=fetchAll(i,j).then(function(o){delete INF[k];return o},function(e){delete INF[k];throw e});
+ return INF[k].then(function(o){return o?{elements:o[lab]}:null})}
 /* Область (bb = "s,w,n,e"): беремо плитки з архіву, відсутні докачуємо (до 3 одночасно); при будь-якій відмові повертаємо null (карта піде старим шляхом). */
 MA.load=function(lab,bb,gen,alive){
  if(!MA.ok||!Q[lab])return Promise.resolve(null);
@@ -57,7 +63,7 @@ function snap(){MA.ls.forEach(function(f){try{f(MA.st)}catch(e){}})}
 function room(){try{return navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().then(function(x){return (x.usage||0)<CAP&&(!x.quota||(x.usage||0)<x.quota*.6)}):Promise.resolve(true)}catch(e){return Promise.resolve(true)}}
 MA.start=function(center){
  if(!MA.ok||MA.run)return;MA.run=1;
- var c=center||PRAGUE,list=[],R=[3,8,15];R.forEach(function(km){ring(c,km).forEach(function(t){['b','r','g'].forEach(function(l){list.push([l,t[0],t[1]])})})});
+ var c=center||PRAGUE,list=[],R=[5,10,15];R.forEach(function(km){ring(c,km).forEach(function(t){['b','r','g'].forEach(function(l){list.push([l,t[0],t[1]])})})});
  var seen={};list=list.filter(function(x){var k=x.join('|');if(seen[k])return false;seen[k]=1;return true});
  MA.st.total=list.length;MA.st.done=0;MA.st.on=1;snap();var idx=0,fails=0;
  function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -68,7 +74,7 @@ MA.start=function(center){
   get([x[0]+'|'+x[1]+'|'+x[2]]).then(function(r){
    if(r&&r[0]){idx++;MA.st.done=idx;if(idx%20===0)snap();return wait(0).then(step)}
    return room().then(function(ok){if(!ok){MA.st.on=0;MA.run=0;MA.st.full=1;snap();return}
-    return fetchTile(x[0],x[1],x[2]).then(function(){fails=0;idx++;MA.st.done=idx;snap();return wait(600)},function(){fails++;return wait(Math.min(300000,5000*Math.pow(2,Math.min(fails,6))))}).then(step)})})}
+    return fetchTile(x[0],x[1],x[2]).then(function(){fails=0;idx++;MA.st.done=idx;MA.st.err='';snap();return wait(250)},function(e){fails++;MA.st.err=String(e&&e.message||e).slice(0,40);MA.st.fails=fails;snap();return wait(Math.min(60000,4000*Math.pow(2,Math.min(fails,4))))}).then(step)})})}
  step()};
 MA.on=function(f){MA.ls.push(f)};
 /* Автозапуск: центр = остання позиція користувача (izo_mp_home), інакше дозволений GPS, інакше Прага. Одна сторінка за раз (позначка в localStorage). */
@@ -81,7 +87,7 @@ MA.auto=function(){if(!MA.ok||MA.run)return;var h=home();
  try{if(navigator.permissions&&navigator.geolocation){navigator.permissions.query({name:'geolocation'}).then(function(r){
   if(r.state==='granted'){navigator.geolocation.getCurrentPosition(function(p){MA.setHome(p.coords.latitude,p.coords.longitude);begin([p.coords.latitude,p.coords.longitude])},function(){begin(h)},{timeout:8000,maximumAge:6e5})}else begin(h)},function(){begin(h)});return}}catch(e){}
  begin(h)};
-setTimeout(function(){try{MA.auto()}catch(e){}},6000);
+setTimeout(function(){try{MA.auto()}catch(e){}},3000);setInterval(function(){try{if(!MA.run&&!MA.st.full)MA.auto()}catch(e){}},15000);
 window.MA=MA;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();
