@@ -469,15 +469,15 @@ function bridgeGaps(){
         if(qj>0&&roof[q-GW]===1&&!lab[q-GW]){lab[q-GW]=n;st.push(q-GW)}
         if(qj<GH-1&&roof[q+GW]===1&&!lab[q+GW]){lab[q+GW]=n;st.push(q+GW)}}}
     if(n<2)break;
-    var fill=[];
+    var fill=[];function addGap(g){for(var u=0;u<g.length;u++)if(ERA[g[u]])return;for(u=0;u<g.length;u++)fill.push(g[u])}
     for(var j=0;j<GH;j++){var last=-1;for(var i=0;i<GW;i++){var k=ix(i,j);
-      if(roof[k]===1){if(last>=0&&i-last-1>=1&&i-last-1<=MAXG&&lab[ix(last,j)]!==lab[k])for(var x=last+1;x<i;x++)fill.push(ix(x,j));last=i}}}
+      if(roof[k]===1){if(last>=0&&i-last-1>=1&&i-last-1<=MAXG&&lab[ix(last,j)]!==lab[k]){var ga=[];for(var x=last+1;x<i;x++)ga.push(ix(x,j));addGap(ga)}last=i}}}
     for(var i2=0;i2<GW;i2++){var last2=-1;for(var j2=0;j2<GH;j2++){var k2=ix(i2,j2);
-      if(roof[k2]===1){if(last2>=0&&j2-last2-1>=1&&j2-last2-1<=MAXG&&lab[ix(i2,last2)]!==lab[k2])for(var y=last2+1;y<j2;y++)fill.push(ix(i2,y));last2=j2}}}
+      if(roof[k2]===1){if(last2>=0&&j2-last2-1>=1&&j2-last2-1<=MAXG&&lab[ix(i2,last2)]!==lab[k2]){var gb=[];for(var y=last2+1;y<j2;y++)gb.push(ix(i2,y));addGap(gb)}last2=j2}}}
     if(!fill.length)break;
     var added=0;fill.forEach(function(f){if(roof[f]!==1){roof[f]=1;added++}});total+=added;if(!added)break}
   return total}
-function touch(){var bg=bridgeGaps();if(bg&&typeof toast==='function')toast(Lg('Mezera do 3 m mezi částmi střechy vyplněna ('+bg+' m²).','Проміжок до 3 м між частинами даху заповнено ('+bg+' м²).'));crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
+function touch(){for(var eq=0;eq<ERA.length;eq++)if(ERA[eq]&&roof[eq])ERA[eq]=0;var bg=bridgeGaps();if(bg&&typeof toast==='function')toast(Lg('Mezera do 3 m mezi částmi střechy vyplněna ('+bg+' m²).','Проміжок до 3 м між частинами даху заповнено ('+bg+' м²).'));crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
 function bbox(){var a=1e9,b=1e9,c=-1,d=-1;for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){if(i<a)a=i;if(i>c)c=i;if(j<b)b=j;if(j>d)d=j}return c<0?null:{i0:a,j0:b,i1:c,j1:d}}
 var NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function canMove(ci,cj,dx,dy){var ni=ci+dx,nj=cj+dy;if(!inRoof(ni,nj))return false;return dx===0||dy===0||(inRoof(ci+dx,cj)&&inRoof(ci,cj+dy))}
@@ -592,6 +592,23 @@ function autoDrains(){
     if(!moved)break}
   if(!autoDrains.noOpt){if(allRect)alignGrid(groups);else optDrains(autoDrains.ms||1200)}
 }
+
+/* nová plocha (obdélník, štětec): když je vpustí méně, než vyžaduje plocha, doplní se chybějící do nejvzdálenějších míst; stávající se nehýbou */
+function topUpDrains(){
+  if(!bbox()||!drains.length)return;
+  var AP=Math.max(50,Math.min(400,+$('R').value||150)),N=GW*GH,cells=0,c,added=0;
+  for(c=0;c<N;c++)if(roof[c])cells++;
+  var need=Math.ceil(cells/AP);
+  for(var g=0;g<40&&drains.length<need;g++){
+    var B=bfs(drains),mx=-1;
+    for(c=0;c<N;c++)if(roof[c]){var d=B.dist[c];if(d<0)d=9999;if(d>mx)mx=d}
+    if(mx<=0)break;
+    var thr=mx>=9999?9999:Math.ceil(mx*.85),sx=0,sy=0,cand=[];
+    for(c=0;c<N;c++)if(roof[c]){var d2=B.dist[c];if(d2<0)d2=9999;if(d2>=thr){cand.push(c);sx+=c%GW;sy+=(c/GW)|0}}
+    var mxx=sx/cand.length,myy=sy/cand.length,bc=cand[0],bd=1e9;
+    cand.forEach(function(q){var dd=Math.hypot(q%GW-mxx,((q/GW)|0)-myy);if(dd<bd){bd=dd;bc=q}});
+    drains.push({i:bc%GW,j:(bc/GW)|0});added++}
+  if(added){an=null;dirty=true;reportDirty=true;if(typeof toast==='function')toast(Lg('Pro novou plochu přidána vpust ('+added+').','Для нової ділянки додано воронку ('+added+').'))}}
 /* obdélník: vpusti do pravidelné mřížky (společné řady a sloupce), pak posun celých řad/sloupců tak, aby byly hřebeny co nejkratší */
 function alignGrid(groups){
   var bb=groups.map(function(g){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(function(c){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});return [x0,x1,y0,y1]});
@@ -670,6 +687,12 @@ function finishBrush(a){
   var w=i1-i0+1,h=j1-j0+1;if(w<4||h<4)return;
   var f=P[0],l=P[P.length-1];
   if(Math.max(Math.abs(f.i-l.i),Math.abs(f.j-l.j))<=Math.max(3,Math.round(.3*Math.max(w,h))))line(f,l,true);
+  /* konec tahu těsně u už nakreslené části střechy: dospojit, aby se obrys uzavřel a plocha šla vyplnit */
+  (function(){var T=Math.max(4,Math.round(.25*Math.max(w,h)));[f,l].forEach(function(e){var bd=1e9,bn=null;
+    for(var jj=Math.max(0,e.j-T);jj<=Math.min(GH-1,e.j+T);jj++)for(var ii=Math.max(0,e.i-T);ii<=Math.min(GW-1,e.i+T);ii++){
+      if(!a.base[ix(ii,jj)])continue;var dd=Math.max(Math.abs(ii-e.i),Math.abs(jj-e.j));if(dd<bd){bd=dd;bn={i:ii,j:jj}}}
+    if(bn&&bd>1&&bd<=T)line(e,bn,true)})})();
+  bridgeGaps();
   var o1=outside(roof),o0=outside(a.base),filled=0;
   for(var k=0;k<GW*GH;k++)if(!roof[k]&&!o1[k]&&o0[k]){roof[k]=1;filled++}
   if(!filled){touch();return}
@@ -1508,8 +1531,9 @@ function dimsUpd(){if(!rectOk())lastRect=null;if(lastRect){$('w').value=lastRect
 function setTool(n){var wasSame=(n===tool);$('dims').hidden=true;tool=n;hoverRun=null;sizeLbl();updToolBtn();if(drumT){var ti=TUI.map(function(x){return x[0]}).indexOf(n);if(ti>=0&&drumT.index()!==ti)drumT.to(ti,true)}TUI.forEach(function(x){$('t-'+x[0]).setAttribute('aria-pressed',String(x[0]===n))});
   showSize();if(!setTool.quiet)toast(t('h_'+n));dirty=true}
 function bz(){return tool==='erase'?1:bsz}
+var ERA=new Uint8Array(GW*GH); /* buňky smazané gumou: automatické zalepování mezer je nesmí vrátit */
 function stamp(i,j,v){var n=bz(),o=Math.floor((n-1)/2);
-  for(var b=0;b<n;b++)for(var a=0;a<n;a++){var ci=i-o+a,cj=j-o+b;if(ci<0||cj<0||ci>=GW||cj>=GH)continue;roof[ix(ci,cj)]=v?1:0;
+  for(var b=0;b<n;b++)for(var a=0;a<n;a++){var ci=i-o+a,cj=j-o+b;if(ci<0||cj<0||ci>=GW||cj>=GH)continue;roof[ix(ci,cj)]=v?1:0;if(!v)ERA[ix(ci,cj)]=1;
     if(!v){var k=hasD(ci,cj);if(k>=0)drains.splice(k,1)}}}
 function line(a,b,v){var n=Math.max(Math.abs(b.i-a.i),Math.abs(b.j-a.j))||1;for(var q=0;q<=n;q++)stamp(Math.round(a.i+(b.i-a.i)*q/n),Math.round(a.j+(b.j-a.j)*q/n),v)}
 function hitDrain(px,py){var best=null,bd=Math.max(s*1.1,24);drains.forEach(function(d){var dd=Math.hypot(px-(ox+d.i*s+s/2),py-(oy+d.j*s+s/2));if(dd<bd){bd=dd;best=d}});return best}
@@ -1562,11 +1586,11 @@ function up(e){
   if(!act){return}
   var a=act;act=null;if(a.timer)clearTimeout(a.timer);
   if(a.type==='rect'){pushUndo();var r0=Math.min(a.a.i,a.b.i),r1=Math.max(a.a.i,a.b.i),q0=Math.min(a.a.j,a.b.j),q1=Math.max(a.a.j,a.b.j);
-    for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;lastRect={i:r0,j:q0,w:r1-r0+1,l:q1-q0+1};dimsUpd();touch()}
+    for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;lastRect={i:r0,j:q0,w:r1-r0+1,l:q1-q0+1};dimsUpd();touch();topUpDrains()}
   else if(a.type==='curve'){finishCurve(a)}
   else if(a.type==='tap'&&e.type==='pointerup'){var c=a.c;if(inRoof(c.i,c.j)&&hasD(c.i,c.j)<0){pushUndo();drains.push({i:c.i,j:c.j});touch()}}
   else if(a.type==='drag'){touch()}
-  else if(a.type==='paint'){if(a.v&&$('auto').checked)finishBrush(a)}
+  else if(a.type==='paint'){if(a.v&&$('auto').checked)finishBrush(a);if(a.v)topUpDrains()}
   else if(a.type==='side'){var r0=a.run;
     if(a.d===0&&a.f===a.f0){undo.pop();touch()}
     else{OFF=OFF.filter(function(f){return !(f.o===r0.o&&f.line===r0.line&&f.n===r0.n&&Math.min(r0.b,f.b)>=Math.max(r0.a,f.a))});
