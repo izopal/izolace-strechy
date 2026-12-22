@@ -1160,7 +1160,7 @@ function report(){
   function k2(v,l){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>'}
   if(!area){hud.innerHTML=t('empty');kp.innerHTML=k2('0 m²',t('area'))+k2(nd,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('empty')+'</td></tr>';return}
   if(!nd){hud.innerHTML='<span><b>'+f2(area)+' m²</b></span><span class="w">'+t('noDrain')+'</span>';kp.innerHTML=k2(area+' m²',t('area'))+k2(0,t('nd'));tb.innerHTML='<tr><td colspan="4">'+t('noDrain')+'</td></tr>';return}
-  var maxT=(+$('fl').value||0)+(maxk<0?0:20+RISE*maxk),lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'');
+  var maxT=(+$('fl').value||0)+(maxk<0?0:20+RISE*maxk),lines=[],ws=A.ponds.length?'<span class="w">⚠ '+t('wbad').replace('{n}',A.ponds.length)+'</span>':(water?'<span>'+t('wok').replace('{s}',fmt(A.minSlope>90?3:A.minSlope))+'</span>':'')+((!A.ponds.length&&A.minSlope<1.75)?'<span class="w">⚠ '+Lg('úžlabí jen '+fmt(A.minSlope)+' % (doporučeno aspoň 1° = 1,75 %)','ендова лише '+fmt(A.minSlope)+' % (рекомендовано від 1° = 1,75 %)')+'</span>':'');
   var trA=(CRV.length&&!FO)?crvBuild().tr:0,useT=trA&&Math.abs(trA-area)>=.5,aHud=useT?'<span>'+Lg('plocha podle obrysu ','площа за контуром ')+'<b>'+f2(trA)+' m²</b></span><span>'+Lg('materiál po polích ','матеріал по клітинках ')+'<b>'+f2(area)+' m²</b></span>':'<span><b>'+f2(area)+' m²</b></span>';
   hud.innerHTML=aHud+'<span><b>'+nd+'</b> '+t('nd').toLowerCase()+'</span><span>max <b>'+maxT+' mm</b></span><span>'+(SL+'').replace('.',',')+' %</span>'+ws;
   function pc(m2){return Math.ceil(m2-1e-9)}
