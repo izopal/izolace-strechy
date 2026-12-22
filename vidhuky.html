@@ -108,8 +108,8 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px +
 .bd0.hot{background:var(--acc);color:#1a1205;animation:pl 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.bd0.hot{animation:none}.arc{transition:none}}
 .arcbd{position:fixed;inset:0;z-index:29}.arcbd[hidden]{display:none}
-.arc{position:fixed;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:30;transform:translateY(108%);transition:transform .3s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,rgba(14,29,49,0) 0%,rgba(14,29,49,.78) 38%,#0e1d31 100%);touch-action:none;overflow:hidden}
-.arc.open{transform:none}
+.arc{position:fixed;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:30;transform:translateY(108%);transition:transform .45s cubic-bezier(.5,0,.3,1);background:linear-gradient(180deg,rgba(14,29,49,0) 0%,rgba(14,29,49,.78) 38%,#0e1d31 100%);touch-action:none;overflow:hidden}
+.arc.open{transform:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .arc .mark{position:absolute;top:46px;left:50%;margin-left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--acc);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .arc .tb{position:absolute;left:50%;top:76px;margin-left:calc(var(--btn) / -2);width:var(--btn);height:var(--ih);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(27,48,80,.96);color:var(--ink);font:600 9.5px/1.1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center;will-change:transform,opacity;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 .arc .tb svg{width:26px;height:26px;fill:currentColor;flex:none}
@@ -244,7 +244,8 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   <div class="box" id="gm" hidden>
     <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
     <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
-    <div class="rw"><button class="pill" id="bClr" type="button">Очистити список</button></div>
+    <p class="hint" style="margin:14px 0 6px;font-weight:700;color:#cfe0f7">Дії</p>
+    <div class="rw"><button class="pill p" id="bUpd2" type="button">Оновити</button><button class="pill" id="bClr" type="button">Очистити список</button></div>
     <label class="aut"><input type="checkbox" id="f-auto" checked> Перевіряти пошту при відкритті розділу</label>
     <p class="hint">Додаток лише читає чернетки й листи з темою «Zakazky a vakance». Пароль він не бачить: вхід робите ви на сторінці Google.</p>
   </div>
@@ -346,7 +347,7 @@ function render(){
      +(function(){var su=it.link?safeUrl(it.link):null;if(!su)return it.link?'<div class="m cl">Посилання небезпечне або недійсне, не відкривається</div>':'';return '<div class="m"><a href="'+esc(su.href)+'" target="_blank" rel="noopener noreferrer nofollow">Відкрити оголошення</a> <span class="hs'+(su.ok?'':' un')+'">'+esc(su.host)+(su.ok?'':' · перевірте адресу')+'</span>'+(it.alt&&it.alt.length?' <span class="hs">· також: '+it.alt.map(function(u){var a=safeUrl(u);return a?'<a href="'+esc(a.href)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(a.host)+'</a>':''}).filter(Boolean).join(', ')+'</span>':'')+'</div>'})()
      +'</div></div></div>';
   });
-  $('list').innerHTML=h||'<div class="em">Список порожній. Натисніть «Оновити» у меню внизу.<br><button type="button" class="pill" id="bEx" style="margin-top:14px">Показати приклад</button></div>';
+  $('list').innerHTML=h||'<div class="em">Список порожній. Відкрийте «Опції» й натисніть «Оновити».<br><button type="button" class="pill" id="bEx" style="margin-top:14px">Показати приклад</button></div>';
   $('ldots').hidden=true;
   (function(){var L=$('list');[].slice.call(L.children).filter(function(r){return r.classList&&r.classList.contains('row')&&sel[r.getAttribute('data-ix')]}).forEach(function(r){L.appendChild(r)})})();
   upd();lrefresh();if(typeof selUi==='function')selUi();
@@ -632,6 +633,7 @@ $('pok').addEventListener('click',function(){
   var n=addAll(a);$('pt').value='';afterAdd(n);
 });
 $('pdemo').addEventListener('click',function(){addAll(DEMO);afterAdd()});
+$('bUpd2').addEventListener('click',function(){tab('list');$('bUpd').click()});
 $('bClr').addEventListener('click',function(){
   if($('bClr').getAttribute('data-c')!=='1'){$('bClr').setAttribute('data-c','1');$('bClr').textContent='Точно очистити?';setTimeout(function(){$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити'},3000);return}
   items=[];sel={};save();$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити';render();
@@ -662,7 +664,7 @@ function setPend(n){PEND=n;try{localStorage.setItem('ohl_pend',String(n))}catch(
 function ui(){var b=$('bUpd'),cid=$('f-cid').value.trim();
   var lab=NEEDLOGIN?'Увійти й оновити':'Оновити';
   b.innerHTML=lab+(PEND?' <span class="cn">'+PEND+'</span>':'');
-  b.classList.toggle('hot',PEND>0||NEEDLOGIN);dockUi();
+  b.classList.toggle('hot',PEND>0||NEEDLOGIN);var b2=$('bUpd2');if(b2){b2.innerHTML=lab+(PEND?' <span class="cn">'+PEND+'</span>':'');b2.classList.toggle('hot',PEND>0||NEEDLOGIN)}dockUi();
 }
 function redirectUri(){return location.origin+location.pathname}
 $('ruri').textContent=redirectUri();
@@ -690,7 +692,7 @@ function listNew(tok){
 }
 function checkNew(tok){
   return listNew(tok).then(function(l){setPend(l.length);NEEDLOGIN=false;ui();
-    gst(l.length?('Нових чернеток у пошті: '+l.length+'. Натисніть «Оновити».'):'Нових чернеток немає.')})
+    gst(l.length?('Нових чернеток у пошті: '+l.length+'. «Опції» → «Оновити».'):'Нових чернеток немає.')})
    .catch(function(e){gst('Не вдалось перевірити пошту: '+(e&&e.message||e))});
 }
 function pullNew(tok){
@@ -780,23 +782,13 @@ function makeArc(items,opt){
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
 var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['gm','Опції']];
-var ACTS=[['up','Оновити']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
-var actTiles=ACTS.map(function(x){return mkTile('a-'+x[0],x[0],x[1])});
-var allTiles=[actTiles[0]].concat(secTiles),firstOpen=1,clArm=0,clT=0;
+var allTiles=secTiles;
 function tileId(i){return allTiles[i].id}
-var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){
-  var id=tileId(i);firstOpen=0;
-  if(id.indexOf('s-')===0){tab(id.slice(2));return}
-  if(id==='a-up'){tab('list');$('bUpd').click();return}
-  var sp=allTiles[i].querySelector('span');
-  if(!clArm){clArm=1;sp.textContent='Точно?';clearTimeout(clT);clT=setTimeout(function(){clArm=0;sp.textContent='Очистити'},3000);return false}
-  clArm=0;clearTimeout(clT);sp.textContent='Очистити';
-  items=[];sel={};fresh={};save();render();tab('list');gst('Список очищено');
-}});
+var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){var id=tileId(i);if(id.indexOf('s-')===0){tab(id.slice(2));return}}});
 var bSecEl=$('bSec'),bAb=$('bAb');
 bSecEl.addEventListener('click',function(){
-  var id=firstOpen?'a-up':'s-'+TABN,k=0;
+  var id='s-'+TABN,k=0;
   allTiles.forEach(function(t,i){if(t.id===id)k=i});
   arcS.to(k,true);arcS.open(bSecEl)});
 window.addEventListener('resize',function(){arcS.size()});
@@ -805,8 +797,7 @@ function dockUi(){
   var n=Object.keys(sel).filter(function(k){return sel[k]}).length;
   bAb.hidden=true;
   function bd(t,v,hot){var b=t.querySelector('.bd0');if(v>0){b.textContent=v;b.hidden=false;b.className='bd0'+(hot?' hot':'')}else b.hidden=true}
-  bd(actTiles[0],PEND,true);
-  actTiles[0].querySelector('span').textContent=NEEDLOGIN?'Увійти':'Оновити';
+  bd(secTiles[secTiles.length-1],PEND,true);
 }
 
 /* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
