@@ -405,12 +405,14 @@ function lrender(p){var o=$('list'),rows=o.children,n=LH.length,mx=mxL(),k,t,a,b
     r.style.zIndex=200-i;
     role=i<ls?'h':(i>=eR?'b':'');
     if(r._role!==role){r._role=role;if(role)r.setAttribute('data-p',role);else r.removeAttribute('data-p')}}}
-function lstep(ts){raf=0;var dt=lt?Math.min(.05,(ts-lt)/1000):.016,d=T-P;lt=ts;
-  if(Math.abs(d)<.003){P=T;lrender(P);return}
-  P+=d*(1-Math.exp(-dt/.2));lrender(P);raf=requestAnimationFrame(lstep)}
+var V=0;
+function lstep(ts){raf=0;var dt=lt?Math.min(.05,(ts-lt)/1000):.016,w=6.5,k,h=dt/3;lt=ts;
+  for(k=0;k<3;k++){V+=(w*w*(T-P)-2*w*V)*h;P+=V*h}
+  if(Math.abs(T-P)<.002&&Math.abs(V)<.01){P=T;V=0;lrender(P);return}
+  lrender(P);raf=requestAnimationFrame(lstep)}
 function lgo(x){if(trOn){trOn=false;clearTimeout(trT)}T=Math.max(0,Math.min(mxL(),x));if(!raf){lt=0;raf=requestAnimationFrame(lstep)}}
 function lay(nt){var o=$('list');if(!o.children.length||!LH.length)return;
-  cancelAnimationFrame(raf);raf=0;P=T=LS;o.classList.toggle('nt',!!nt);clearTimeout(trT);trOn=!nt;lrender(P);
+  cancelAnimationFrame(raf);raf=0;V=0;P=T=LS;o.classList.toggle('nt',!!nt);clearTimeout(trT);trOn=!nt;lrender(P);
   if(!nt)trT=setTimeout(function(){trOn=false;var rr=$('list').children,i;for(i=0;i<rr.length;i++)rr[i].style.transition='none'},760)}
 function lrefresh0(){
   var o=$('list');if($('L').hidden||$('pn-list').hidden)return;
@@ -448,10 +450,10 @@ $('ltop').addEventListener('click',function(){lmove(-1)});
   function pitch(){var s=0,i;for(i=0;i<LH.length;i++)s+=LH[i]+10;return LH.length?Math.max(120,s/LH.length):200}
   function fin(){if(y0==null)return;var was=drag;y0=null;drag=0;if(!was)return;sw=Date.now();
     var f=hist[0],l=hist[hist.length-1],v=0;if(f&&l&&l[0]>f[0])v=(f[1]-l[1])/pitch()/((l[0]-f[0])/1000);
-    lgo(Math.round(P+Math.max(-.9,Math.min(.9,v*.15))))}
+    V=Math.max(-6,Math.min(6,v));lgo(Math.round(P+Math.max(-.9,Math.min(.9,v*.15))))}
   o.addEventListener('pointerdown',function(e){if(selm||!o.classList.contains('pw')){y0=null;return}x0=e.clientX;y0=e.clientY;drag=0;hist=[[e.timeStamp,e.clientY]]});
   o.addEventListener('pointermove',function(e){if(y0==null)return;var dy=y0-e.clientY,dx=e.clientX-x0;
-    if(!drag){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.4){drag=1;cancelAnimationFrame(raf);raf=0;if(trOn){trOn=false;clearTimeout(trT)}yb=e.clientY;pb=P;hist=[[e.timeStamp,e.clientY]]}else return}
+    if(!drag){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.4){drag=1;cancelAnimationFrame(raf);raf=0;V=0;if(trOn){trOn=false;clearTimeout(trT)}yb=e.clientY;pb=P;hist=[[e.timeStamp,e.clientY]]}else return}
     hist.push([e.timeStamp,e.clientY]);while(hist.length>6)hist.shift();
     P=Math.max(0,Math.min(mxL(),pb+(yb-e.clientY)/pitch()));T=P;lrender(P)});
   o.addEventListener('pointerup',fin);o.addEventListener('pointercancel',fin);
