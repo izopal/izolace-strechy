@@ -253,10 +253,6 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   </div>
   </div>
 
-<div class="w" id="dz" hidden>
-  <div class="rw" style="flex-direction:column;gap:12px;align-items:stretch;margin-top:8px"><button class="pill p" id="bUpd2" type="button">Оновити</button><button class="pill" id="bOpt2" type="button">Опції</button></div>
-</div>
-
 <div class="w" id="zk" hidden>
   <p class="n">Швидкий доступ до джерел тендерів і робіт. Нові знахідки приходять у розділ «Список».</p>
   <a class="c m" href="https://www.e-poptavka.cz/" target="_blank" rel="noopener"><b>e-Poptávka</b><span>Ваш акаунт, запити на роботи</span></a>
@@ -284,7 +280,8 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 
 <div class="bar" id="bar2" hidden><div class="in"><span class="c" id="dn">Після відповіді список очиститься</span><button class="go" id="done" type="button">Готово</button></div></div>
 <div class="dockrow" id="dock">
-  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span><b class="bd0" id="bAb" hidden></b></button>
+  <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
+  <button class="dk" id="bAct" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Дії</span><b class="bd0" id="bAb" hidden></b></button>
 </div>
 <div class="sbar2" id="sbar2" hidden><button type="button" class="sb" id="sAll">Усі</button><button type="button" class="sb sd" id="sDel" disabled>Видалити</button></div>
 <div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
@@ -597,7 +594,7 @@ var TABN='list';
 function tab(n){
   if(selm&&n!=='list')selMode(false);
   TABN=n;
-  ['list','zk','vz','tp','gm','dz'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
+  ['list','zk','vz','tp','gm'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
   $('bar').hidden=$('L').hidden||n!=='list';
   $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
@@ -663,8 +660,6 @@ $('pok').addEventListener('click',function(){
   var n=addAll(a);$('pt').value='';afterAdd(n);
 });
 $('pdemo').addEventListener('click',function(){addAll(DEMO);afterAdd()});
-$('bUpd2').addEventListener('click',function(){tab('list');$('bUpd').click()});
-$('bOpt2').addEventListener('click',function(){tab('gm')});
 $('bClr').addEventListener('click',function(){
   if($('bClr').getAttribute('data-c')!=='1'){$('bClr').setAttribute('data-c','1');$('bClr').textContent='Точно очистити?';setTimeout(function(){$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити'},3000);return}
   items=[];sel={};save();$('bClr').removeAttribute('data-c');$('bClr').textContent='Очистити';render();
@@ -695,7 +690,7 @@ function setPend(n){PEND=n;try{localStorage.setItem('ohl_pend',String(n))}catch(
 function ui(){var b=$('bUpd'),cid=$('f-cid').value.trim();
   var lab=NEEDLOGIN?'Увійти й оновити':'Оновити';
   b.innerHTML=lab+(PEND?' <span class="cn">'+PEND+'</span>':'');
-  b.classList.toggle('hot',PEND>0||NEEDLOGIN);var b2=$('bUpd2');if(b2){b2.innerHTML=lab+(PEND?' <span class="cn">'+PEND+'</span>':'');b2.classList.toggle('hot',PEND>0||NEEDLOGIN)}dockUi();
+  b.classList.toggle('hot',PEND>0||NEEDLOGIN);dockUi();
 }
 function redirectUri(){return location.origin+location.pathname}
 $('ruri').textContent=redirectUri();
@@ -813,23 +808,24 @@ function makeArc(items,opt){
     var b=e.target.closest('.tb');if(b){var i=items.indexOf(b);if(i>=0){D.to(i,true);var keep=opt.onTap&&opt.onTap(i)===false;if(!keep)setTimeout(closeArc,230)}}},true);
   D.open=function(btn){closeArc();arcOpen={panel:panel,btn:btn};btn.setAttribute('aria-expanded','true');arcBd.hidden=false;render();requestAnimationFrame(function(){panel.classList.add('open')})};
   render();return D}
-var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти'],['dz','Дії']];
+var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var allTiles=secTiles;
+var actTiles=[mkTile('a-up','up','Оновити'),mkTile('a-gm','gm','Опції')];
 function tileId(i){return allTiles[i].id}
 var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){var id=tileId(i);if(id.indexOf('s-')===0){tab(id.slice(2));return}}});
-var bSecEl=$('bSec'),bAb=$('bAb');
+var arcA=makeArc(actTiles,{start:0,onTap:function(i){if(actTiles[i].id==='a-up'){tab('list');$('bUpd').click()}else tab('gm')}});
+var bSecEl=$('bSec'),bAb=$('bAb'),bActEl=$('bAct');
+bActEl.addEventListener('click',function(){arcA.to(0,true);arcA.open(bActEl)});
 bSecEl.addEventListener('click',function(){
-  var id='s-'+(TABN==='gm'?'dz':TABN),k=0;
+  var id='s-'+TABN,k=0;
   allTiles.forEach(function(t,i){if(t.id===id)k=i});
   arcS.to(k,true);arcS.open(bSecEl)});
-window.addEventListener('resize',function(){arcS.size()});
+window.addEventListener('resize',function(){arcS.size();arcA.size()});
 function dockUi(){
   if(!bAb)return;
-  var n=Object.keys(sel).filter(function(k){return sel[k]}).length;
-  bAb.hidden=true;
-  function bd(t,v,hot){var b=t.querySelector('.bd0');if(v>0){b.textContent=v;b.hidden=false;b.className='bd0'+(hot?' hot':'')}else b.hidden=true}
-  bd(secTiles[secTiles.length-1],PEND,true);
+  function bd(t,v,hot){var b=t.classList.contains('bd0')?t:t.querySelector('.bd0');if(!b)return;if(v>0){b.textContent=v;b.hidden=false;b.className='bd0'+(hot?' hot':'')}else b.hidden=true}
+  bd(bAb,PEND,true);bd(actTiles[0],PEND,true);
 }
 
 /* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
