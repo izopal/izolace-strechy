@@ -208,7 +208,7 @@ body.fly #dock{display:flex!important;z-index:70}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 .tail .tq{height:26px;background:var(--bg2);border-color:#2c4468;box-shadow:0 4px 8px rgba(0,6,20,.35)}
 .tail .tf{box-shadow:0 5px 10px rgba(0,6,20,.5)}
-.tail .tq{transition:opacity .4s ease}
+.tail .tq{transition:opacity 2.4s ease}
 .lst.pg{justify-content:flex-end}
 .lst.pg.pk{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--pkh,80px));mask-image:linear-gradient(180deg,transparent 0,#000 var(--pkh,80px))}
 .lst.pg.pk>.row{pointer-events:auto}
@@ -400,7 +400,7 @@ function ltail(){
   t.hidden=false;t._f=f;
 }
 /* dir>0: karta se vysune z balíčku dolů do seznamu; dir<0: vrací se zpět */
-var SLOWK=1;
+var SLOWK=6;/* ТИМЧАСОВО: повільно, повернути 1 */
 function lpk(c){var o=$('list'),F=parseFloat(o.style.height)-c.s;o.style.setProperty('--pkh',Math.max(10,Math.min(120,F-8))+'px');o.classList.toggle('pk',LS>0&&F>34)}
 function lmove(dir){var o=$('list'),rows=o.children,n=rows.length,oS=LS,oE=LE,i,ns,full=lfull();
   if(!n||selm||!LH.length)return;
