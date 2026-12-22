@@ -133,6 +133,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .arc .mark{position:absolute;top:46px;left:50%;margin-left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--amber);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .arc .tb{position:absolute;left:50%;top:76px;margin-left:calc(var(--btn) / -2);height:var(--ih);min-height:0;padding:4px 1px;font-size:10px;will-change:transform,opacity}
 .arc .tb.cen{color:var(--amber);box-shadow:var(--shadow-in)}
+.arc .tb[aria-pressed="true"]:not(.cen){color:var(--ink);box-shadow:var(--shadow)} /* v барабані svítí jen střední nástroj */
 .zoom{display:none!important}
 .hud{opacity:0;transition:opacity .35s ease}.hud.on{opacity:1}
 html,body{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;min-height:-webkit-fill-available}#app{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;height:auto;min-height:-webkit-fill-available}
