@@ -400,10 +400,10 @@ function lrefresh(){lrefresh0();stk()}
 $('list').addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.row');if(r&&r._st&&r._k>0){e.stopPropagation();e.preventDefault();var o=$('list'),b0=o.children[0].offsetTop,B=o.clientHeight-GUT,t=r.offsetTop-b0;try{o.scrollTo({top:Math.max(0,t+r.offsetHeight-B),behavior:'smooth'})}catch(_){o.scrollTop=t+r.offsetHeight-B}}},true);
 (function(){var o=$('list'),tt=0,st=0,down=0,ft=0;
   function flip(v){if(SETTLED===v)return;SETTLED=v;o.classList.add('stt');clearTimeout(ft);ft=setTimeout(function(){o.classList.remove('stt')},340);stk()}
-  function settle(){st=0;if(down)return;flip(1)}
+  function settle(){st=0;flip(1)}
   function sched(){clearTimeout(st);st=setTimeout(settle,160)}
   o.addEventListener('scroll',function(){flip(0);sched();if(tt)return;tt=requestAnimationFrame(function(){tt=0;stk()})},{passive:true});
-  o.addEventListener('touchstart',function(){down=1;clearTimeout(st)},{passive:true});
+  o.addEventListener('touchstart',function(){down=1},{passive:true});
   ['touchend','touchcancel'].forEach(function(n){o.addEventListener(n,function(){down=0;sched()},{passive:true})});
   o.addEventListener('wheel',sched,{passive:true})})();
 function lockUi(){var v=!$('L').hidden&&!$('pn-list').hidden;document.documentElement.classList.toggle('nolist',v)}
