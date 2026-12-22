@@ -92,31 +92,101 @@ export function create(canvas){
   [[.22,.5],[-.2,.5]].forEach(function(c){[1,-1].forEach(function(sg){var m=D(.085,.06,.012,c[0],c[1],sg*.265,mCy);m.rotation.y=sg*.1;var m2=D(.04,.03,.014,c[0]+.015,c[1]+.005,sg*.267,mDg);m2.rotation.y=sg*.1})});
   var DS=.85;
 
-  // child heroes: generic cartoon girl and toddler boy (no real likeness, names are set by the user locally)
-  var mSk=M(0xf3cba6,.6,0x7a4328,.5),mHrD=M(0x5a3a28,.7),mHrL=M(0x8a6040,.7),mDr=M(0x8fb8e8,.7),mYl=M(0xffd84a,.6),mShoe=M(0x3a5fa8,.5),mTee=M(0xe0643c,.7),mShort=M(0x3b5b92,.7),mTie=M(0xe86aa0,.5),mBlush=M(0xf2a38f,.8);
-  function makeKid(boy){var g=new T.Group();scene.add(g);g.visible=false;var b=new T.Group();g.add(b);var K={g:g,b:b};
-    function Q(sx,sy,sz,x,y,z,mat,par){return E(SP,mat,sx,sy,sz,x,y,z,par||b)}
-    var hy=boy?.22:.3;K.legs=[];[1,-1].forEach(function(sg){var hip=new T.Group();hip.position.set(0,hy,sg*.07);b.add(hip);
-      var lg=new T.Mesh(new T.CylinderGeometry(.04,.036,hy-.03,12),mSk);lg.position.y=-(hy-.03)/2;lg.castShadow=true;hip.add(lg);Q(.085,.04,.055,.03,-hy+.015,0,mShoe,hip);K.legs.push(hip)});
-    if(boy){Q(.15,.12,.15,0,.27,0,mShort);Q(.14,.17,.15,0,.4,0,mTee)}
-    else{var dr=new T.Mesh(new T.CylinderGeometry(.13,.23,.3,20),mDr);dr.position.y=.38;dr.castShadow=true;b.add(dr);Q(.14,.11,.14,0,.55,0,mDr);
-      [[.08,.3,.2],[-.1,.36,.21],[.02,.44,.19],[-.04,.27,-.2],[.1,.4,-.19],[.14,.3,-.15]].forEach(function(c){var d=Q(.032,.04,.01,c[0]+(c[2]>0?.06:-.06),c[1],c[2]*(c[2]>0?1:1)*.95,mYl);d.rotation.y=c[2]>0?0:Math.PI})}
-    var hz=boy?.62:.78,hr=boy?.17:.15;var head=new T.Group();head.position.set(0,hz,0);b.add(head);K.head=head;
-    Q(hr,hr*1.02,hr,0,0,0,mSk,head);
-    var hair=new T.Mesh(new T.SphereGeometry(hr*1.06,20,14,0,Math.PI*2,0,Math.PI*.55),boy?mHrL:mHrD);hair.position.set(-.012,.012,0);hair.rotation.z=.25;hair.castShadow=true;head.add(hair);
-    K.eyes=[];[1,-1].forEach(function(sg){var e=Q(.018,.026,.018,hr*.92,.01,sg*.055,mBk,head);K.eyes.push(e);Q(.006,.006,.006,hr*.98+.008,.02,sg*.052,mWh,head);Q(.03,.018,.014,hr*.86,-.045,sg*.095,mBlush,head)});
-    Q(.016,.01,.03,hr*.98,-.05,0,mRd,head);
-    if(!boy){var b0=-hr*.95;for(var k=0;k<4;k++)Q(.045-k*.004,.05,.045-k*.004,-hr*.9-k*.01,-.03-k*.07,0,mHrD,head);Q(.028,.02,.03,-hr*.92-.04,-.2,0,mTie,head)}
-    var hat=new T.Mesh(new T.SphereGeometry(hr*.78,24,14,0,Math.PI*2,0,Math.PI/2),mA);hat.position.set(.01,hr*.62,0);hat.castShadow=true;head.add(hat);var br=new T.Mesh(new T.CylinderGeometry(hr*.95,hr*.95,.014,28),mA);br.position.set(.02,hr*.6,0);br.scale.set(1.15,1,1);head.add(br);
-    var sy=boy?.46:.58;K.arms=[];[1,-1].forEach(function(sg){var sh=new T.Group();sh.position.set(0,sy,sg*(boy?.13:.15));b.add(sh);var ar=new T.Mesh(new T.CylinderGeometry(.03,.027,.2,10),boy?mTee:mSk);ar.position.y=-.1;ar.castShadow=true;sh.add(ar);Q(.032,.032,.032,0,-.21,0,mSk,sh);K.arms.push(sh)});
-    K.boy=boy;return K}
+  // child heroes: generic cartoon girl and toddler boy (no real likeness; names are set by the user locally)
+  // v2: chibi proportions, low-poly spheres, expressive face (blink/brows/mouth), braid chain, hard hat + head lamp, backpack
+  var mSk=M(0xf6cfaa,.6,0x7a4328,.35),mSkD=M(0xe9a98a,.7),mHrD=M(0x4b2e20,.65),mHrL=M(0x7a4a26,.65),mBlush=M(0xff8f93,.8),mEyeK=M(0x1d1410,.2),mMouth=M(0x8a2330,.5),mLip=M(0x7a2a2a,.6);
+  var mGDr=M(0xe8458f,.6),mGWh=M(0xffffff,.6),mGYl=M(0xffd23a,.5),mGHat=M(0xffd23a,.35,0x4a3a00,.3),mGBag=M(0x23b8ae,.6),mGSh=M(0xd8334a,.5),mGSock=M(0xffffff,.7);
+  var mBTee=M(0xff6a4d,.65),mBOv=M(0x3a74da,.65),mBBag=M(0xffc42b,.6),mBSh=M(0xffffff,.5),mBSole=M(0xd8334a,.5),mLamp=M(0xffffff,.3,0xfff2b0,.9);
+  var SPS=new T.SphereGeometry(1,8,6),SPM=new T.SphereGeometry(1,10,7),SPH=new T.SphereGeometry(1,20,14),HDOME=new T.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2);
+  var ARCU=new T.TorusGeometry(1,.16,4,8,Math.PI),CYL8=new T.CylinderGeometry(1,1,1,10);
+  function makeKid(boy){var g=new T.Group();scene.add(g);g.visible=false;var b=new T.Group();g.add(b);var K={g:g,b:b,boy:boy};
+    function Q(geo,sx,sy,sz,x,y,z,mat,par,sh){var m=new T.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=!!sh;(par||b).add(m);return m}
+    var hy=boy?.2:.22,hr=boy?.235:.21,hz=boy?.6:.74,sy=boy?.46:.56,sz=boy?.14:.15;
+    var mShoe=boy?mBSh:mGSh,mSole=boy?mBSole:mGSh;
+    // legs (pivot at hips), chubby, big round shoes
+    K.legs=[];[1,-1].forEach(function(sg){var hip=new T.Group();hip.position.set(0,hy,sg*.075);b.add(hip);
+      var lg=Q(CYL8,.045,hy-.03,.045,0,-(hy-.03)/2,0,boy?mSk:mGSock,hip,1);
+      Q(SPM,.1,.05,.07,.03,-hy+.03,0,mShoe,hip,0);if(boy)Q(SPS,.1,.018,.07,.03,-hy+.005,0,mSole,hip,0);K.legs.push(hip)});
+    var tr=new T.Group();tr.position.y=hy;b.add(tr);K.tr=tr;
+    function QT(geo,sx,sy,sz,x,y,z,mat,sh){return Q(geo,sx,sy,sz,x,y-hy,z,mat,tr,sh)}
+    if(boy){QT(SPM,.155,.13,.155,0,.26,0,mBOv,1);QT(SPM,.145,.15,.135,0,.4,0,mBTee,1);
+      QT(SPS,.04,.1,.1,.115,.37,0,mBOv,0);[1,-1].forEach(function(s){QT(SPS,.04,.17,.03,.04,.42,s*.075,mBOv,0);QT(SPS,.014,.014,.014,.15,.43,s*.06,mGYl,0)});
+      // backpack
+      K.bag=QT(SPM,.07,.12,.1,-.15,.4,0,mBBag,1);QT(SPS,.03,.06,.07,-.2,.36,0,mBBag,0)}
+    else{K.skirt=new T.Mesh(new T.CylinderGeometry(.11,.215,.26,16),mGDr);K.skirt.position.y=.38-hy;K.skirt.castShadow=true;tr.add(K.skirt);
+      QT(new T.CylinderGeometry(.218,.218,.03,16),1,1,1,0,.27,0,mGWh,0);
+      QT(SPM,.125,.12,.115,0,.52,0,mGDr,1);QT(SPS,.07,.03,.1,0,.6,0,mGWh,0);QT(SPS,.04,.025,.04,.12,.49,0,mGYl,0);QT(SPS,.03,.045,.045,.125,.49,.05,mGYl,0);QT(SPS,.03,.045,.045,.125,.49,-.05,mGYl,0);
+      K.bag=QT(SPM,.065,.11,.095,-.14,.5,0,mGBag,1);QT(SPS,.03,.05,.06,-.19,.46,0,mGBag,0);[1,-1].forEach(function(s){QT(SPS,.03,.1,.025,.05,.54,s*.06,mGBag,0)})}
+    // head group (pivot at neck), sits on the torso
+    var head=new T.Group();head.position.set(0,hz-hy,0);tr.add(head);K.head=head;
+    Q(SPH,hr*1.0,hr*.95,hr*1.05,0,0,0,mSk,head,1);
+    [1,-1].forEach(function(s){Q(SPS,hr*.1,hr*.16,hr*.12,0,-hr*.05,s*hr*1.0,mSkD,head,0)});
+    // eyes: big glossy, group so blink/surprise just scales y
+    K.eyes=[];K.arcs=[];[1,-1].forEach(function(s){var eg=new T.Group();eg.position.set(hr*.9,-hr*.08,s*hr*.42);head.add(eg);
+      Q(SPM,hr*.11,hr*.26,hr*.19,0,0,0,mEyeK,eg,0);Q(SPS,hr*.05,hr*.1,hr*.1,hr*.07,hr*.1,-s*hr*.05,mWh,eg,0);Q(SPS,hr*.035,hr*.05,hr*.05,hr*.08,-hr*.12,s*hr*.07,mWh,eg,0);K.eyes.push(eg);
+      var ag=new T.Group();ag.position.set(hr*.95,-hr*.05,s*hr*.42);ag.rotation.y=Math.PI/2;head.add(ag);var arc=new T.Mesh(ARCU,mEyeK);arc.scale.set(hr*.19,hr*.19,hr*.19);ag.add(arc);ag.visible=false;K.arcs.push(ag);
+      var br=Q(SPS,hr*.05,hr*.035,hr*.15,hr*.84,hr*.25,s*hr*.42,boy?mHrL:mHrD,head,0);br.userData.by=hr*.25;br.userData.s=s;(K.brows=K.brows||[]).push(br);
+      Q(SPS,hr*.06,hr*.09,hr*.14,hr*.7,-hr*.3,s*hr*.62,mBlush,head,0)});
+    Q(SPS,hr*.07,hr*.06,hr*.07,hr*.97,-hr*.2,0,mSkD,head,0);
+    // mouth: smile arc (idle) or open mouth (talk/surprise/joy)
+    var smG=new T.Group();smG.position.set(hr*.86,-hr*.36,0);smG.rotation.y=Math.PI/2;head.add(smG);var sm=new T.Mesh(ARCU,mLip);sm.rotation.z=Math.PI;sm.scale.set(hr*.24,hr*.24,hr*.24);smG.add(sm);K.smile=smG;
+    K.mouth=Q(SPM,hr*.06,hr*.1,hr*.14,hr*.84,-hr*.4,0,mMouth,head,0);K.mouth.visible=false;K.hr=hr;
+    // hair under the hard hat (fringe + back volume)
+    var hairM=boy?mHrL:mHrD;var hair=new T.Mesh(new T.SphereGeometry(hr*1.0,16,10,0,Math.PI*2,0,Math.PI*.6),hairM);hair.position.set(-hr*.1,hr*.0,0);hair.rotation.z=.12;hair.castShadow=true;head.add(hair);
+    Q(SPM,hr*.2,hr*.11,hr*.9,hr*.78,hr*.37,0,hairM,head,0);
+    if(boy){Q(SPS,hr*.16,hr*.16,hr*.16,-hr*.55,hr*1.05,0,hairM,head,0)}
+    // braid (girl): chain of swinging segments + bow
+    K.braid=[];if(!boy){var par=head,py=-hr*.1;var root=new T.Group();root.position.set(-hr*.78,py,hr*.55);head.add(root);par=root;
+      for(var k=0;k<4;k++){var sg2=new T.Group();sg2.position.y=k?-hr*.36:0;par.add(sg2);Q(SPM,hr*.2-k*hr*.025,hr*.22,hr*.2-k*hr*.025,0,-hr*.2,0,mHrD,sg2,k<1);K.braid.push(sg2);par=sg2}
+      Q(SPS,hr*.12,hr*.08,hr*.1,0,-hr*.45,0,mGDr,par,0);Q(SPS,hr*.07,hr*.17,hr*.15,0,-hr*.5,hr*.14,mGDr,par,0);Q(SPS,hr*.07,hr*.17,hr*.15,0,-hr*.5,-hr*.14,mGDr,par,0);
+      var bw=new T.Group();bw.position.set(hr*.25,hr*.55,hr*.82);head.add(bw);Q(SPS,hr*.1,hr*.18,hr*.12,0,0,0,mGDr,bw,0);Q(SPS,hr*.1,hr*.18,hr*.12,0,0,hr*.3,mGDr,bw,0)}
+    // hard hat (orange boy / yellow girl) with ridge and head lamp
+    var hm=boy?mA:mGHat,hat=new T.Group();hat.position.set(0,hr*.42,0);hat.rotation.z=.08;head.add(hat);K.hat=hat;
+    var dome=Q(HDOME,hr*1.1,hr*.85,hr*1.1,0,0,0,hm,hat,1);Q(SPS,hr*.7,hr*.05,hr*.95,hr*.62,-hr*.02,0,hm,hat,0);Q(SPS,hr*.85,hr*.09,hr*.13,0,hr*.83,0,hm,hat,0);
+    Q(SPS,hr*.1,hr*.12,hr*.15,hr*.93,hr*.34,0,mWh,hat,0);Q(SPS,hr*.05,hr*.08,hr*.1,hr*1.0,hr*.34,0,mLamp,hat,0);
+    // arms: skin cylinder + sleeve ball + round hand
+    K.arms=[];[1,-1].forEach(function(s){var sh=new T.Group();sh.position.set(0,sy-hy,s*sz);tr.add(sh);
+      Q(CYL8,.034,.2,.034,0,-.105,0,mSk,sh,0);QT0(sh,.055,boy?mBTee:mGDr);Q(SPM,.048,.048,.048,0,-.23,0,mSk,sh,0);K.arms.push(sh)});
+    function QT0(par,r,mat){Q(SPM,r,r*.9,r,0,0,0,mat,par,0)}
+    // rest pose
+    K.arms[0].rotation.z=.1;K.arms[1].rotation.z=-.1;K.arms[0].rotation.x=-.12;K.arms[1].rotation.x=.12;
+    K.lt=null;K.pmv=0;K.stopT=-9;K.surT=-9;K.chT=-9;K.pc=0;K.pd=0;K.sur=0;K.joy=0;K.opn=0;K.sm=0;return K}
   var kGirl=makeKid(false),kBoy=makeKid(true);
-  function animKid(K,S,t,ph,mv,jump,cheer,talk,done,hh){K.g.visible=true;K.g.position.set(S.hero[0],jump*2.1*hh,S.hero[1]);K.g.rotation.y=-S.yaw;K.g.scale.setScalar((done?1.5:2.1)*hh*(K.boy?1.15:1.05));
-    K.b.position.y=Math.abs(Math.sin(ph))*.04*mv+Math.sin(t*2)*.005*(1-mv);K.b.rotation.x=Math.sin(ph)*.05*mv*(K.boy?2:1);
-    K.legs[0].rotation.z=-Math.sin(ph)*.65*mv;K.legs[1].rotation.z=Math.sin(ph)*.65*mv;
-    var up=cheer?-2.7:0;K.arms[0].rotation.z=cheer?up:Math.sin(ph)*.7*mv;K.arms[1].rotation.z=cheer?up:-Math.sin(ph)*.7*mv;K.arms[0].rotation.x=cheer?.0:0;
-    if(!cheer&&mv<.1){K.arms[0].rotation.z=.12+Math.sin(t*1.7)*.03;K.arms[1].rotation.z=-.12-Math.sin(t*1.7)*.03}
-    K.head.rotation.z=(talk?Math.sin(t*9)*.06:0)+(cheer?-.1:0);K.head.rotation.y=Math.sin(t*.9)*.2*(1-mv);var bl=(t%3.2)<.12?.15:1;K.eyes.forEach(function(e){e.scale.y=.026*bl})}
+  function esm(x){return x<0?0:x>1?1:x*x*(3-2*x)}
+  function animKid(K,S,t,ph,mv,jump,cheer,talk,done,hh){K.g.visible=true;var boy=K.boy,hr=K.hr;
+    var dt=K.lt==null?.016:Math.min(.1,Math.max(0,t-K.lt));K.lt=t;if(dt>.2)dt=.016;var kk=Math.min(1,dt*10);
+    // events: stop (walk->idle), closing the contour (done rising), cheer start (spin)
+    if(K.pmv>.45&&mv<=.45)K.stopT=t;K.pmv=mv;if(done&&!K.pd)K.surT=t;K.pd=done?1:0;if(cheer&&!K.pc)K.chT=t;K.pc=cheer?1:0;
+    var st=t-K.stopT,su=t-K.surT,stp=st<.5?Math.sin(st/.5*Math.PI):0,surp=(su<.7?Math.sin(Math.min(1,su/.7)*Math.PI):0)+stp*.5,idle=1-Math.min(1,mv*2);
+    // greeting wave while idle
+    var wc=(t+3)%9,wv=(mv<.1&&!cheer&&!done&&wc<1.9)?Math.min(1,wc*4)*Math.min(1,(1.9-wc)*4):0;
+    var joyT=cheer?1:wv*.7,surT=Math.min(1,surp*1.3),opT=Math.max(cheer?.75:0,surT*.9,talk?.35+.4*Math.abs(Math.sin(t*10)):0,wv*.2);
+    K.joy+=(joyT-K.joy)*kk;K.sur+=(surT-K.sur)*kk;K.opn+=(opT-K.opn)*Math.min(1,dt*18);
+    // jump squash & stretch, landing squash
+    var q=Math.min(1,jump*5),land=cheer&&jump<.012?.05:0;
+    var sc=(done?1.5:2.1)*hh*(boy?1.15:1.05);K.g.position.set(S.hero[0],jump*2.1*hh,S.hero[1]);K.g.rotation.y=-S.yaw;K.g.scale.set(sc*(1-q*.06+land+stp*.02),sc*(1+q*.1-land*1.2-stp*.04),sc*(1-q*.06+land+stp*.02));
+    // spin of joy (1 turn, eased), finishes smoothly even if cheer ends
+    var sp=(t-K.chT)/.95;K.b.rotation.y=sp>=0&&sp<1?Math.PI*2*esm(sp):0;
+    var bob=Math.abs(Math.sin(ph))*.04*mv;K.b.position.y=bob+Math.sin(t*2)*.004*(1-mv);K.b.rotation.x=Math.sin(ph)*.04*mv;
+    // legs and arms
+    var sw=Math.sin(ph)*mv;K.legs[0].rotation.z=-sw*.7;K.legs[1].rotation.z=sw*.7;
+    K.tr.rotation.z=-.07*mv+stp*.12;K.tr.rotation.y=Math.sin(ph)*.1*mv;K.tr.rotation.x=Math.sin(ph)*.03*mv;K.tr.scale.y=1+Math.sin(t*2.1)*.012*idle-stp*.03;
+    var a0=sw*.85,a1=-sw*.85,x0=-.12,x1=.12;
+    if(idle>.5){a0=.1+Math.sin(t*1.7)*.03;a1=-.1-Math.sin(t*1.7)*.03}
+    a0+=stp*.55;a1+=stp*.55;x0-=stp*.25;x1+=stp*.25;
+    if(wv>0){a0+=(2.5+Math.sin(t*11)*.2-a0)*wv;x0+=(.8-x0)*wv}
+    if(cheer){var fl=Math.sin(t*14)*.14;a0=2.9+fl;a1=2.9-fl;x0=1.0;x1=-1.0}
+    K.arms[0].rotation.z=a0;K.arms[1].rotation.z=a1;K.arms[0].rotation.x=x0;K.arms[1].rotation.x=x1;
+    // head and face
+    K.head.rotation.z=(talk?Math.sin(t*9)*.05:0)+(cheer?-.1:0)+wv*.1-Math.sin(ph-.9)*.04*mv;K.head.rotation.y=Math.sin(t*.9)*.2*idle*(1-wv)-wv*.15;K.head.rotation.x=-stp*.08+(cheer?-.12:0);
+    var bl=(t%3.2)<.12?.12:1,ey=(1+K.sur*.3)*bl,ex=1+K.sur*.15;K.eyes.forEach(function(e){e.scale.set(ex,ey,ex);e.visible=K.joy<.55});K.arcs.forEach(function(a){a.visible=K.joy>=.55});
+    K.brows.forEach(function(br){br.position.y=br.userData.by+hr*(.12*K.sur+.05*K.joy);br.rotation.x=br.userData.s*(.15*K.sur-.08*K.joy)});
+    var om=K.opn>.12;K.mouth.visible=om;K.smile.visible=!om;K.smile.scale.setScalar(1+K.joy*.35);
+    if(om){K.mouth.scale.set(hr*.06,hr*(.03+.13*K.opn),hr*(.1+.1*K.joy*(1-K.sur)+.04*(1-K.sur)));}
+    if(K.hat){K.hat.position.y=hr*.42+Math.abs(Math.sin(ph))*.012*mv+jump*.1;K.hat.rotation.z=.08-Math.sin(ph)*.04*mv}
+    if(K.skirt){var s2=1+Math.sin(ph*2)*.03*mv+jump*.6;K.skirt.scale.set(s2,1-jump*.5,s2)}
+    if(K.bag){K.bag.rotation.z=Math.sin(ph-.5)*.05*mv}
+    K.braid.forEach(function(sg,i){sg.rotation.z=-.12*mv*.5+Math.sin(ph-.7-i*.55)*.16*mv+Math.sin(t*2.3+i)*.03+(cheer?Math.sin(t*12-i)*.25:0)-jump*.8})}
   // helpers: when the house is built, the other three heroes gather around it (idle clones)
   var HLP={bull:bull.clone(true),dragon:drg.clone(true),girl:kGirl.g.clone(true),boy:kBoy.g.clone(true)},HSC={bull:2.1,dragon:2.1*DS,girl:2.1*.85*1.05,boy:2.1*.85*1.15};
   Object.keys(HLP).forEach(function(k){HLP[k].visible=false;scene.add(HLP[k])});
