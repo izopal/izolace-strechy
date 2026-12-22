@@ -10,6 +10,13 @@ var st=document.createElement('style');st.textContent=
 function contain(el){var n=0;while(el&&el!==document.documentElement&&el.nodeType===1&&n++<30){var c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&c.overscrollBehaviorY!=='contain'&&c.overscrollBehaviorY!=='none')el.style.overscrollBehavior='contain';el=el.parentElement}}
 document.addEventListener('touchstart',function(e){contain(e.target)},{passive:true,capture:true});
 document.addEventListener('wheel',function(e){contain(e.target)},{passive:true,capture:true});
+/* endless pager: jump to the other end but animate in the SAME direction (new page enters from the side the finger moves to) */
+window.izoLoop=function(w,dir,target){var r=w.getBoundingClientRect(),ov=null,rd=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(w.animate&&!rd){try{ov=w.cloneNode(true);[].forEach.call(ov.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});ov.removeAttribute('id');
+  ov.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:5;pointer-events:none;overflow:hidden;transition:none;scroll-snap-type:none';document.body.appendChild(ov);ov.scrollLeft=w.scrollLeft}catch(e){ov=null}}
+ w.scrollLeft=target;
+ if(ov){ov.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-dir*16)+'px)'}],{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).onfinish=function(){ov.remove()};
+  w.animate([{opacity:0,transform:'translateX('+(dir*16)+'px)'},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.25,.1,.25,1)'})}};
 function apply(l){if(l===P.level)return;lvT=performance.now();P.level=l;P.dpr=[3,2,1.5][l];P.cap=[5000,3200,1800][l];H.setAttribute('data-perf',l);try{window.dispatchEvent(new Event('izoperf'))}catch(e){}}
 function mark(){lastAct=performance.now();if(!raf){prev=0;raf=requestAnimationFrame(tick)}}
 ['pointermove','touchmove','scroll','wheel','pointerdown'].forEach(function(n){addEventListener(n,mark,{passive:true,capture:true})});
