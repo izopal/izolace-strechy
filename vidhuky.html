@@ -200,10 +200,11 @@ body.selm #dock{display:none!important}
 body.fly #dock{display:flex!important;z-index:70}
 .flyc{position:fixed;margin:0;z-index:80;pointer-events:none;will-change:transform,opacity;box-shadow:0 8px 22px rgba(0,6,20,.5)}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtO .18s ease-in both}
-::view-transition-new(root){animation:vtN .26s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtO{to{opacity:0}}
-@keyframes vtN{from{opacity:0}}
+::view-transition{background:#0d1b2f}
+::view-transition-old(root){animation:vtO .3s cubic-bezier(.4,0,.8,.4) both}
+::view-transition-new(root){animation:vtN .46s cubic-bezier(.2,.8,.2,1) .05s both}
+@keyframes vtO{to{opacity:0;filter:blur(18px) brightness(.7);transform:scale(1.08)}}
+@keyframes vtN{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 .tail .tq{background:#1a2f4e;box-shadow:0 4px 8px rgba(0,6,20,.35)}
 html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}

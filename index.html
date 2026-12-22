@@ -291,10 +291,11 @@ html,body{overflow-x:hidden;max-width:100%}
 .sum button{border-radius:14px;border:0;color:#8fb0dc;background:linear-gradient(180deg,rgba(0,8,24,.3),rgba(0,8,24,.1));box-shadow:inset 1px 2px 4px rgba(0,6,20,.7),inset -1px -1px 1px rgba(255,255,255,.12);min-height:40px;padding:8px 18px}
 @media (max-width:860px){.sum{margin:16px 0 0;padding:18px 20px;border-radius:20px;box-shadow:inset 2px 3px 7px rgba(0,6,20,.75),inset -1px -1px 2px rgba(255,255,255,.14),-1px -1px 1px rgba(255,255,255,.1),1px 2px 3px rgba(0,0,0,.4)}.sum h3{font-size:13px}}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtO .18s ease-in both}
-::view-transition-new(root){animation:vtN .26s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtO{to{opacity:0}}
-@keyframes vtN{from{opacity:0}}
+::view-transition{background:#0d1b2f}
+::view-transition-old(root){animation:vtO .3s cubic-bezier(.4,0,.8,.4) both}
+::view-transition-new(root){animation:vtN .46s cubic-bezier(.2,.8,.2,1) .05s both}
+@keyframes vtO{to{opacity:0;filter:blur(18px) brightness(.7);transform:scale(1.08)}}
+@keyframes vtN{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 </head>

@@ -205,10 +205,11 @@ html.dopen{background-color:#0f4628;background-image:none}
 @media (max-width:560px){.drawer{width:100%;box-shadow:none}}
 html.dopen body{background:transparent}
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vtO .18s ease-in both}
-::view-transition-new(root){animation:vtN .26s cubic-bezier(.2,.8,.2,1) both}
-@keyframes vtO{to{opacity:0}}
-@keyframes vtN{from{opacity:0}}
+::view-transition{background:#23924f}
+::view-transition-old(root){animation:vtO .3s cubic-bezier(.4,0,.8,.4) both}
+::view-transition-new(root){animation:vtN .46s cubic-bezier(.2,.8,.2,1) .05s both}
+@keyframes vtO{to{opacity:0;filter:blur(18px) brightness(.7);transform:scale(1.08)}}
+@keyframes vtN{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 
