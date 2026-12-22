@@ -467,6 +467,7 @@ function render(){
      +stChips(it,ix)
      +'</div></div></div>';
   });
+  if(!flying)[].forEach.call(document.querySelectorAll('[data-crmp]'),function(n){n.remove()});
   $('list').innerHTML=h||'<div class="ui-empty">Список порожній. Відкрийте «Дії» й натисніть «Оновити».<br><button type="button" class="pill" id="bEx">Показати приклад</button></div>';
   $('ldots').hidden=true;
   (function(){var L=$('list');[].slice.call(L.children).filter(function(r){return r.classList&&r.classList.contains('row')&&sel[r.getAttribute('data-ix')]}).forEach(function(r){L.appendChild(r)})})();
@@ -641,6 +642,7 @@ function pgDel(r,di){flying=1;try{window.fxSnd&&fxSnd('del')}catch(e){}var o=$('
     {transform:'translate('+(tx*.08)+'px,-34px) scale('+sx+','+sy+') rotate(-12deg)',clipPath:P3,offset:.52,easing:'cubic-bezier(.3,0,.7,1)'},
     {transform:'translate('+(tx*(tg?.62:.5))+'px,'+(tg?ty*.35-70:-80)+'px) scale('+sx+','+sy+') rotate(-200deg)',clipPath:P3,offset:.78,easing:'cubic-bezier(.5,0,.9,.6)'},
     {transform:'translate('+tx+'px,'+ty+'px) scale('+(tg?(sx*.3).toFixed(4):sx)+','+(tg?(sy*.3).toFixed(4):sy)+') rotate(-420deg)',clipPath:P3,opacity:tg?.15:.9,offset:1}],{duration:tg?1150:1000,easing:'linear',fill:'forwards'});
+  g.setAttribute('data-crmp','1');setTimeout(function(){try{g.remove()}catch(e){}},(tg?1150:1000)+900);
   ga.onfinish=function(){g.remove();if(tg&&abEl){try{abEl.animate([{scale:1},{scale:1.2,offset:.35},{scale:.95,offset:.7},{scale:1}],{duration:460,easing:'cubic-bezier(.3,.7,.4,1)'});window.fxSnd&&fxSnd('pop')}catch(e){}}};
   setTimeout(function(){flying=0;toTrash(items.splice(di,1));sel=ns;save();render();
     var nr=o.children,Hh=lfull();o.classList.add('nt');for(i=0;i<nr.length;i++){if(nr[i].getAttribute('data-ix')==null)continue;var ix=+nr[i].getAttribute('data-ix'),oi=ix>=di?ix+1:ix;nr[i].style.transform=oT[oi]!=null?oT[oi]:'translateY('+(Hh+20)+'px)'}

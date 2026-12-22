@@ -2069,9 +2069,15 @@ function mpDraw(){if(MP.rq){cancelAnimationFrame(MP.rq);MP.rq=0}var c=$('mc'),r=
 var mpDown=0,MPEP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 /* Один запит до Overpass: спершу основний сервер, при помилці або відповіді не у форматі JSON — один запасний.
    Повертає розібраний JSON або кидає помилку; на кожен сервер ліміт 9 с; після збою основного на хвилину першим іде запасний. */
-function getOsm(q){function one(u){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},9000);
-    return fetch(u,{method:'POST',body:q,signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.text()}).then(function(tx){clearTimeout(tm);var j;try{j=JSON.parse(tx)}catch(e){throw 'odpověď není JSON'}if(!j||!Array.isArray(j.elements)||(j.remark&&!j.elements.length))throw 'odpověď serveru';return j},function(e){clearTimeout(tm);throw e})}
-  var bk=Date.now()<mpDown;return one(MPEP[bk?1:0]).catch(function(){if(!bk)mpDown=Date.now()+60000;return one(MPEP[bk?0:1])})}
+function getOsm(q){
+  function one(u,ac){var tm=setTimeout(function(){try{ac.abort()}catch(e){}},60000);
+    return fetch(u,{method:'POST',body:q,signal:ac.signal}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.text()}).then(function(tx){clearTimeout(tm);var j;try{j=JSON.parse(tx)}catch(e){throw 'odpověď není JSON'}if(!j||!Array.isArray(j.elements)||(j.remark&&!j.elements.length))throw 'odpověď serveru';return j},function(e){clearTimeout(tm);throw e})}
+  /* Як у virtual-sity: основний сервер чекаємо скільки треба (до 60 с), а запасний стартує, якщо за 8 с відповіді немає або основний впав. Перша валідна відповідь виграє, друга скасовується. */
+  return new Promise(function(res,rej){var done=0,fails=0,st2=0,t2=0,a0=new AbortController(),a1=new AbortController();
+    function ok(j){if(done)return;done=1;clearTimeout(t2);try{a0.abort()}catch(e){}try{a1.abort()}catch(e){}res(j)}
+    function bad(e){if(done)return;fails++;if(fails===1&&!st2)start2();else if(fails>=2){done=1;clearTimeout(t2);rej(e)}}
+    function start2(){if(st2||done)return;st2=1;clearTimeout(t2);one(MPEP[1],a1).then(ok,bad)}
+    one(MPEP[0],a0).then(ok,bad);t2=setTimeout(start2,8000)})}
 /* Позначки на дорогах: з відповіді беремо вузли crossing / traffic_signals, без дублів за id, у метрах від центру карти. */
 function mpPts(old,j){var m={},out=[],i,e,hw;old.forEach(function(o){m[o.id]=1;out.push(o)});var el=j.elements||[];
   for(i=0;i<el.length;i++){e=el[i];if(e.type!=='node'||!e.tags||m[e.id])continue;hw=e.tags.highway;if(hw!=='crossing'&&hw!=='traffic_signals')continue;m[e.id]=1;var p=mpLocal(e.lat,e.lon);out.push({id:e.id,k:hw==='crossing'?'c':'t',p:p,c:p,rad:0})}
@@ -2164,7 +2170,7 @@ function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;retu
   if(Date.now()-MP.fail<(MP.fd||6000))return;
   if(Date.now()-(MP.last||0)<700){if(!MP.gt)MP.gt=setTimeout(function(){MP.gt=0;mpRegion()},750);return}
   var N=regionFor(v,sp,!R),hl=(N.n-N.s)/2,ho=(N.e-N.w)/2,bb=[N.s,N.w,N.n,N.e].map(function(x){return x.toFixed(5)}).join(','),gen=MP.gen;
-  function Q(body){return '[out:json][timeout:25][bbox:'+bb+'];('+body+');out geom qt;'}
+  function Q(body){return '[out:json][timeout:60][bbox:'+bb+'];('+body+');out geom qt;'}
   MP.busy=true;MP.last=Date.now();MP.ts=performance.now();$('ml').hidden=false;if(MP.sel<0)mpSt(Lg('Načítám okolí…','Завантажую околиці…'));
   MP.cb=bb;var stage='b';
   function fin(ok){if(gen!==MP.gen)return;MP.busy=false;$('ml').hidden=true;if(ok){MP.fail=0;MP.fd=0;MP.want=0;mpRegion()}else{MP.fail=Date.now();MP.fd=Math.min(30000,(MP.fd||3000)*2)}}
