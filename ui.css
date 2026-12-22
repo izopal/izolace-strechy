@@ -1,0 +1,34 @@
+/* ui.css: єдині токени й базові компоненти для app / vidhuky / kancelar / konstruktor / index.
+   Системний шрифт (без Google Fonts), плоский стиль, контраст >= 4,5:1, мішені >= 44 px.
+   Змінні з префіксом --ui-, щоб не конфліктувати з локальними :root сторінок. */
+:root{
+  --ui-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* кольори (темна основа) */
+  --ui-bg:#12263f; --ui-surface:#1b3050; --ui-surface2:#223a5c;
+  --ui-ink:#f3f6fa;      /* 14,6:1 на --ui-bg */
+  --ui-mut:#9fb0c6;      /* 6,9:1 на --ui-bg, 6,0:1 на --ui-surface */
+  --ui-link:#8fb0dc;     /* 7,4:1 */
+  --ui-line:rgba(255,255,255,.16);
+  --ui-accent:#e8891c; --ui-on-accent:#1a1205;   /* 6,3:1 */
+  /* статуси: лише текст/лінія/іконка, не заливка */
+  --ui-ok:#6fd08c; --ui-warn:#ffb84d; --ui-err:#ff8a80;
+  /* радіуси */
+  --ui-r-s:8px; --ui-r-m:12px; --ui-r-l:16px; --ui-r-pill:999px;
+  /* відступи: сітка 4 px */
+  --ui-s1:4px; --ui-s2:8px; --ui-s3:12px; --ui-s4:16px; --ui-s5:24px; --ui-s6:32px;
+  /* типографіка: 4 розміри */
+  --ui-fs-cap:13px; --ui-fs-body:16px; --ui-fs-h2:20px; --ui-fs-h1:26px;
+  --ui-tap:44px;
+  --ui-focus:0 0 0 3px rgba(232,137,28,.55);
+  color-scheme:dark;
+}
+/* іконки статусу замість символів ⚠ ✓ ✕ (власні контури, колір = currentColor) */
+.ui-ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;background:currentColor;
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;flex:none}
+.ui-warn{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l9.5 16.5h-19z'/%3E%3Cpath d='M12 10v4.5M12 17.4v.2'/%3E%3C/svg%3E")}
+.ui-ok{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.ui-x{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.ui-warn.c{color:var(--ui-warn)}.ui-ok.c{color:var(--ui-ok)}
+/* єдиний фокус для клавіатури/зовнішніх пристроїв */
+:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
