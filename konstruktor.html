@@ -2109,7 +2109,7 @@ function gEll(c,X,Y,Mx,My,Mxy,col,rim,al){var d=(Mx-My)/2,r=Math.sqrt(d*d+Mxy*Mx
   lx=(-.38*ct+(-.46)*st)/sa;ly=(.38*st+(-.46)*ct)/sb;
   c.save();c.translate(X,Y);c.rotate(th);c.scale(sa,sb);var gr=c.createRadialGradient(lx,ly,.05,0,0,1.05);gr.addColorStop(0,gRGB(gMix(col,[255,255,255],.45)));gr.addColorStop(.5,gRGB(col));gr.addColorStop(1,gRGB(gMix(col,[4,22,14],.5)));c.fillStyle=gr;c.beginPath();c.arc(0,0,1,0,6.2832);c.fill();c.lineWidth=1.3/Math.min(sa,sb);c.strokeStyle='rgba(4,26,16,.38)';c.stroke();c.restore()}
 function gHero(c,x,y,sc,pO,hO){var dt=Math.min(.05,Math.max(0,G.t-(G._ht==null?G.t:G._ht)));G._ht=G.t;
-  var moving=G.t-G.lastMove<.22,rm=G.rm,t=G.t;G.mv=(G.mv==null?0:G.mv)+((moving?1:0)-(G.mv||0))*Math.min(1,dt*9);
+  var moving=G.t-G.lastMove<.75,rm=G.rm,t=G.t;G.mv=(G.mv==null?0:G.mv)+((moving?1:0)-(G.mv||0))*Math.min(1,dt*9);
   var yt=(GP&&GP.hd!=null)?GP.hd:0;if(G.yaw==null)G.yaw=yt;var dy=Math.atan2(Math.sin(yt-G.yaw),Math.cos(yt-G.yaw));G.yaw+=dy*Math.min(1,dt*(rm?60:7));
   var mv=G.mv,cel=t-G.cel,jump=0,cheer=0,talk=0,an=G.an&&t-G.an.t0<G.an.d?G.an:null;
   if((an&&an.k==='cheer')||(G.ph==='done'&&cel>=0&&cel<1.8)){var q=an&&an.k==='cheer'?(t-an.t0)/an.d:cel/1.8;cheer=1;jump=Math.abs(Math.sin(q*Math.PI*3))*.2*(1-q)}
@@ -2167,7 +2167,7 @@ function gpUpdate(dt){G.t+=dt;var moving=G.t-G.lastMove<.18,rm=G.rm;G.fv+=((movi
   var P=gpPoly(),h=gpH(),x0=h[0],x1=h[0],y0=h[1],y1=h[1];P.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
   var tz=Math.max(2.2,Math.min(14,.6*Math.min(GP.W,GP.H)/Math.max(14,x1-x0,y1-y0))),kk=rm?1:1-Math.exp(-dt*5);GP.cx+=((x0+x1)/2-GP.cx)*kk;GP.cy+=((y0+y1)/2-GP.cy)*kk;GP.pxm+=(tz-GP.pxm)*kk;
   var cd=GP.done||(GP.pts.length+(GP.L>.2?1:0))<3;if(GP.cb!==cd){GP.cb=cd;$('gclose').disabled=cd}}
-function gHS(dt){var t=G.t,moving=t-G.lastMove<.22,rm=G.rm;G.mv=(G.mv==null?0:G.mv)+((moving?1:0)-(G.mv||0))*Math.min(1,dt*9);
+function gHS(dt){var t=G.t,moving=t-G.lastMove<.75,rm=G.rm;G.mv=(G.mv==null?0:G.mv)+((moving?1:0)-(G.mv||0))*Math.min(1,dt*9);
   var yt=(GP&&GP.hd!=null)?GP.hd:0;if(G.yaw==null)G.yaw=yt;var dy=Math.atan2(Math.sin(yt-G.yaw),Math.cos(yt-G.yaw));G.yaw+=dy*Math.min(1,dt*(rm?60:7));
   G.wp=(G.wp||0)+dt*6.2*G.mv;var cel=t-G.cel,jump=0,cheer=0,talk=0,an=G.an&&t-G.an.t0<G.an.d?G.an:null;
   if((an&&an.k==='cheer')||(G.ph==='done'&&cel>=0&&cel<1.8)){var q=an&&an.k==='cheer'?(t-an.t0)/an.d:cel/1.8;cheer=1;jump=Math.abs(Math.sin(q*Math.PI*3))*.2*(1-q)}
@@ -2176,12 +2176,15 @@ function gpDraw(){var cv=$('gc'),r=cv.getBoundingClientRect(),d=Math.min(window.
   var c=cv.getContext('2d'),W=r.width,H=r.height,i,n;GP.W=W;GP.H=H;c.setTransform(d,0,0,d,0,0);c.lineCap='round';c.lineJoin='round';
   var GL=G.gl&&!(G.gl.isLost&&G.gl.isLost())?G.gl:null;if(G.gl&&!GL){G.gl=null;$('gw').style.display='none'}
   var P=gpPoly(),hh=gpH(),done=GP.done,dtF=Math.min(.05,Math.max(0,G.t-(G._ct==null?G.t:G._ct)));G._ct=G.t;
+  var tgH=done?GP.pts[0]:hh;if(!G.hs0||Math.hypot(tgH[0]-G.hs0[0],tgH[1]-G.hs0[1])>8)G.hs0=[tgH[0],tgH[1]];else{var kh=G.rm?1:1-Math.exp(-dtF*2.2);G.hs0[0]+=(tgH[0]-G.hs0[0])*kh;G.hs0[1]+=(tgH[1]-G.hs0[1])*kh}
+  var hs0=G.hs0;if(G.co==null){G.co=0;G.cz=1;G.cpo=0;G.tch=-99}
+  if(G.t-G.tch>4&&!done){var rk=Math.min(1,dtF*1.5);G.co-=G.co*rk;G.cz+=(1-G.cz)*rk;G.cpo-=G.cpo*rk}
   // --- camera ---
   var cxs=0,cys=0,R=0;if(done){P.forEach(function(q){cxs+=q[0];cys+=q[1]});cxs/=P.length;cys/=P.length;P.forEach(function(q){R=Math.max(R,Math.hypot(q[0]-cxs,q[1]-cys))})}
-  var yw=G.yaw==null?0:G.yaw,tgt=done?[cxs,cys]:[hh[0],hh[1]],tD=done?Math.max(9,R*2.6):8.5,tP=done?.95:.62;
+  var yw=G.yaw==null?0:G.yaw,tgt=done?[cxs,cys]:[hs0[0],hs0[1]],tD=(done?Math.max(9,R*2.6):8.5)*G.cz,tP=Math.max(.25,Math.min(1.35,(done?.95:.62)+G.cpo));
   if(G.cy==null){G.cy=yw+.45;G.cD=tD;G.cP=tP;G.ct=tgt.slice()}
   var kk=G.rm?1:1-Math.exp(-dtF*4);
-  if(done&&!G.rm)G.cy+=dtF*.3;else{var dd=Math.atan2(Math.sin(yw+.45-G.cy),Math.cos(yw+.45-G.cy));G.cy+=dd*Math.min(1,dtF*2.2)}
+  if(done&&!G.rm)G.cy+=dtF*.3;else{var dd=Math.atan2(Math.sin(yw+.45+G.co-G.cy),Math.cos(yw+.45+G.co-G.cy));G.cy+=dd*Math.min(1,dtF*2.2)}
   G.cD+=(tD-G.cD)*kk;G.cP+=(tP-G.cP)*kk;G.ct[0]+=(tgt[0]-G.ct[0])*Math.min(1,kk*1.6);G.ct[1]+=(tgt[1]-G.ct[1])*Math.min(1,kk*1.6);
   var cy=G.cy,pt=G.cP,cosp=Math.cos(pt),sinp=Math.sin(pt),fx=Math.cos(cy)*cosp,fy=Math.sin(cy)*cosp,fz=-sinp,rx=-Math.sin(cy),ry=Math.cos(cy),ux=Math.sin(pt)*Math.cos(cy),uy=Math.sin(pt)*Math.sin(cy),uz=cosp,
       Cx=G.ct[0]-fx*G.cD,Cy=G.ct[1]-fy*G.cD,Cz=.3-fz*G.cD,F=Math.min(W*1.05,H*.62),oy=H*.56;
@@ -2214,9 +2217,9 @@ function gpDraw(){var cv=$('gc'),r=cv.getBoundingClientRect(),d=Math.min(window.
   // --- dust ---
   (G.fx||[]).forEach(function(f){var a=(G.t-f.t)/.7;if(a>=1)return;var q=Pj(f.x,f.y,.05+a*.4);if(!q)return;c.fillStyle='rgba(238,246,239,'+(.3*(1-a)).toFixed(3)+')';c.beginPath();c.arc(q[0],q[1],q[3]*(.08+a*.22),0,6.3);c.fill()});
   }
-  var HS=gHS(dtF);if(GL){var okr=false;try{okr=GL.render({W:W,H:H,dpr:d,F:F,oy:oy,C:[Cx,Cy,Cz],fw:[fx,fy,fz],pts:GP.pts,done:done,hero:done?GP.pts[0]:hh,yaw:G.yaw||0,ph:G.wp||0,mv:HS.mv,jump:HS.jump,cheer:HS.cheer,talk:HS.talk,t:G.t,fx:G.fx,rm:G.rm})}catch(e){okr=false}if(!okr){G.gl=null;$('gw').style.display='none';GL=null}}
+  var HS=gHS(dtF);if(GL){var okr=false;try{okr=GL.render({W:W,H:H,dpr:d,F:F,oy:oy,C:[Cx,Cy,Cz],fw:[fx,fy,fz],pts:GP.pts,done:done,hero:hs0,yaw:G.yaw||0,ph:G.wp||0,mv:HS.mv,jump:HS.jump,cheer:HS.cheer,talk:HS.talk,t:G.t,fx:G.fx,rm:G.rm})}catch(e){okr=false}if(!okr){G.gl=null;$('gw').style.display='none';GL=null}}
   // --- hero ---
-  var hp3=done?P[0]:hh,hpj=Pj(hp3[0],hp3[1],0)||[W/2,oy,10,F/10],hx=hpj[0],hy=hpj[1],hs=Math.max(.8,Math.min(1.7,(hpj[3]*2.4)/150)),rel=(G.yaw||0)-cy-Math.PI/2;
+  var hp3=hs0,hpj=Pj(hp3[0],hp3[1],0)||[W/2,oy,10,F/10],hx=hpj[0],hy=hpj[1],hs=Math.max(.8,Math.min(1.7,(hpj[3]*2.4)/150)),rel=(G.yaw||0)-cy-Math.PI/2;
   var hxc=Math.max(30,Math.min(W-30,hx)),hyc=Math.max(120,Math.min(H-30,hy));
   var BL=G.bub?gBLay(c,hxc,hyc-150*hs*1.08,G.bub.tx,W):null,AV=[[hxc-70*hs,hyc-110*hs,hxc+70*hs,hyc+8]];if(BL)AV.push([BL.bx-4,BL.by-4,BL.bx+BL.bw+4,BL.by+BL.bh+12]);
   function hitAV(x0,y0,x1,y1){return AV.some(function(r){return x0<r[2]&&x1>r[0]&&y0<r[3]&&y1>r[1]})}
@@ -2234,7 +2237,17 @@ function gpDraw(){var cv=$('gc'),r=cv.getBoundingClientRect(),d=Math.min(window.
   else hud=Lg('Pauza. Stiskněte ▶ Chůze','Пауза. Натисни ▶ Ходьба');
   c.font='700 13px system-ui,-apple-system,sans-serif';var hw=Math.min(W-20,c.measureText(hud).width+22);c.fillStyle='rgba(255,255,255,.12)';gRR(c,10,10,hw,30,15);c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;c.stroke();c.fillStyle='#eef6ef';c.textAlign='left';c.textBaseline='middle';c.save();c.beginPath();c.rect(10,10,hw-6,30);c.clip();c.fillText(hud,21,25.5);c.restore()}
 function gpLoop(t){if(!G.on)return;var dt=Math.min(.05,Math.max(0,(t-G.t0)/1000));G.t0=t;gpUpdate(dt);gpDraw();G.raf=requestAnimationFrame(gpLoop)}
-function gpOpen(){if(G.on)return;$('gp').hidden=false;$('gtt').textContent=Lg('Kalibrace kroku','Калібр. кроку');$('gundo').textContent=Lg('Zpět','Назад');$('gclose').textContent=Lg('Uzavřít','Замкнути');$('gtake').textContent=Lg('Vzít','Взяти');$('gsens').textContent=Lg('▶ Chůze','▶ Ходьба');$('gstep').title=Lg('Délka kroku, m','Довжина кроку, м');
+function gpTouchInit(){if(G.ptI)return;G.ptI=1;var cv=$('gc'),pts={};function two(){var k=Object.keys(pts);return k.length>=2?[pts[k[0]],pts[k[1]]]:null}
+  function meas(){var t=two();if(!t)return null;return{a:Math.atan2(t[1].y-t[0].y,t[1].x-t[0].x),d:Math.hypot(t[1].x-t[0].x,t[1].y-t[0].y),my:(t[0].y+t[1].y)/2}}
+  var last=null;
+  cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}pts[e.pointerId]={x:e.clientX,y:e.clientY};last=meas();G.tch=G.t});
+  cv.addEventListener('pointermove',function(e){var p=pts[e.pointerId];if(!p)return;var ox=p.x,oy=p.y;p.x=e.clientX;p.y=e.clientY;G.tch=G.t;
+    var n=Object.keys(pts).length;if(n===1){G.co-=(p.x-ox)*.008;G.cpo+=(p.y-oy)*.003}
+    else{var m=meas();if(m&&last){var da=Math.atan2(Math.sin(m.a-last.a),Math.cos(m.a-last.a));G.co-=da;if(last.d>20)G.cz=Math.max(.45,Math.min(3.2,G.cz*last.d/Math.max(20,m.d)));G.cpo+=(m.my-last.my)*-.004}last=m}
+    G.cpo=Math.max(-.4,Math.min(.7,G.cpo))});
+  function up(e){delete pts[e.pointerId];last=meas();G.tch=G.t}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function gpOpen(){if(G.on)return;gpTouchInit();$('gp').hidden=false;$('gtt').textContent=Lg('Kalibrace kroku','Калібр. кроку');$('gundo').textContent=Lg('Zpět','Назад');$('gclose').textContent=Lg('Uzavřít','Замкнути');$('gtake').textContent=Lg('Vzít','Взяти');$('gsens').textContent=Lg('▶ Chůze','▶ Ходьба');$('gstep').title=Lg('Délka kroku, m','Довжина кроку, м');
   if(!G.glTried){G.glTried=1;try{var cvw=document.createElement('canvas');var okgl=!!(window.WebGLRenderingContext&&(cvw.getContext('webgl2')||cvw.getContext('webgl')));if(okgl)import('./game3d.js').then(function(m){try{G.gl=m.create($('gw'));$('gw').style.display=''}catch(e){G.gl=null}}).catch(function(){G.gl=null})}catch(e){}}
   G.rm=(function(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();gpNew();G.on=1;GS.raw=[[0,0]];GS.steps=0;gAn('cheer',1.6);gSay(Lg('Ahoj! Jsem Býček. Drž telefon rovně a jdi po obvodu střechy.','Привіт! Я Бичок. Тримай телефон рівно й іди по периметру даху.'),4200);G.t0=performance.now();G.raf=requestAnimationFrame(gpLoop);gsToggle()}
 var GS={on:0,g:9.81,f:0,thr:1,up:0,pk:0,ls:-1e9,steps:0,h:null,hr:null,raw:[[0,0]],wl:null,pks:[]};
