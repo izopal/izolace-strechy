@@ -1961,21 +1961,27 @@ function mpDraw(){var c=$('mc'),r=c.getBoundingClientRect(),d=window.devicePixel
     path(rp,true);g.fillStyle=sel?'#ffa646':'#f7f4ee';g.fill();g.strokeStyle=sel?'#c8670a':'#cfc8b8';g.lineWidth=sel?2:1;g.stroke()});
   g.fillStyle='#e53935';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(MP.cx,MP.cy,5,0,6.3);g.fill();g.stroke();
   g.fillStyle='rgba(60,50,30,.7)';g.font='600 12px system-ui,sans-serif';g.fillText('10 m',MP.cx-R*sc+10,r.height-10);g.fillRect(MP.cx-R*sc+10,r.height-26,10*sc,2)}
-function mpLoad(lat,lon){MP.lat=lat;MP.lon=lon;MP.b=[];MP.r=[];MP.g=[];MP.sel=-1;$('mtake').disabled=true;mpSt(Lg('Načítám mapu…','Завантажую карту…'));mpDraw();
-  var A='(around:140,'+lat+','+lon+')',q='[out:json][timeout:25];(way["building"]'+A+';way["highway"]'+A+';way["leisure"~"park|garden|pitch|playground"]'+A+';way["landuse"~"grass|forest|recreation_ground|meadow|village_green|cemetery"]'+A+';way["natural"~"wood|grassland|scrub"]'+A+';);out geom;';
-  var EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'],er='';
-  function tryEp(k){if(k>=EP.length)return Promise.reject(er);
-    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},15000);
-    return fetch(EP[k],{method:'POST',body:q,signal:ac?ac.signal:undefined})
-      .then(function(r){clearTimeout(tm);return r.text().then(function(tx){if(!r.ok){er='HTTP '+r.status;throw 0}try{return JSON.parse(tx)}catch(e){er='odpověď: '+tx.replace(/\s+/g,' ').slice(0,70);throw 0}})})
-      .catch(function(e){clearTimeout(tm);if(!er)er=String(e&&e.name||'síť');return tryEp(k+1)})}
-  tryEp(0).then(function(j){
-    (j.elements||[]).forEach(function(e){if(!e.geometry||e.geometry.length<2)return;var t=e.tags||{},P=e.geometry.map(function(q){return mpLocal(q.lat,q.lon)});
-      if(t.building&&P.length>=4){P.pop();MP.b.push({p:P,t:t,h:mpH(t)})}
-      else if(t.highway){MP.r.push({p:P,w:MPW[t.highway]||3})}
-      else if(P.length>=4)MP.g.push(P)});
-    mpSt(MP.b.length?Lg('Klepněte na budovu.','Торкніться будівлі.'):Lg('Tady nejsou obrysy budov. Zkuste jinou adresu.','Тут немає контурів будівель. Спробуйте іншу адресу.'));mpDraw()})
-  .catch(function(e){mpSt(Lg('Mapa se nenačetla ('+e+')','Карта не завантажилась ('+e+')'))})}
+var MPEP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
+function mpRace(q){return new Promise(function(res,rej){var done=false,left=MPEP.length,er='',acs=[],tms=[];
+  function fin(){acs.forEach(function(x){try{x.abort()}catch(e){}});tms.forEach(clearTimeout)}
+  MPEP.forEach(function(u,k){tms.push(setTimeout(function(){if(done)return;var ac=window.AbortController?new AbortController():null;if(ac)acs.push(ac);
+    fetch(u,{method:'POST',body:q,signal:ac?ac.signal:undefined}).then(function(r){return r.text().then(function(tx){if(!r.ok)throw 'HTTP '+r.status;try{return JSON.parse(tx)}catch(e){throw 'odpověď: '+tx.replace(/\s+/g,' ').slice(0,70)}})})
+    .then(function(j){if(!done){done=true;fin();res(j)}}).catch(function(e){if(!er||String(er).indexOf('odpověď')!==0)er=String(e&&e.name==='AbortError'?er:(e&&e.name)||e);if(--left===0&&!done){fin();rej(er||'síť')}})},k*(k?1300:0)))});
+  tms.push(setTimeout(function(){if(!done){done=true;fin();rej(er||'čas vypršel')}},22000))})}
+function mpWays(j){var N={};(j.elements||[]).forEach(function(e){if(e.type==='node')N[e.id]=e});
+  return (j.elements||[]).filter(function(e){return e.type==='way'&&e.nodes}).map(function(e){return {t:e.tags||{},P:e.nodes.map(function(id){return N[id]}).filter(Boolean).map(function(n){return mpLocal(n.lat,n.lon)})}})}
+function mpCached(key,q){var K='izo_mp_'+key;try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.t<12096e5)return Promise.resolve(c.j)}catch(e){}
+  return mpRace(q).then(function(j){try{localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e){try{Object.keys(localStorage).filter(function(x){return x.indexOf('izo_mp_')===0}).forEach(function(x){localStorage.removeItem(x)});localStorage.setItem(K,JSON.stringify({t:Date.now(),j:j}))}catch(e2){}}return j})}
+function mpLoad(lat,lon){MP.lat=lat;MP.lon=lon;MP.b=[];MP.r=[];MP.g=[];MP.sel=-1;$('mtake').disabled=true;mpSt(Lg('Načítám budovy…','Завантажую будівлі…'));mpDraw();
+  var dl=110/111132,dn=110/(111320*Math.cos(lat*Math.PI/180)),bb=[lat-dl,lon-dn,lat+dl,lon+dn].map(function(x){return x.toFixed(6)}).join(','),key=lat.toFixed(4)+','+lon.toFixed(4),id=++mpLoad.n;
+  function Q(body){return '[bbox:'+bb+'][out:json][timeout:25];('+body+');out body;>;out skel;'}
+  mpCached('b'+key,Q("way['building'];")).then(function(j){if(id!==mpLoad.n)return;
+    mpWays(j).forEach(function(w){if(w.P.length>=4&&w.t.building){w.P.pop();MP.b.push({p:w.P,t:w.t,h:mpH(w.t)})}});
+    mpSt(MP.b.length?Lg('Klepněte na budovu.','Торкніться будівлі.'):Lg('Tady nejsou obrysy budov. Zkuste jinou adresu.','Тут немає контурів будівель. Спробуйте іншу адресу.'));mpDraw();
+    return mpCached('r'+key,Q("way['highway']['highway'!~'platform|steps'];way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];")).then(function(j2){if(id!==mpLoad.n)return;
+      mpWays(j2).forEach(function(w){if(w.t.highway)MP.r.push({p:w.P,w:MPW[w.t.highway]||3});else if(w.P.length>=4)MP.g.push(w.P)});mpDraw()}).catch(function(){})})
+  .catch(function(e){if(id===mpLoad.n)mpSt(Lg('Mapa se nenačetla ('+e+')','Карта не завантажилась ('+e+')'))})}
+mpLoad.n=0;
 function mpFind(){var q=$('mq').value.trim();if(!q)return;mpSt(Lg('Hledám adresu…','Шукаю адресу…'));
   fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(!j||!j[0])throw 0;mpLoad(parseFloat(j[0].lat),parseFloat(j[0].lon))})
   .catch(function(){fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var f=j.features&&j.features[0];if(!f)throw 0;mpLoad(f.geometry.coordinates[1],f.geometry.coordinates[0])})
@@ -1987,7 +1993,7 @@ $('mc').addEventListener('click',function(e){var r=this.getBoundingClientRect(),
   if(hit<0)return;MP.sel=hit;$('mtake').disabled=false;mpSt(mpInfo(MP.b[hit]));mpDraw()});
 $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
-  navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:true,timeout:15000})};
+  navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
 $('mx').onclick=function(){$('mp').hidden=true};
 $('mtake').onclick=function(){if(MP.sel<0)return;var ok=importPoly(MP.b[MP.sel].p);if(ok)$('mp').hidden=true};
 $('a-map').onclick=function(){$('mp').hidden=false;$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
