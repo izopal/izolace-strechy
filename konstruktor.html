@@ -1945,7 +1945,7 @@ function importPoly(P0,H0){
   var a=Math.floor((GW-w)/2),b=Math.floor((GH-h)/2),n=0;
   curAkce='';curBid=0;curArea=0;pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
   for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(pip(P,x0+i+.5,y0+j+.5)&&!H.some(function(q){return pip(q,x0+i+.5,y0+j+.5)})){roof[ix(a+i,b+j)]=1;n++}
-  if(!n){undo.pop();toast(Lg('Obrys se nepodařilo převést.','Контур не вдалося перенести.'));return false}
+  if(!n){var u0=undo.pop();if(u0){roof=u0.r;drains=JSON.parse(u0.d);OFF=JSON.parse(u0.o||'[]');CRV=JSON.parse(u0.c||'[]');touch()}toast(Lg('Obrys se nepodařilo převést.','Контур не вдалося перенести.'));return false}
   autoDrains();touch();fitView();$('dims').hidden=true;setTool('drain');
   toast(Lg('Obrys vložen ('+n+' m²). Orientační, ověřte míry.','Контур вставлено ('+n+' м²). Орієнтовно, перевірте розміри.'));return true}
 
@@ -2160,7 +2160,7 @@ function gpPoly(){var P=GP.pts.slice();if(!GP.done&&GP.L>.01)P.push(gpH());retur
 function gpArea(P){var A=0;for(var i=0;i<P.length;i++){var q=P[(i+1)%P.length];A+=P[i][0]*q[1]-q[0]*P[i][1]}return Math.abs(A)/2}
 function gpClose(auto){var P=GP.pts;if(!auto&&GP.L>.2)P.push(gpH());if(P.length<3)return;var l=P[P.length-1],s=P[0],i,per=0;if(GS&&GS.raw&&GS.raw.length>5){var sqr=gsSquare(P);if(sqr.mis<4||!sqr.sq){for(var z=0;z<P.length;z++)P[z]=sqr.P[z];GP.sq=sqr.sq;GP.mis=sqr.mis}}l=P[P.length-1];s=P[0];GP.hd=Math.atan2(s[1]-l[1],s[0]-l[0]);GP.L=Math.hypot(s[0]-l[0],s[1]-l[1]);GP.done=true;GP.A=gpArea(P);for(i=0;i<P.length;i++){var q=P[(i+1)%P.length];per+=Math.hypot(q[0]-P[i][0],q[1]-P[i][1])}GP.per=per;G.ph='done';G.cel=G.t;G.arr=null;GP.mode='';
   gSay(Lg('Hotovo! ','Готово! ')+Math.round(GP.A)+' '+Lg('m²','м²'),4200);$('gtake').disabled=false;try{window.fxSnd&&fxSnd('pop')}catch(e){}}
-function gpUndo(){if(!GP)return;if(GP.done){GP.done=false;G.ph='roof';$('gtake').disabled=true;G.cel=-9;G.bub=null}if(GS.raw.length>1){GS.raw.pop();GS.steps=Math.max(0,GS.steps-1)}gsRebuild()}
+function gpUndo(){if(!GP)return;var was=GP.done;if(GP.done){GP.done=false;G.ph='roof';$('gtake').disabled=true;G.cel=-9;G.bub=null}if(GS.raw.length>1){GS.raw.pop();GS.steps=Math.max(0,GS.steps-1)}GS.noAuto=was?GS.raw.length:0;gsRebuild()}
 function gpUpdate(dt){G.t+=dt;var moving=G.t-G.lastMove<.18,rm=G.rm;G.fv+=((moving?0:1)-G.fv)*Math.min(1,dt*(rm?30:5));
   if(!rm&&!moving&&!G.bub&&G.ph!=='done'){G.idle+=dt;if(G.idle>4.2){G.idle=0;var p=GPH[Math.floor(Math.random()*GPH.length)];gSay(Lg(p[0],p[1]),2600)}}else if(moving)G.idle=0;
   if(G.gest&&G.t-G.gT>1.5)G.gest='';if(G.bub&&G.t-G.bub.t>G.bub.d)G.bub=null;if(G.arr&&G.arr.d&&G.t-G.arr.t>G.arr.d)G.arr=null;
@@ -2236,7 +2236,7 @@ function gpDraw(){var cv=$('gc'),r=cv.getBoundingClientRect(),d=Math.min(window.
   else if(GS.on){var mo=GS.lm&&performance.now()-GS.lm<1500;hud=GS.steps+' '+Lg('kr.','кр.')+' · '+gFmt(GS.steps*gsLen())+' '+Lg('m','м')+' · '+(GS.hr!=null?Math.round(((GS.hr*57.2958)+360)%360)+'°':Lg('bez kompasu','без компаса'))+' · '+(mo?Lg('pohyb ✓','рух ✓'):Lg('pohyb ✗','рух ✗'))}
   else hud=Lg('Pauza. Stiskněte ▶ Chůze','Пауза. Натисни ▶ Ходьба');
   c.font='700 13px system-ui,-apple-system,sans-serif';var hw=Math.min(W-20,c.measureText(hud).width+22);c.fillStyle='rgba(255,255,255,.12)';gRR(c,10,10,hw,30,15);c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=1;c.stroke();c.fillStyle='#eef6ef';c.textAlign='left';c.textBaseline='middle';c.save();c.beginPath();c.rect(10,10,hw-6,30);c.clip();c.fillText(hud,21,25.5);c.restore()}
-function gpLoop(t){if(!G.on)return;var dt=Math.min(.05,Math.max(0,(t-G.t0)/1000));G.t0=t;gpUpdate(dt);gpDraw();G.raf=requestAnimationFrame(gpLoop)}
+function gpLoop(t){if(!G.on)return;var dt=Math.min(.05,Math.max(0,(t-G.t0)/1000));G.t0=t;try{gpUpdate(dt);gpDraw()}catch(e){G.err=(G.err||0)+1}G.raf=requestAnimationFrame(gpLoop)}
 function gpTouchInit(){if(G.ptI)return;G.ptI=1;var cv=$('gc'),pts={};function two(){var k=Object.keys(pts);return k.length>=2?[pts[k[0]],pts[k[1]]]:null}
   function meas(){var t=two();if(!t)return null;return{a:Math.atan2(t[1].y-t[0].y,t[1].x-t[0].x),d:Math.hypot(t[1].x-t[0].x,t[1].y-t[0].y),my:(t[0].y+t[1].y)/2}}
   var last=null;
@@ -2276,7 +2276,7 @@ function gsRebuild(){if(!GP)return;var R=GS.raw,C=gsCorners(R),n=C.length,hero=R
   if(n<2){GP.pts=[[0,0]];GP.L=0;return}
   var pc=GP.pts.length;GP.pts=C.slice(0,n-1);if(GP.pts.length>pc&&GP.pts.length>1&&!GP.done){var pa=GP.pts[GP.pts.length-2],pb=GP.pts[GP.pts.length-1],sl=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]);gTalk(Lg('Roh! Strana ','Поворот! Сторона ')+(GP.pts.length-1)+': '+gFmt(sl)+' '+Lg('m','м')+' · '+Math.floor(sl/gsLen())+' '+Lg('kr.','кр.'),3000,true);gAn('talk',1.2)}var l=GP.pts[GP.pts.length-1];GP.hd=Math.atan2(hero[1]-l[1],hero[0]-l[0]);GP.L=Math.hypot(hero[0]-l[0],hero[1]-l[1]);if(Math.abs(hero[0]-l[0])>.05)G.face=hero[0]>l[0]?1:-1;
   var pl=0;for(var i=1;i<R.length;i++)pl+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);
-  if(!GP.done&&C.length>=4&&pl>8&&Math.hypot(hero[0]-C[0][0],hero[1]-C[0][1])<1.5){var gap=Math.hypot(hero[0]-C[0][0],hero[1]-C[0][1]);gpClose(true);gSay(Lg('Hotovo! ','Готово! ')+Math.round(GP.A)+' '+Lg('m²','м²')+' · '+Lg('odchylka ','нев’язка ')+gFmt(gap)+' '+Lg('m','м')+(GP.sq?Lg(' · pravé úhly',' · кути 90°'):''),5500)}}
+  if(!GP.done&&!(GS.noAuto&&GS.raw.length<=GS.noAuto)&&C.length>=4&&pl>8&&Math.hypot(hero[0]-C[0][0],hero[1]-C[0][1])<1.5){var gap=Math.hypot(hero[0]-C[0][0],hero[1]-C[0][1]);gpClose(true);gSay(Lg('Hotovo! ','Готово! ')+Math.round(GP.A)+' '+Lg('m²','м²')+' · '+Lg('odchylka ','нев’язка ')+gFmt(gap)+' '+Lg('m','м')+(GP.sq?Lg(' · pravé úhly',' · кути 90°'):''),5500)}}
 function gsStep(){if(!GS.on||!GP||GP.done)return;var hrr=GS.hr==null?0:GS.hr;GS.steps++;var p=GS.raw[GS.raw.length-1],L=gsLen();(G.fx=G.fx||[]).push({x:p[0],y:p[1],t:G.t});if(G.fx.length>10)G.fx.shift();gsSay();GS.raw.push([p[0]+Math.sin(hrr)*L,p[1]-Math.cos(hrr)*L]);gsRebuild()}
 var GPH=[['Nu, měříme?','Ну що, міряємо?'],['Já jsem připraven, a ty?','Я готовий, а ти?'],['Metr nezapomněl?','Рулетку не забув?'],['Hele, jak rovná střecha!','Глянь, який рівний дах!'],['Pomalu, přesnost je důležitější.','Не поспішай, точність важливіша.'],['Střecha se sama nezměří.','Дах сам себе не поміряє.'],['Jsem plamínek, ne požár.','Я вогник, а не пожежа.'],['Drž telefon rovně.','Тримай телефон рівно.'],['Jdi rovně po okraji.','Іди рівно по краю.'],['Každý metr se počítá.','Кожен метр на рахунку.'],['Hezky jdeme!','Гарно йдемо!'],['Ještě kousek!','Ще трішки!']];
 function gsSay(){var n=GS.steps;if(n===1)gTalk(Lg('Jdeme! První krok.','Пішли! Перший крок.'),2200,true);else if(n%10===0)gTalk(n+' '+Lg('kroků','кроків')+' = '+gFmt(n*gsLen())+' '+Lg('m','м')+'. '+Lg('Hezky!','Гарно!'),2600);else if(n%7===0){var p=GPH[Math.floor(Math.random()*GPH.length)];gTalk(Lg(p[0],p[1]),2400)}}
@@ -2285,7 +2285,7 @@ function gsMotion(e){var a=e.accelerationIncludingGravity;if(!a||a.x==null)retur
   if(!GS.up){if(v>GS.thr){GS.up=1;GS.pk=v}}else{if(v>GS.pk)GS.pk=v;if(v<GS.thr*.4){GS.up=0;if(t-GS.ls>300&&GS.pk>GS.thr){GS.ls=t;GS.pks.push(GS.pk);if(GS.pks.length>8)GS.pks.shift();var av=GS.pks.reduce(function(x,y){return x+y},0)/GS.pks.length;GS.thr=Math.max(.7,Math.min(2.5,av*.45));gsStep()}}}}
 function gsHead(e){GS.no=(GS.no||0)+1;var h=null;if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=(360-e.alpha)%360;if(h==null)return;var r=h*Math.PI/180;
   if(GS.h===null)GS.h={c:Math.cos(r),s:Math.sin(r)};else{GS.h.c+=(Math.cos(r)-GS.h.c)*.12;GS.h.s+=(Math.sin(r)-GS.h.s)*.12}GS.hr=Math.atan2(GS.h.s,GS.h.c)}
-function gsStart(){if(GS.on)return;GS.on=1;if(!GP||GP.done||GS.steps>0)gpNew();GS.raw=[[0,0]];GS.steps=0;GS.h=null;GS.hr=null;GS.g=9.81;GS.f=0;GS.thr=1;GS.up=0;GS.pks=[];GS.ls=-1e9;
+function gsStart(){if(GS.on)return;var keep=GP&&!GP.done&&GS.steps>0&&GS.raw&&GS.raw.length>1;GS.on=1;if(!keep){GS.noAuto=0;if(!GP||GP.done||GS.steps>0)gpNew();GS.raw=[[0,0]];GS.steps=0}GS.h=null;GS.hr=null;GS.g=9.81;GS.f=0;GS.thr=1;GS.up=0;GS.pks=[];GS.ls=-1e9;
   window.addEventListener('devicemotion',gsMotion);window.addEventListener('deviceorientation',gsHead);window.addEventListener('deviceorientationabsolute',gsHead);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){GS.wl=l}).catch(function(){})}catch(e){}
   $('gsens').classList.add('act');$('gsens').textContent=Lg('■ Stop','■ Стоп');GS.ne=0;GS.no=0;gSay(Lg('Držte telefon vodorovně, displejem nahoru, horním okrajem dopředu. Jděte po obvodu střechy.','Тримай телефон горизонтально, екраном угору, верхнім краєм уперед. Іди по периметру даху.'),6000)}

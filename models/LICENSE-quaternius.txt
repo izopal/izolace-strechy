@@ -1,0 +1,15 @@
+https://poly.pizza/bundle/Animated-Animal-Pack-ILAPXeUYiS
+Licence per model, as Poly Pizza lists it:
+
+Cow.glb  Cow  https://poly.pizza/m/26zM1outCr  CC0
+Donkey.glb  Donkey  https://poly.pizza/m/qmX6nhnvp7  CC0
+Deer.glb  Deer  https://poly.pizza/m/T6Cs7tmMHJ  CC0
+Alpaca.glb  Alpaca  https://poly.pizza/m/bCVFD48i2l  CC0
+Bull.glb  Bull  https://poly.pizza/m/a8PIIYwF7r  CC0
+Fox.glb  Fox  https://poly.pizza/m/Bc97C66HKi  CC0
+Shiba_Inu.glb  Shiba Inu  https://poly.pizza/m/y4wdQpg767  CC0
+Stag.glb  Stag  https://poly.pizza/m/tQdzbZ1Cmw  CC0
+Husky.glb  Husky  https://poly.pizza/m/wcWiuEqwzq  CC0
+Wolf.glb  Wolf  https://poly.pizza/m/P1gU3Qkr9r  CC0
+White_Horse.glb  White Horse  https://poly.pizza/m/bEdE4rmZy9  CC0
+Horse.glb  Horse  https://poly.pizza/m/qvTrSG9pZF  CC0
