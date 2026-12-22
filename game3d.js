@@ -36,14 +36,14 @@ export function create(canvas){
   E(SP,mG,.24,.28,.27,.2,.6,0);E(SP,mGd,.16,.2,.1,.22,.5,.2);E(SP,mGd,.16,.2,.1,.22,.5,-.2);E(SP,mG,.19,.13,.17,.14,.84,0);E(SP,mBelly,.34,.12,.2,0,.4,0);E(SP,mG,.17,.2,.19,.3,.45,0);
   E(SP,mG,.26,.17,.2,.44,.68,0,body,-.28);
   var head=new T.Group();head.position.set(.6,.66,0);body.add(head);
-  E(SP,mG,.19,.12,.115,.08,-.06,0,head,-.45);E(SP,mMuz,.115,.09,.095,.23,-.17,0,head,-.45);
-  [1,-1].forEach(function(sg){E(SP,mK,.017,.012,.012,.325,-.185,sg*.034,head);});
-  var eyes=[];[1,-1].forEach(function(sg){var e=E(SP,mK,.026,.026,.02,.075,.0,sg*.098,head);eyes.push(e);E(SP,mEyeW,.008,.008,.008,.085,.012,sg*.115,head);
-    E(SP,mEar,.095,.02,.05,-.05,.06,sg*.16,head,0,sg*.35);
-    var P0=[[-.03,.09,.1],[-.06,.1,.21],[-.04,.13,.32],[.05,.19,.4],[.16,.27,.4]].map(function(q){return[q[0],q[1],sg*q[2]]});taper(P0,.042,.014,mHorn,head);
-    var tip=new T.Mesh(new T.ConeGeometry(.017,.05,10),mHornT);tip.position.set(.19,.295,sg*.4);tip.rotation.z=-1.0;head.add(tip)});
-  var hat=new T.Mesh(new T.SphereGeometry(.105,24,14,0,Math.PI*2,0,Math.PI/2),mA);hat.position.set(-.02,.13,0);hat.castShadow=true;head.add(hat);
-  var brim=new T.Mesh(new T.CylinderGeometry(.13,.13,.016,28),mA);brim.position.set(0,.125,0);brim.scale.set(1.15,1,1);head.add(brim);
+  E(SP,mG,.17,.11,.125,.1,-.03,0,head,-.35);E(SP,mG,.15,.085,.09,.25,-.12,0,head,-.5);E(SP,mMuz,.07,.062,.078,.355,-.2,0,head,-.5);E(SP,mGd,.12,.06,.07,.1,-.16,0,head,-.2);
+  [1,-1].forEach(function(sg){E(SP,mK,.017,.013,.012,.41,-.225,sg*.032,head);});
+  var eyes=[];[1,-1].forEach(function(sg){var e=E(SP,mK,.024,.026,.02,.14,.0,sg*.105,head);eyes.push(e);E(SP,mEyeW,.007,.007,.007,.15,.012,sg*.122,head);E(SP,mGd,.06,.02,.04,.13,.045,sg*.095,head,0,sg*.3);
+    E(SP,mEar,.085,.02,.045,-.04,.04,sg*.16,head,0,sg*.35);
+    var P0=[[-.02,.06,.1],[-.04,.07,.19],[-.02,.1,.26],[.04,.17,.3],[.1,.25,.29]].map(function(q){return[q[0],q[1],sg*q[2]]});taper(P0,.05,.013,mHorn,head);
+    var tip=new T.Mesh(new T.ConeGeometry(.017,.05,10),mHornT);tip.position.set(.125,.285,sg*.285);tip.rotation.z=-.8;head.add(tip)});
+  var hat=new T.Mesh(new T.SphereGeometry(.105,24,14,0,Math.PI*2,0,Math.PI/2),mA);hat.position.set(-.01,.1,0);hat.castShadow=true;head.add(hat);
+  var brim=new T.Mesh(new T.CylinderGeometry(.13,.13,.016,28),mA);brim.position.set(.01,.095,0);brim.scale.set(1.15,1,1);head.add(brim);
   var legs=[];[[.22,.15,0],[.22,-.15,Math.PI],[-.3,.14,Math.PI],[-.3,-.14,0]].forEach(function(L,idx){var front=idx<2,hip=new T.Group();hip.position.set(L[0],.47,L[1]);body.add(hip);
     taper([[0,0,0],[0,-.23,0]],front?.1:.105,.062,mGd,hip);E(SP,mGd,.1,.15,.095,0,-.07,0,hip);
     var knee=new T.Group();knee.position.y=-.23;hip.add(knee);taper([[0,0,0],[0,-.2,0]],.05,.04,mGd,knee);E(SP,mGd,.046,.046,.046,0,-.2,0,knee);
@@ -98,9 +98,9 @@ export function create(canvas){
     sun.position.set(S.hero[0]-5,9,S.hero[1]+6);sun.target.position.set(S.hero[0],0,S.hero[1]);sun.target.updateMatrixWorld();
     // fire only while celebrating, breath steam otherwise
     var dtm=Math.min(.1,Math.max(0,t-(lastT==null?t:lastT)));lastT=t;fireI+=((S.cheer&&!S.rm?1:0)-fireI)*Math.min(1,dtm*6);flMat.uniforms.uT.value=t;flMat.uniforms.uI.value=fireI;
-    head.updateWorldMatrix(true,false);var nose=new T.Vector3(.34,-.19,0);head.localToWorld(nose);var up=new T.Vector3(0,1,0);
+    head.updateWorldMatrix(true,false);var nose=new T.Vector3(.42,-.22,0);head.localToWorld(nose);var up=new T.Vector3(0,1,0);
     flames.forEach(function(m,k){m.visible=fireI>.02;if(!m.visible)return;var sz=.6*fireI;m.scale.set(sz*1.0,sz*1.15,1);m.position.set(nose.x,nose.y+sz*.45,nose.z);m.quaternion.copy(cam.quaternion)});
-    var i;for(i=0;i<steam.length;i++){var q=steam[i];if(S.rm){q.visible=false;continue}var a3=((t*.55+i/steam.length)%1);q.visible=true;var hv=new T.Vector3(.34+a3*.5,-.17+a3*.28,(i%2?.035:-.035)+Math.sin(a3*5+i)*.05);head.localToWorld(hv);q.position.copy(hv);var ss=(.12+a3*.5);q.scale.set(ss,ss,1);q.material.opacity=Math.sin(a3*Math.PI)*.22*(S.cheer?.4:1)}
+    var i;for(i=0;i<steam.length;i++){var q=steam[i];if(S.rm){q.visible=false;continue}var a3=((t*.55+i/steam.length)%1);q.visible=true;var hv=new T.Vector3(.42+a3*.5,-.2+a3*.28,(i%2?.035:-.035)+Math.sin(a3*5+i)*.05);head.localToWorld(hv);q.position.copy(hv);var ss=(.12+a3*.5);q.scale.set(ss,ss,1);q.material.opacity=Math.sin(a3*Math.PI)*.22*(S.cheer?.4:1)}
     // dust
     var fx=S.fx||[];for(i=0;i<dust.length;i++){var dd=dust[i],f=fx[fx.length-1-i];if(!f){dd.visible=false;continue}var aa=(t-f.t)/.7;if(aa<0||aa>=1){dd.visible=false;continue}dd.visible=true;dd.position.set(f.x,.12+aa*.5,f.y);var ds=.25+aa*.7;dd.scale.set(ds,ds,1);dd.material.opacity=.45*(1-aa)}
     R.render(scene,cam);return true}
