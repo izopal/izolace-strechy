@@ -33,7 +33,7 @@ export function create(canvas){
   function taper(pts,r0,r1,mat,par){for(var i=0;i<pts.length-1;i++){var a=new T.Vector3().fromArray(pts[i]),b=new T.Vector3().fromArray(pts[i+1]),d=b.clone().sub(a),L=d.length(),ra=r0+(r1-r0)*i/(pts.length-1),rb=r0+(r1-r0)*(i+1)/(pts.length-1);var m=new T.Mesh(new T.CylinderGeometry(rb,ra,L,14,1),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UY,d.normalize());m.castShadow=true;par.add(m);var j=new T.Mesh(SP,mat);j.scale.setScalar(rb);j.position.copy(b);j.castShadow=true;par.add(j)}}
   // barrel, haunches, shoulders, hump, brisket
   E(SP,mG,.44,.27,.26,-.02,.56,0);E(SP,mG,.22,.23,.25,-.32,.55,0);E(SP,mGd,.18,.21,.1,-.32,.46,.15);E(SP,mGd,.18,.21,.1,-.32,.46,-.15);
-  E(SP,mG,.24,.28,.27,.2,.6,0);E(SP,mGd,.16,.2,.1,.22,.5,.2);E(SP,mGd,.16,.2,.1,.22,.5,-.2);E(SP,mG,.19,.13,.17,.14,.84,0);E(SP,mBelly,.34,.12,.2,0,.4,0);E(SP,mG,.17,.2,.19,.3,.45,0);
+  E(SP,mG,.24,.28,.27,.2,.6,0);E(SP,mGd,.16,.2,.1,.22,.5,.2);E(SP,mGd,.16,.2,.1,.22,.5,-.2);E(SP,mBelly,.34,.12,.2,0,.4,0);E(SP,mG,.17,.2,.19,.3,.45,0);
   E(SP,mG,.26,.17,.2,.44,.68,0,body,-.28);
   var head=new T.Group();head.position.set(.6,.66,0);body.add(head);
   E(SP,mG,.17,.11,.125,.1,-.03,0,head,-.35);E(SP,mG,.15,.085,.09,.25,-.12,0,head,-.5);E(SP,mMuz,.07,.062,.078,.355,-.2,0,head,-.5);E(SP,mGd,.12,.06,.07,.1,-.16,0,head,-.2);
