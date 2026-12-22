@@ -468,7 +468,7 @@ function chN(){return Object.keys(chk).filter(function(k){return chk[k]}).length
 function selUi(){var n=chN();$('h').textContent=selm?(n?('Вибрано: '+n):'Оберіть'):'Відгуки';$('sDel').disabled=!n;$('sDel').textContent=$('sDel').getAttribute('data-c')?('Точно? ('+n+')'):(n?('Видалити ('+n+')'):'Видалити');$('sAll').textContent=(n&&n===items.length)?'Зняти':'Усі';
   var fn=Object.keys(sel).filter(function(k){return sel[k]}).length,go=!selm&&fn>0;$('bSel').textContent=selm?'Готово':(go?('Далі ('+fn+')'):'Вибрати');$('bSel').classList.toggle('go',go);$('bSel').hidden=!items.length&&!selm;
   Array.prototype.forEach.call($('list').querySelectorAll('.row'),function(r){r.querySelector('.cir').classList.toggle('on',!!chk[r.getAttribute('data-ix')])})}
-function selMode(on){selm=on;chk={};closeRows(null);$('L').classList.toggle('selm',on);document.body.classList.toggle('selm',on);$('sbar2').hidden=!on;$('sDel').removeAttribute('data-c');$('nx2').style.display=on?'none':'';if(on)closeArc();selUi();lrefresh()}
+function selMode(on){selm=on;chk={};closeRows(null);$('L').classList.toggle('selm',on);document.body.classList.toggle('selm',on);$('sbar2').hidden=!on;$('sDel').removeAttribute('data-c');$('nx2').style.display=on?'none':'';if(on)closeArc();selUi();var lo=$('list');clearTimeout(selMode._t);lo.style.transition='opacity .14s ease';lo.style.opacity='0';selMode._t=setTimeout(function(){lrefresh();lo.style.transition='opacity .26s ease';lo.style.opacity='1'},160)}
 $('bSel').addEventListener('click',function(){if(!selm&&$('bSel').classList.contains('go')){if(!$('next').disabled)$('next').click();return}selMode(!selm)});
 $('sAll').addEventListener('click',function(){var all=chN()===items.length;chk={};if(!all)items.forEach(function(x,i){chk[i]=true});selUi()});
 var sdT=0;
@@ -615,7 +615,7 @@ function tpSave(){TPL[TT]=TPL[TT]||{};TPL[TT].sms=$('tp-sms').value;TPL[TT].subj
 var PENH='<button class="pen" type="button" data-pen="%s" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="id"><path d="M5 15h12v4.5a1.5 1.5 0 0 1-1.500 1.500h-9A1.5 1.5 0 0 1 5 19.500z"/><path d="M8 15v-2h6v2"/><g transform="translate(9.800 -0.200) scale(.6)" class="fe"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g></g><g class="ed"><g class="pn"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g><path class="ln" d="M2 22.5h9"/></g></svg></button>';
 var LOCKS=['tp-sms','tp-subj','tp-body','f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
 function tgrow(el){if(el.tagName!=='TEXTAREA')return;el.style.height='auto';if(el.offsetParent!==null)el.style.height=(el.scrollHeight+2)+'px'}
-function lockEl(id,on){var el=$(id),b=document.querySelector('[data-pen="'+id+'"]');el.readOnly=!on;if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати')}if(on){try{el.focus()}catch(e){}}else{try{el.blur()}catch(e){}}tgrow(el)}
+function lockEl(id,on){var el=$(id),b=document.querySelector('[data-pen="'+id+'"]');el.readOnly=!on;if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати')}if(on){try{el.focus({preventScroll:true})}catch(e){}}else{try{el.blur()}catch(e){}}tgrow(el)}
 LOCKS.forEach(function(id){var el=$(id);el.readOnly=true;
   if(!document.querySelector('[data-pen="'+id+'"]')){var lb=document.querySelector('label[for="'+id+'"]');if(lb){lb.classList.add('lp');var sp=document.createElement('span');sp.textContent=lb.textContent;lb.textContent='';lb.appendChild(sp);var tmp=document.createElement('div');tmp.innerHTML=PENH.replace('%s',id);lb.appendChild(tmp.firstChild)}}});
 Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-pen');lockEl(id,!b.classList.contains('on'))})});
@@ -705,7 +705,7 @@ $('out').addEventListener('click',function(e){
   var ix=w.getAttribute('data-ix'),txt=(TXT[ix]||{})[w.getAttribute('data-cp')]||'',ok=$('k-'+ix);
   var msg=w.getAttribute('data-no')||'Скопійовано';
   function done(t){ok.textContent=t;setTimeout(function(){ok.textContent=''},2500)}
-  function fb(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();var r=document.execCommand('copy');document.body.removeChild(ta);done(r?msg:'Не вдалось')}catch(x){done('Не вдалось')}}
+  function fb(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus({preventScroll:true});ta.select();var r=document.execCommand('copy');document.body.removeChild(ta);done(r?msg:'Не вдалось')}catch(x){done('Не вдалось')}}
   try{navigator.clipboard.writeText(txt).then(function(){done(msg)},fb)}catch(x){fb()}
 });
 $('back').addEventListener('click',function(){show('L')});
