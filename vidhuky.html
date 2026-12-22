@@ -384,12 +384,12 @@ function pB(r){return r>0?14+6*(Math.min(4,r)-1):0}
 function wEnd(ls){var av=lfull()-pA(ls)-32,sm=0,i,e=ls,t;for(i=ls;i<LH.length;i++){t=sm+(i>ls?10:0)+LH[i];if(t>av&&i>ls)break;sm=t;e=i+1}return e}
 var LCS='transform .55s cubic-bezier(.3,.1,.2,1)';
 function lay(nt){var o=$('list'),rows=o.children,n=rows.length,H=lfull(),i,e,A,Rb,tot=0,y,off,ys={},ae,r,h,ty,sc,z,org,role,m,d,cp;
-  if(!n||!LH.length)return;e=wEnd(LS);LE=e;A=pA(LS);Rb=pB(n-e);
+  if(!n||!LH.length)return;e=Math.min(n,LS+1);LE=e;A=0;Rb=pB(n-e);
   for(i=LS;i<e;i++)tot+=LH[i]+(i>LS?10:0);
   off=Math.max(0,(H-A-tot-Rb)/2);o.classList.toggle('nt',!!nt);
   y=off+A;for(i=LS;i<e;i++){ys[i]=y;y+=LH[i]+10}ae=off+A+tot;
   for(i=0;i<n;i++){r=rows[i];h=LH[i];
-    if(i<LS){d=LS-i;m=Math.min(4,d);ty=off+A-12-6*(m-1);sc=1-.04*m;z=40-d;org='50% 0';role='t';cp='inset(0 0 calc(100% - 30px) 0 round 16px)'}
+    if(i<LS){ty=-(h+40);sc=1;z=20;org='50% 0';role='h';cp='inset(0 0 0 0 round 16px)'}
     else if(i>=e){d=i-e+1;m=Math.min(4,d);ty=ae+12+6*(m-1)-h;sc=1-.04*m;z=40-d;org='50% 100%';role='b';cp='inset(calc(100% - 30px) 0 0 0 round 16px)'}
     else{ty=ys[i];sc=1;z=60;org='50% 0';role='a';cp='inset(0 0 0 0 round 16px)'}
     if(r._role!==role){r.style.transition=LCS+(role==='a'?',clip-path .15s':',clip-path .15s .4s');r._role=role}
@@ -412,10 +412,10 @@ function lrefresh0(){
 function ltop(){}function ltail(){}function ltail0(){}
 function lmove(dir){var o=$('list'),n=o.children.length,ns;
   if(!n||selm||!LH.length||!o.classList.contains('pw'))return;
-  if(dir>0){if(LE>=n)return;ns=LS+1;while(ns<n-1&&wEnd(ns)<=LE)ns++}
+  if(dir>0){if(LS>=n-1)return;ns=LS+1}
   else{if(LS<=0)return;ns=LS-1}
   LS=ns;lay(false)}
-(function(){$('list').addEventListener('click',function(e){var r=e.target&&e.target.closest?e.target.closest('.row'):null;if(!r)return;var p=r.getAttribute('data-p');if(p){e.stopPropagation();e.preventDefault();lmove(p==='b'?1:-1)}},true)})();
+(function(){$('list').addEventListener('click',function(e){var r=e.target&&e.target.closest?e.target.closest('.row'):null;if(!r)return;var p=r.getAttribute('data-p');if(p){e.stopPropagation();e.preventDefault();if(p==='b')lmove(1)}},true)})();
 function ltgo(){lmove(1)}
 function lockUi(){var v=!$('L').hidden&&!$('pn-list').hidden;document.documentElement.classList.toggle('nolist',v)}
 try{['L','pn-list'].forEach(function(i){new MutationObserver(lockUi).observe($(i),{attributes:true,attributeFilter:['hidden']})});lockUi()}catch(e){}
