@@ -36,14 +36,27 @@ export function create(canvas){
   E(SP,mG,.24,.28,.27,.2,.6,0);E(SP,mGd,.16,.2,.1,.22,.5,.2);E(SP,mGd,.16,.2,.1,.22,.5,-.2);E(SP,mBelly,.34,.12,.2,0,.4,0);E(SP,mG,.17,.2,.19,.3,.45,0);
   E(SP,mG,.26,.17,.2,.44,.68,0,body,-.28);
   var head=new T.Group();head.position.set(.6,.66,0);body.add(head);
-  E(SP,mG,.17,.11,.125,.1,-.03,0,head,-.35);E(SP,mG,.15,.085,.09,.25,-.12,0,head,-.5);E(SP,mMuz,.07,.062,.078,.355,-.2,0,head,-.5);E(SP,mGd,.12,.06,.07,.1,-.16,0,head,-.2);
-  [1,-1].forEach(function(sg){E(SP,mK,.017,.013,.012,.41,-.225,sg*.032,head);});
-  var eyes=[];[1,-1].forEach(function(sg){var e=E(SP,mK,.024,.026,.02,.14,.0,sg*.105,head);eyes.push(e);E(SP,mEyeW,.007,.007,.007,.15,.012,sg*.122,head);E(SP,mGd,.06,.02,.04,.13,.045,sg*.095,head,0,sg*.3);
-    E(SP,mEar,.085,.02,.045,-.04,.04,sg*.16,head,0,sg*.35);
-    var P0=[[-.02,.06,.1],[-.04,.07,.19],[-.02,.1,.26],[.04,.17,.3],[.1,.25,.29]].map(function(q){return[q[0],q[1],sg*q[2]]});taper(P0,.05,.013,mHorn,head);
-    var tip=new T.Mesh(new T.ConeGeometry(.017,.05,10),mHornT);tip.position.set(.125,.285,sg*.285);tip.rotation.z=-.8;head.add(tip)});
-  var hat=new T.Mesh(new T.SphereGeometry(.105,24,14,0,Math.PI*2,0,Math.PI/2),mA);hat.position.set(-.01,.1,0);hat.castShadow=true;head.add(hat);
-  var brim=new T.Mesh(new T.CylinderGeometry(.13,.13,.016,28),mA);brim.position.set(.01,.095,0);brim.scale.set(1.15,1,1);head.add(brim);
+  var face=new T.Group();face.rotation.z=-.4;face.scale.setScalar(.9);head.add(face);
+  var mNose=M(0x8f6f64,.28),mPinkIn=M(0xc98f86,.6),mEyeB=M(0x050403,.08),mLid=H(0x4a2a1a);
+  function F(sx,sy,sz,x,y,z,mat,rz,rx){return E(SP,mat||mG,sx,sy,sz,x,y,z,face,rz,rx)}
+  // skull, forehead, brow, nasal bridge, cheeks, muzzle, jaw
+  F(.15,.12,.13,0,0,0);F(.1,.065,.125,-.03,.065,0);
+  [1,-1].forEach(function(sg){F(.07,.026,.055,.1,.075,sg*.09,mGd,-.15,sg*.2);F(.1,.075,.055,.12,-.06,sg*.095,mG,.1,sg*-.1)});
+  F(.17,.07,.078,.2,-.005,0,mG,-.05);F(.105,.072,.092,.34,-.035,0,mG);
+  F(.055,.056,.08,.43,-.02,0,mNose);
+  F(.15,.05,.078,.28,-.095,0,mGd,.05);F(.055,.04,.062,.4,-.105,0,mGd);
+  F(.07,.005,.086,.39,-.062,0,mK);
+  [1,-1].forEach(function(sg){F(.013,.024,.017,.47,-.003,sg*.036,mK,-.3,sg*.35)});
+  F(.12,.07,.09,.0,-.13,0,mG);
+  // eyes with lids, ears, horns
+  var eyes=[];[1,-1].forEach(function(sg){F(.048,.04,.03,.1,.025,sg*.122,mLid);var e=F(.03,.03,.026,.108,.02,sg*.128,mEyeB);eyes.push(e);F(.008,.008,.008,.12,.034,sg*.147,mEyeW);F(.045,.016,.034,.1,.055,sg*.12,mLid,0,sg*.25);
+    F(.1,.03,.05,-.07,.075,sg*.19,mEar,0,sg*.45);F(.065,.018,.032,-.065,.073,sg*.2,mPinkIn,0,sg*.45);
+    var P0=[[-.05,.1,.11],[-.07,.1,.21],[-.05,.12,.29],[0,.17,.34],[.07,.24,.34],[.12,.32,.31]].map(function(q){return[q[0],q[1],sg*q[2]]});taper(P0,.05,.011,mHorn,face);
+    var ring=new T.Mesh(new T.TorusGeometry(.05,.012,8,20),mHornT);ring.position.set(-.052,.1,sg*.125);ring.rotation.y=Math.PI/2;face.add(ring);
+    var tip=new T.Mesh(new T.ConeGeometry(.013,.05,10),mHornT);tip.position.set(.125,.335,sg*.305);tip.rotation.z=-.7;face.add(tip)});
+  F(.07,.05,.1,-.035,.125,0,mGd);
+  var hat=new T.Mesh(new T.SphereGeometry(.1,24,14,0,Math.PI*2,0,Math.PI/2),mA);hat.position.set(-.06,.15,0);hat.castShadow=true;face.add(hat);
+  var brim=new T.Mesh(new T.CylinderGeometry(.125,.125,.016,28),mA);brim.position.set(-.04,.145,0);brim.scale.set(1.15,1,1);face.add(brim);
   var legs=[];[[.22,.15,0],[.22,-.15,Math.PI],[-.3,.14,Math.PI],[-.3,-.14,0]].forEach(function(L,idx){var front=idx<2,hip=new T.Group();hip.position.set(L[0],.47,L[1]);body.add(hip);
     taper([[0,0,0],[0,-.23,0]],front?.1:.105,.062,mGd,hip);E(SP,mGd,.1,.15,.095,0,-.07,0,hip);
     var knee=new T.Group();knee.position.y=-.23;hip.add(knee);taper([[0,0,0],[0,-.2,0]],.05,.04,mGd,knee);E(SP,mGd,.046,.046,.046,0,-.2,0,knee);
@@ -67,12 +80,12 @@ export function create(canvas){
   var BOX=new T.BoxGeometry(1,1,1);
   function seg(a,b,par){var dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.02)return;var m=new T.Mesh(BOX,mPath);m.scale.set(L,.03,.16);m.position.set((a[0]+b[0])/2,.03,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);par.add(m);var g=new T.Mesh(BOX,mGlow);g.scale.set(L,.02,.55);g.position.copy(m.position);g.position.y=.02;g.rotation.y=m.rotation.y;par.add(g)}
   var polesG=new T.Group();scene.add(polesG);var roofG=new T.Group();scene.add(roofG);
-  var cache='';var live=new T.Group();scene.add(live);var ring=new T.Mesh(new T.TorusGeometry(.6,.05,8,40),new T.MeshBasicMaterial({color:0xffb84d}));ring.rotation.x=Math.PI/2;ring.position.y=.04;scene.add(ring);
+  var cache='',startP=[];var live=new T.Group();scene.add(live);var ring=new T.Mesh(new T.TorusGeometry(.6,.05,8,40),new T.MeshBasicMaterial({color:0xffb84d}));ring.rotation.x=Math.PI/2;ring.position.y=.04;scene.add(ring);
   function disposeG(g){while(g.children.length){var c=g.children.pop();if(c.geometry&&c.geometry!==BOX&&c.geometry!==SP)c.geometry.dispose&&c.geometry.dispose()}}
   var PM=new T.SphereGeometry(.14,16,12),PC=new T.CylinderGeometry(.025,.025,1,6);
   function rebuild(S){var P=S.pts,key=P.length+'|'+S.done+'|'+P.map(function(q){return q[0].toFixed(2)+','+q[1].toFixed(2)}).join(';');if(key===cache)return;cache=key;disposeG(pathG);disposeG(polesG);disposeG(roofG);
     var n=P.length;for(var i=0;i<n-1+(S.done?1:0);i++)seg(P[i],P[(i+1)%n],pathG);
-    P.forEach(function(q,i){var h=i?1.2:1.7,col=i?0xeef6ef:0xffb84d;var c=new T.Mesh(PC,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));c.scale.set(1,h,1);c.position.set(q[0],h/2,q[1]);polesG.add(c);var b=new T.Mesh(PM,new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.3}));b.position.set(q[0],h,q[1]);b.scale.setScalar(i?1:1.3);b.castShadow=true;polesG.add(b)});
+    P.forEach(function(q,i){var h=i?1.2:1.7,col=i?0xeef6ef:0xffb84d;var c=new T.Mesh(PC,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));c.scale.set(1,h,1);c.position.set(q[0],h/2,q[1]);polesG.add(c);if(!i)startP=[c];var b=new T.Mesh(PM,new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.6,roughness:.3}));b.position.set(q[0],h,q[1]);b.scale.setScalar(i?1:1.3);b.castShadow=true;polesG.add(b);if(!i)startP.push(b)});
     if(S.done&&n>2){var sh=new T.Shape();P.forEach(function(q,i){i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1])});sh.closePath();
       var fg=new T.ShapeGeometry(sh);fg.rotateX(-Math.PI/2);var f=new T.Mesh(fg,new T.MeshStandardMaterial({color:0x2fd07a,roughness:.7,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}));f.position.y=.02;f.receiveShadow=true;roofG.add(f);
       var eg=new T.ExtrudeGeometry(sh,{depth:1.1,bevelEnabled:false});eg.rotateX(-Math.PI/2);var w=new T.Mesh(eg,new T.MeshStandardMaterial({color:0xffb84d,roughness:.5,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}));roofG.add(w);
@@ -87,20 +100,21 @@ export function create(canvas){
     rebuild(S);
     // current (live) segment
     var P=S.pts,last=P[P.length-1];if(!S.done&&last){var a=last,b=S.hero,dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);cur.visible=curG.visible=L>.02;if(L>.02){cur.scale.set(L,.03,.16);cur.position.set((a[0]+b[0])/2,.03,(a[1]+b[1])/2);cur.rotation.y=-Math.atan2(dz,dx);curG.scale.set(L,.02,.55);curG.position.set(cur.position.x,.02,cur.position.z);curG.rotation.y=cur.rotation.y}}else cur.visible=curG.visible=false;
+    if(startP.length){var near=Math.hypot(S.hero[0]-P[0][0],S.hero[1]-P[0][1])<2.6;startP.forEach(function(o){o.visible=!near})}
     ring.position.x=P[0][0];ring.position.z=P[0][1];var pr=1+.12*Math.sin(S.t*4);ring.scale.set(pr,pr,pr);
     // bull
     var t=S.t,mv=S.mv,ph=S.ph,jump=S.jump;bull.scale.setScalar(S.done?1.5:2.1);bull.position.set(S.hero[0],jump*2.1,S.hero[1]);bull.rotation.y=-S.yaw;
     var bob=Math.abs(Math.sin(ph))*.03*mv+Math.sin(t*2.2)*.007*(1-mv);body.position.y=bob;body.rotation.z=Math.sin(ph)*.03*mv;body.position.z=Math.sin(ph)*.025*mv;body.rotation.x=Math.sin(ph*.5)*.02*mv;
     legs.forEach(function(L){var a=ph+L.off,sw=Math.sin(a)*.62*mv,lift=Math.max(0,Math.cos(a));L.hip.rotation.z=-sw;L.knee.rotation.z=(lift*.9*mv)+.12*(S.cheer?1:0)}); 
     var nod=S.talk?Math.sin(t*9)*.05:0;headLag+=(Math.sin(ph-.9)*.06*mv-headLag)*.2;head.rotation.z=nod+(S.cheer?.28:0)+headLag;head.rotation.y=Math.sin(t*.9)*.12*(1-mv);
-    var bl=(t%3.4)<.12?.15:1;eyes.forEach(function(e){e.scale.y=.026*bl});
+    var bl=(t%3.4)<.12?.15:1;eyes.forEach(function(e){e.scale.y=.03*bl});
     tail.rotation.z=Math.sin(t*3+ph)*(.12+.12*mv);tail.rotation.x=Math.sin(t*2.1)*.1;
     sun.position.set(S.hero[0]-5,9,S.hero[1]+6);sun.target.position.set(S.hero[0],0,S.hero[1]);sun.target.updateMatrixWorld();
     // fire only while celebrating, breath steam otherwise
     var dtm=Math.min(.1,Math.max(0,t-(lastT==null?t:lastT)));lastT=t;fireI+=((S.cheer&&!S.rm?1:0)-fireI)*Math.min(1,dtm*6);flMat.uniforms.uT.value=t;flMat.uniforms.uI.value=fireI;
-    head.updateWorldMatrix(true,false);var nose=new T.Vector3(.42,-.22,0);head.localToWorld(nose);var up=new T.Vector3(0,1,0);
+    head.updateWorldMatrix(true,false);var nose=new T.Vector3(.48,-.01,0);face.localToWorld(nose);var up=new T.Vector3(0,1,0);
     flames.forEach(function(m,k){m.visible=fireI>.02;if(!m.visible)return;var sz=.6*fireI;m.scale.set(sz*1.0,sz*1.15,1);m.position.set(nose.x,nose.y+sz*.45,nose.z);m.quaternion.copy(cam.quaternion)});
-    var i;for(i=0;i<steam.length;i++){var q=steam[i];if(S.rm){q.visible=false;continue}var a3=((t*.55+i/steam.length)%1);q.visible=true;var hv=new T.Vector3(.42+a3*.5,-.2+a3*.28,(i%2?.035:-.035)+Math.sin(a3*5+i)*.05);head.localToWorld(hv);q.position.copy(hv);var ss=(.12+a3*.5);q.scale.set(ss,ss,1);q.material.opacity=Math.sin(a3*Math.PI)*.22*(S.cheer?.4:1)}
+    var i;for(i=0;i<steam.length;i++){var q=steam[i];if(S.rm){q.visible=false;continue}var a3=((t*.55+i/steam.length)%1);q.visible=true;var hv=new T.Vector3(.48+a3*.45,-.01+a3*.1,(i%2?.036:-.036)+Math.sin(a3*5+i)*.05);face.localToWorld(hv);q.position.copy(hv);var ss=(.12+a3*.5);q.scale.set(ss,ss,1);q.material.opacity=Math.sin(a3*Math.PI)*.22*(S.cheer?.4:1)}
     // dust
     var fx=S.fx||[];for(i=0;i<dust.length;i++){var dd=dust[i],f=fx[fx.length-1-i];if(!f){dd.visible=false;continue}var aa=(t-f.t)/.7;if(aa<0||aa>=1){dd.visible=false;continue}dd.visible=true;dd.position.set(f.x,.12+aa*.5,f.y);var ds=.25+aa*.7;dd.scale.set(ds,ds,1);dd.material.opacity=.45*(1-aa)}
     R.render(scene,cam);return true}
