@@ -1,10 +1,7 @@
 /* Adaptive performance governor: measures real frame times on this phone and tunes effects, canvas resolution and map load. No device lists. */
 (function(){
 var P=window.izoPerf={level:0,dpr:3,cap:5000,fps:60},H=document.documentElement,hist=[],act=0,lastAct=0,raf=0,prev=0,good=0,lvT=0;
-var st=document.createElement('style');st.textContent=
- 'html[data-perf="1"] *,html[data-perf="2"] *{text-shadow:none!important}'+
- 'html[data-perf="2"] *{filter:none!important;box-shadow:none!important;transition-duration:.08s!important}'+
- 'html,body{overscroll-behavior-y:none}';
+var st=document.createElement('style');st.textContent='html,body{overscroll-behavior-y:none}';
 (document.head||H).appendChild(st);
 /* nested scrollers never pass the gesture on to the page (no header drag / bounce at the end of an inner list); page itself does not rubber-band */
 function contain(el){var n=0;while(el&&el!==document.documentElement&&el.nodeType===1&&n++<30){var c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&c.overscrollBehaviorY!=='contain'&&c.overscrollBehaviorY!=='none')el.style.overscrollBehavior='contain';el=el.parentElement}}
@@ -17,7 +14,8 @@ window.izoLoop=function(w,dir,target){var r=w.getBoundingClientRect(),ov=null,rd
  w.scrollLeft=target;
  if(ov){ov.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(-dir*16)+'px)'}],{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).onfinish=function(){ov.remove()};
   w.animate([{opacity:0,transform:'translateX('+(dir*16)+'px)'},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.25,.1,.25,1)'})}};
-function apply(l){if(l===P.level)return;lvT=performance.now();P.level=l;P.dpr=[3,2,1.5][l];P.cap=[5000,3200,1800][l];H.setAttribute('data-perf',l);try{window.dispatchEvent(new Event('izoperf'))}catch(e){}}
+var pend=-1,pt=0;function apply(l){pend=l;clearTimeout(pt);pt=setTimeout(flush,900)}
+function flush(){if(performance.now()-lastAct<800){pt=setTimeout(flush,400);return}var l=pend;pend=-1;if(l<0||l===P.level)return;lvT=performance.now();P.level=l;P.dpr=[3,2,1.5][l];P.cap=[5000,3200,1800][l];H.setAttribute('data-perf',l);try{window.dispatchEvent(new Event('izoperf'))}catch(e){}}
 function mark(){lastAct=performance.now();if(!raf){prev=0;raf=requestAnimationFrame(tick)}}
 ['pointermove','touchmove','scroll','wheel','pointerdown'].forEach(function(n){addEventListener(n,mark,{passive:true,capture:true})});
 function tick(t){raf=0;if(t-lastAct>600){hist=[];return}
