@@ -32,6 +32,3 @@
 /* єдиний фокус для клавіатури/зовнішніх пристроїв */
 :focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-/* порожній стан: один абзац, одна кнопка дії, без іконки й рамки */
-.ui-empty{text-align:center;color:var(--ui-mut);padding:var(--ui-s6) var(--ui-s4);font-size:var(--ui-fs-body)}
-.ui-empty .btn,.ui-empty .pill{margin-top:var(--ui-s3);min-height:var(--ui-tap)}

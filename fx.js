@@ -1,30 +1,15 @@
 /* fx.js: one shared sound palette for all pages (WebAudio synthesis only, no audio files).
-   API: fxSnd(kind, a, b); fxSnd.hap(kind) haptics (iOS 17.4+ switch trick, Android vibrate); fxSnd.set(bool) sound+haptics switch. Kinds: tap, pop, ok, err, page, swipe, tick(speed,gain), del, win, step, hello, drop, unlock.
+   API: fxSnd(kind, a, b). Kinds: tap, pop, ok, err, page, swipe, tick(speed,gain), del, win, step, hello, drop, unlock.
    Legacy alias: whoosh = del. Respects localStorage izo_snd==='0'. Key of the palette: A major pentatonic (E5 A5 B5 C#6 E6). */
 (function(){
 if(window.fxSnd&&window.fxSnd.v===2)return;
 var AC=null,OUT=null,NB=null,lastK={},lastG=0,foot=0,MINGAP={tap:25,tick:16,step:110,page:60,swipe:60,pop:40,ok:60,err:120,del:80,win:200,hello:200,drop:120};
 var ALIAS={whoosh:'del'};
-var SND=null;
-function on(){if(SND===null){try{SND=localStorage.getItem('izo_snd')!=='0'}catch(e){SND=true}}return SND}
-/* haptics: one switch (izo_snd) controls sound and vibration. iOS has no navigator.vibrate: a hidden <input type=checkbox switch> inside a <label>
-   gives a system haptic when the label is clicked inside a user gesture (iOS 17.4+). Android: navigator.vibrate, >= 10 ms (shorter is below the motor threshold). */
-var IOS=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
-HK={tick:1,ok:1,err:1,del:1,win:1,swipe:1},HMS={tick:10,swipe:10,ok:15,del:25,err:[20,40,20],win:[15,50,15,50,25]},HGAP={tick:30},lastH={},hl=null,inHap=0;
-function hap(k){
- try{
-  if(!on()||!HK[k])return;var now=Date.now();if(now-(lastH[k]||0)<(HGAP[k]||60))return;lastH[k]=now;
-  if(IOS){
-   if(!hl&&document.body){hl=document.createElement('label');hl.setAttribute('aria-hidden','true');hl.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
-    var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hl.appendChild(i);document.body.appendChild(hl)}
-   if(hl){inHap=1;try{hl.click()}finally{inHap=0}}
-  }else if(navigator.vibrate)navigator.vibrate(HMS[k])
- }catch(e){}}
+function on(){try{return localStorage.getItem('izo_snd')!=='0'}catch(e){return true}}
 function ctx(){
  if(AC)return AC;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}   /* respects the silent switch, does not stop the user's music */
  try{AC=new C({latencyHint:'interactive'})}catch(e){try{AC=new C()}catch(e2){return null}}
- try{AC.onstatechange=function(){if(AC.state!=='running'&&!document.hidden&&on())lastG=0}}catch(e){}   /* interrupted (call/Siri): drop stale sounds until the next gesture resumes the context */
  /* master: gain -> soft limiter (tanh, no look-ahead latency) -> output; stacked events can never clip */
  var m=AC.createGain();m.gain.value=.9;var ws=AC.createWaveShaper(),n=1024,cv=new Float32Array(n),i;
  for(i=0;i<n;i++){var x=i/(n-1)*2-1;cv[i]=Math.tanh(x*1.6)/1.6}
@@ -72,7 +57,6 @@ V.tick=function(t,a,b){var sp=Math.min(1,(a==null?.35:a)/2.2),vol=(.012+.026*sp)
 function fx(k,a,b){
  try{
   if(!on())return;k=ALIAS[k]||k;
-  if(HK[k])hap(k);
   var c=ctx();if(!c)return;
   if(k==='unlock'){if(c.state==='running')return;wake(c);try{var ub=c.createBuffer(1,1,22050),us=c.createBufferSource();us.buffer=ub;us.connect(c.destination);us.start(0)}catch(e){}return}
   var f=V[k];if(!f)return;
@@ -80,11 +64,8 @@ function fx(k,a,b){
   if(c.state!=='running'){wake(c);if(now-lastG>400)return}   /* suspended and not caused by a fresh tap: skip stale sound instead of playing late */
   f(c.currentTime+.001,a,b)
  }catch(e){}}
-fx.v=2;fx.kinds=Object.keys(V);fx.enabled=on;fx._ctx=function(){return AC};fx.hap=hap;
-fx.set=function(v){SND=!!v;try{localStorage.setItem('izo_snd',v?'1':'0')}catch(e){}};
-window.addEventListener('storage',function(e){if(e.key==='izo_snd'||e.key===null)SND=null});
-window.addEventListener('pageshow',function(){if(AC&&on())wake(AC)});
+fx.v=2;fx.kinds=Object.keys(V);fx.enabled=on;fx._ctx=function(){return AC};
 window.fxSnd=fx;
-['touchend','pointerup','click'].forEach(function(ev){document.addEventListener(ev,function(){if(inHap)return;lastG=Date.now();fx('unlock')},true)});
+['touchend','pointerup','click'].forEach(function(ev){document.addEventListener(ev,function(){lastG=Date.now();fx('unlock')},true)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&AC&&on()&&AC.state!=='running')wake(AC)});
 })();
