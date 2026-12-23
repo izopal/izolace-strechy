@@ -50,3 +50,7 @@ html body #ov .btn.ix.ixx>*,html body #gx>*,html body #mx>*,html body #rx>*{disp
 html body #mp #mx{background:var(--gl,rgba(255,255,255,.14));color:#1d2b22}
 /* лайтбокс на фотографіях: темна підкладка для читабельності */
 html body #lbx{background:rgba(0,0,0,.45);color:#fff}
+
+/* кнопка «зберегти» ліворуч від хрестика, щоб не лежала під ним */
+html body #ov .btn.ix.ixok{right:60px;top:12px}
+html body #ov .box:has(.dayh) .btn.ix.ixok{top:10px!important;right:60px!important}
