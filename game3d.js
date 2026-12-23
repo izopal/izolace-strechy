@@ -409,16 +409,16 @@ export function create(canvas){
   function gEase(x){return 1+2.5*Math.pow(x-1,3)+1.5*Math.pow(x-1,2)}
 
   // speech bubble as a 3D sprite over the hero's head (S.say={text,t0,ttl,kid}); one Sprite + CanvasTexture, redrawn only when the text changes
-  var bubS=null,bubC=null,bubX=null,bubTx=null,bubKey='',bubOk=true,BUBH={bull:2.6,dragon:2.2,girl:1.95,boy:2.1};
-  function bubDraw(text,kid){var W2=512,H2=256,g=bubX,fs=kid?50:34,lines,i,maxW=W2-70;g.clearRect(0,0,W2,H2);
-    for(;;){g.font='700 '+fs+'px system-ui,-apple-system,Segoe UI,Arial,sans-serif';var ws=String(text).split(' ');lines=[];var cu='';for(i=0;i<ws.length;i++){var tt=cu?cu+' '+ws[i]:ws[i];if(g.measureText(tt).width>maxW&&cu){lines.push(cu);cu=ws[i]}else cu=tt}lines.push(cu);if(lines.length*fs*1.22<=H2-70||fs<=18)break;fs-=2}
+  var BS=3,bubS=null,bubC=null,bubX=null,bubTx=null,bubKey='',bubOk=true,BUBH={bull:2.6,dragon:2.2,girl:1.95,boy:2.1};
+  function bubDraw(text,kid){var W2=512,H2=256,g=bubX,fs=kid?50:38,lines,i,maxW=W2-70;g.setTransform(BS,0,0,BS,0,0);g.clearRect(0,0,W2,H2);g.imageSmoothingEnabled=true;
+    for(;;){g.font='700 '+fs+'px ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Segoe UI,Arial,sans-serif';var ws=String(text).split(' ');lines=[];var cu='';for(i=0;i<ws.length;i++){var tt=cu?cu+' '+ws[i]:ws[i];if(g.measureText(tt).width>maxW&&cu){lines.push(cu);cu=ws[i]}else cu=tt}lines.push(cu);if(lines.length*fs*1.22<=H2-70||fs<=18)break;fs-=2}
     var lh=fs*1.22,bw=0;lines.forEach(function(l){bw=Math.max(bw,g.measureText(l).width)});bw=Math.min(W2-8,bw+44);var bh=lines.length*lh+26,tail=30,bx=(W2-bw)/2,by=H2-tail-4-bh,r=kid?30:24,cx=W2/2;
     g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#0f3321';g.fillStyle='rgba(255,255,255,.98)';
     g.beginPath();g.moveTo(bx+r,by);g.lineTo(bx+bw-r,by);g.quadraticCurveTo(bx+bw,by,bx+bw,by+r);g.lineTo(bx+bw,by+bh-r);g.quadraticCurveTo(bx+bw,by+bh,bx+bw-r,by+bh);g.lineTo(cx+16,by+bh);g.lineTo(cx,by+bh+tail);g.lineTo(cx-16,by+bh);g.lineTo(bx+r,by+bh);g.quadraticCurveTo(bx,by+bh,bx,by+bh-r);g.lineTo(bx,by+r);g.quadraticCurveTo(bx,by,bx+r,by);g.closePath();g.fill();g.stroke();
     g.fillStyle='#0f3321';g.textAlign='center';g.textBaseline='middle';lines.forEach(function(l,k){g.fillText(l,cx,by+13+lh*(k+.5))});bubTx.needsUpdate=true}
   function bubUpdate(S){var y=S.say;
     if(!y||!y.text){if(bubS)bubS.visible=false;return}
-    if(!bubS){bubC=document.createElement('canvas');bubC.width=512;bubC.height=256;bubX=bubC.getContext('2d');bubTx=new T.CanvasTexture(bubC);bubTx.colorSpace=T.SRGBColorSpace;
+    if(!bubS){bubC=document.createElement('canvas');bubC.width=512*BS;bubC.height=256*BS;bubX=bubC.getContext('2d');bubTx=new T.CanvasTexture(bubC);bubTx.colorSpace=T.SRGBColorSpace;bubTx.generateMipmaps=true;bubTx.minFilter=T.LinearMipmapLinearFilter;bubTx.magFilter=T.LinearFilter;try{bubTx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())}catch(e){}
       bubS=new T.Sprite(new T.SpriteMaterial({map:bubTx,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bubS.center.set(.5,0);bubS.renderOrder=20;scene.add(bubS)}
     var k=y.text+'|'+(y.kid?1:0);if(k!==bubKey){bubKey=k;bubDraw(y.text,y.kid)}
     var age=S.t-y.t0,rem=y.ttl-age;if(age<0||rem<=0){bubS.visible=false;return}
