@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="cs">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io https://services.cuzk.cz; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="maparch.js" defer></script>
 <script src="fx.js"></script>
@@ -335,6 +335,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
     <div class="kpis" id="kp"></div>
     <div><div class="note" id="slt" style="margin-bottom:6px"></div><div class="seg slsel" id="sl1"></div></div>
     <div class="two"><label><span data-i="maxd2"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label><label><span data-i="flat2"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label></div>
+    <div class="two"><label><span data-i="aw"></span><input id="aw" type="number" inputmode="decimal" min="0" max="100" step="1" value="0"></label></div>
     <p class="warn" id="warn" hidden></p>
     <h3 data-i="mat"></h3>
     <div class="tw"><table>
@@ -440,7 +441,7 @@ var T={
   h_drain:'<b>Klepnutí</b> přidá vpust · <b>tah</b> ji přesune a ukáže vzdálenosti k okrajům · <b>podržení</b> ji smaže',
   h_pan:'<b>Tažením</b> posouváte plán. Dvěma prsty plán přibližujete.',
   sum:'Souhrn',mat:'Materiál',c1:'Klín',c2:'Rozměr (mm)',c3:'dílů 1×1 m',set:'Nastavení',lay:'Pokládka',
-  maxd:'Plocha na jednu vpust (m²)',maxd2:'m² na vpust',flat2:'EPS celoplošně, mm',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
+  maxd:'Plocha na jednu vpust (m²)',maxd2:'m² na vpust',flat2:'EPS celoplošně, mm',aw:'Šířka atiky, cm (0 = bez korekce)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
   copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
@@ -462,7 +463,7 @@ var T={
   h_drain:'<b>Дотик</b> додає воронку · <b>перетягування</b> переміщає її й показує відстані до країв · <b>утримання</b> видаляє',
   h_pan:'<b>Тягніть</b>, щоб пересувати план. Двома пальцями план наближається.',
   sum:'Підсумок',mat:'Матеріал',c1:'Клин',c2:'Розмір (мм)',c3:'шт. 1×1 м',set:'Налаштування',lay:'Укладання',
-  maxd:'Площа на одну воронку (м²)',maxd2:'м² на воронку',flat2:'EPS суцільно, мм',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
+  maxd:'Площа на одну воронку (м²)',maxd2:'м² на воронку',flat2:'EPS суцільно, мм',aw:'Ширина парапета, см (0 = без поправки)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
   note:'Кількість — площа, округлена вгору, (без запасу, обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
   copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший ухил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
@@ -1306,7 +1307,7 @@ function report(){
   else if(CRV.length&&!FO){CRV.forEach(function(p){for(var a=0;a<p.length;a++){var b=p[(a+1)%p.length];perim+=Math.hypot(b[0]-p[a][0],b[1]-p[a][1])}})}
   else{for(var pj=0;pj<GH;pj++)for(var pi=0;pi<GW;pi++){if(!roof[ix(pi,pj)])continue;if(pi===0||!roof[ix(pi-1,pj)])perim++;if(pi===GW-1||!roof[ix(pi+1,pj)])perim++;if(pj===0||!roof[ix(pi,pj-1)])perim++;if(pj===GH-1||!roof[ix(pi,pj+1)])perim++}}
   lastQ={per:Math.round(perim*10)/10,area:Math.round((useT?trA:area)*100)/100,cells:area,drains:nd,drainPlate:nd,edge:null,wedge:totP,plate:FO?(FO.plate?pc(FO.plate/100):0):(flat?pc(flat):0),full:fl>0?pc(area):0,maxT:maxT};
-  (function(){var et=edgeTot(),fr=Math.max(0,Math.round((perim-et.parapet-et.wall)*10)/10);lastQ.edge={free:fr,parapet:et.parapet,wall:et.wall};
+  (function(){var et=edgeTot(),fr=Math.max(0,Math.round((perim-et.parapet-et.wall)*10)/10);lastQ.edge={free:fr,parapet:et.parapet,wall:et.wall};var aw=Math.max(0,Math.min(100,+$('aw').value||0))/100,atop=Math.max(0,Math.min(et.parapet*aw-(perim>0?et.parapet/perim:0)*4*aw*aw,lastQ.area*.5));if(atop>0){atop=Math.round(atop*100)/100;lastQ.area=Math.round((lastQ.area-atop)*100)/100;lastQ.atop=atop;var tra=document.createElement('tr');tra.innerHTML='<td>'+Lg('Atika, horní plocha (k ploše)','Парапет, верх (до площини)')+'</td><td>'+Math.round(aw*100)+' cm</td><td>'+f2(atop)+'</td><td>—</td>';if(typeof trr!=='undefined'&&trr)tb.insertBefore(tra,trr);else tb.appendChild(tra);lines.push(Lg('Atika, horní plocha','Парапет, верх')+': '+f2(atop)+' m²')}
     if(et.parapet>0||et.wall>0){[[Lg('Volný okraj','Вільний край'),fr],[Lg('Atika (parapet)','Парапет'),et.parapet],[Lg('Příklop ke zdi','Примикання до стіни'),et.wall]].forEach(function(r){if(!(r[1]>0))return;var tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>—</td><td>—</td><td>'+f2(r[1])+' m</td>';if(typeof trr!=='undefined'&&trr)tb.insertBefore(tr,trr);else tb.appendChild(tr);lines.push(r[0]+': '+f2(r[1])+' m')})}})();
   lastText=t('title')+' ('+f2(useT?trA:area)+' m², '+nd+' '+t('nd').toLowerCase()+')\n'+lines.join('\n');
 }
@@ -2197,7 +2198,48 @@ function mpSweep(keep){try{var ix=mpIx(),ok={'izo_mp_idx':1},now=Date.now(),del=
 function mpPut(K,v){var s=JSON.stringify(v);for(var i=0;i<8;i++){try{localStorage.setItem(K,s);return true}catch(e){try{if(i===0)mpSweep(K);else if(!mpEvict())break}catch(e2){break}}}return false}
 /* Завантаження одного шару (будівлі, дороги або зелень): спершу кеш (лише успішні непорожні відповіді), інакше getOsm.
    До 4 спроб для будівель і до 3 для решти, у статусі «спроба n/м». Порожня відповідь для будівель і доріг — це відмова. */
-function osmLoad(key,q,gen){var K='izo_mp_'+key,lab=key.charAt(0),max=lab==='b'?4:3,a=0;
+/* Кадастр ČÚZK (INSPIRE Budovy, WFS): контури будівель у Чехії. Джерело для чеських будівель; OSM лишається запасним (поза Чехією, при збої служби, і для адрес та висоти). */
+var CADU='https://services.cuzk.cz/wfs/inspire-bu-wfs.asp',CADC={};
+function cadM(lat,lon){var R=6378137;return [lon*Math.PI/180*R,Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*R]}
+function cadLL(x,y){var R=6378137;return [Math.round((2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI*1e6)/1e6,Math.round(x/R*180/Math.PI*1e6)/1e6]}
+function cadIn(bb){var p=bb.split(',').map(Number),la=(p[0]+p[2])/2,lo=(p[1]+p[3])/2;return la>48.5&&la<51.1&&lo>12.0&&lo<18.9}
+function cadParse(tx){var d=new DOMParser().parseFromString(tx,'application/xml');if(d.getElementsByTagName('parsererror').length)throw 'xml';
+  if(d.getElementsByTagNameNS('*','ExceptionReport').length)throw 'wfs exception';
+  var B=d.getElementsByTagNameNS('*','Building'),out=[],i,k,m,n;
+  for(i=0;i<B.length;i++){var b=B[i],gid=(b.getAttribute('gml:id')||b.getAttributeNS('http://www.opengis.net/gml/3.2','id')||'').replace(/\D/g,''),t={building:'yes'},lv=b.getElementsByTagNameNS('*','numberOfFloorsAboveGround')[0],nm=b.getElementsByTagNameNS('*','name')[0];
+    if(lv&&+lv.textContent>0)t['building:levels']=String(+lv.textContent);
+    if(nm&&/^\d{1,5}$/.test((nm.textContent||'').trim()))t['addr:conscriptionnumber']=nm.textContent.trim();
+    var pl=b.getElementsByTagNameNS('*','posList'),r=0;
+    for(k=0;k<pl.length;k++){var lr=pl[k].parentNode,ex=lr&&lr.parentNode;if(!lr||lr.localName!=='LinearRing'||!ex||ex.localName!=='exterior')continue;
+      var v=pl[k].textContent.trim().split(/\s+/).map(Number),g=[];if(v.length<8)continue;var sw=v[0]>3e6&&v[1]<3e6;
+      for(m=0;m+1<v.length;m+=2){var x=sw?v[m+1]:v[m],y=sw?v[m]:v[m+1];if(!isFinite(x)||!isFinite(y))break;g.push(cadLL(x,y))}
+      if(g.length<4)continue;n=gid?(+gid+1e10+r*1e8):0;r++;out.push({type:'way',id:n||(2e10+out.length),tags:t,geometry:g,k:1})}}
+  return out}
+function cadGet(bb){if(CADC[bb])return CADC[bb];var p=bb.split(',').map(Number),a=cadM(p[0],p[1]),c=cadM(p[2],p[3]),crs='http://www.opengis.net/def/crs/EPSG/0/3857',
+  u=CADU+'?service=WFS&version=2.0.0&request=GetFeature&typeNames=Building&srsName='+crs+'&BBOX='+[a[0],a[1],c[0],c[1]].map(function(x){return Math.round(x)}).join(',')+','+crs,
+  ac=new AbortController(),tm=setTimeout(function(){try{ac.abort()}catch(e){}},20000);
+  return CADC[bb]=fetch(u,{signal:ac.signal}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.text()}).then(function(tx){clearTimeout(tm);var o=cadParse(tx);if(!o.length)throw 'prázdné';return o}).catch(function(e){clearTimeout(tm);delete CADC[bb];throw e})}
+function cadPip(P,x,y){var c=false,i,j;for(i=0,j=P.length-1;i<P.length;j=i++){if((P[i][1]>x)!==(P[j][1]>x)&&y<(P[j][0]-P[i][0])*(x-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c}return c}
+function cadCen(P){var a=0,b=0,n=P.length-1||1,i;for(i=0;i<n;i++){a+=P[i][0];b+=P[i][1]}return [a/n,b/n]}
+/* Об'єднання: геометрія з кадастру; теги (адреса, висота, назва) з OSM для тієї самої будівлі; будівлі лише з OSM лишаються (дрібні споруди, яких кадастр не веде). */
+function cadMerge(cad,osm){var O=osm?osm.elements.filter(function(e){return e.type==='way'&&e.tags&&e.tags.building}):[],used={},res=[];
+  O.forEach(function(e){var P=e.geometry,la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;P.forEach(function(q){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});e._b=[la0,la1,lo0,lo1];e._c=cadCen(P)});
+  cad.forEach(function(c){var cc=cadCen(c.geometry),hit=null;
+    for(var i=0;i<O.length;i++){var e=O[i];if(used[i])continue;var b=e._b;
+      if((cc[0]>=b[0]&&cc[0]<=b[1]&&cc[1]>=b[2]&&cc[1]<=b[3]&&cadPip(e.geometry,cc[1],cc[0]))||cadPip(c.geometry,e._c[1],e._c[0])){hit=i;break}}
+    if(hit!==null){used[hit]=1;var e2=O[hit],t={},k;for(k in e2.tags)t[k]=e2.tags[k];if(!t['building:levels']&&!t.height&&c.tags['building:levels'])t['building:levels']=c.tags['building:levels'];if(!t['addr:conscriptionnumber']&&c.tags['addr:conscriptionnumber'])t['addr:conscriptionnumber']=c.tags['addr:conscriptionnumber'];if(t.building==='yes'&&e2.tags.building!=='yes')t.building=e2.tags.building;
+      res.push({type:'way',id:c.id,tags:t,geometry:c.geometry,k:1})}
+    else res.push(c)});
+  O.forEach(function(e,i){if(!used[i])res.push({type:'way',id:e.id,tags:e.tags,geometry:e.geometry})});
+  return {elements:res}}
+function osmLoad(key,q,gen){var lab=key.charAt(0),bb=key.slice(1);
+  if(lab!=='b'||!cadIn(bb))return osmLoad0(key,q,gen);
+  var pO=osmLoad0(key,q,gen),pC=cadGet(bb);pC.catch(function(){});pO.catch(function(){});
+  return pC.then(function(cad){if(gen!==MP.gen)throw 'x';
+    /* OSM потрібен лише для адрес і висот: чекаємо його ще до 8 с; якщо немає, віддаємо кадастр без тегів */
+    return Promise.race([pO.then(function(o){return o},function(){return null}),new Promise(function(r){setTimeout(function(){r(null)},8000)})]).then(function(o){if(gen!==MP.gen)throw 'x';MP.cadN=cad.length;return cadMerge(cad,o)})},
+    function(e){if(gen!==MP.gen)throw 'x';MP.cadN=0;return pO})}
+function osmLoad0(key,q,gen){var K='izo_mp_'+key,lab=key.charAt(0),max=lab==='b'?4:3,a=0;
   try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.j&&c.j.elements&&c.j.elements.length&&Date.now()-c.t<10368e5)return Promise.resolve(c.j)}catch(e){}
   function go(){a++;return getOsm(q).then(function(j){var cj=mpCompact(j);if(!cj.elements.length&&lab!=='g')throw 'prázdná odpověď';if(cj.elements.length)mpPut(K,{t:Date.now(),j:cj});return cj}).catch(function(e){
     if(gen!==MP.gen)throw 'x';if(a>=max)throw e;
@@ -2865,7 +2907,7 @@ function walkEntry(){
   navigator.xr.isSessionSupported('immersive-ar').then(function(ok){if(ok)walkStart();else stepWalk(perm)}).catch(function(){stepWalk(perm)})}
 var _aw=$('a-walk');if(_aw)_aw.onclick=walkEntry;
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
-$('fl').oninput=function(){reportDirty=true};
+$('fl').oninput=function(){reportDirty=true};try{var aw0=localStorage.getItem('izo_aw');if(aw0!=null)$('aw').value=aw0}catch(e){}$('aw').oninput=function(){reportDirty=true;try{localStorage.setItem('izo_aw',this.value)}catch(e){}};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};
 $('tokan').onclick=function(){try{analyse();report()}catch(_){}if(!lastQ||!lastQ.area||!lastQ.drains){toast(Lg('Nejdřív nakreslete střechu a vpusti.','Спочатку накресліть дах і воронки.'));return}var q2={};for(var qk in lastQ)q2[qk]=lastQ[qk];var rc=roofCnt();if(curBid&&curArea&&Math.abs(rc-curArea)<=Math.max(5,curArea*.15)){if(curAkce)q2.akce=curAkce;DONE[curBid]={a:curAkce,t:Date.now()};doneSave()}try{localStorage.setItem('izo_handoff',JSON.stringify({t:Date.now(),q:q2}))}catch(e){toast('Nelze uložit');return}location.href='kancelar.html#kalk'};
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
