@@ -368,6 +368,32 @@ var roof=new Uint8Array(GW*GH),OFF=[],drains=[],tool='drain',lang='cz',bsz=2;
 var rsegs=[],UL=null;
 var EXP=false,maxTot=1,water=false,thk=false,parts=[],lastT=0,runsC=null,hoverRun=null,s=26,ox=0,oy=0,dirty=true,an=null,reportDirty=true,undo=[];
 var LONG=700,ROM=['I','II','III','IIII'],SL=3,RISE=30,NT=4,PLATE=120;
+/* гребені: прибрати дрібні «відскоки» й хвостики сітки, щоб рівна лінія лишалась рівною */
+function rStraight(Q){try{
+  var tol=Math.max(.8,s*.03),B={},nx=[],ny=[],adj=[];
+  function node(x,y){var bx=Math.floor(x/tol),by=Math.floor(y/tol),a,b,l,q,id;for(a=-1;a<=1;a++)for(b=-1;b<=1;b++){l=B[(bx+a)+','+(by+b)];if(l)for(q=0;q<l.length;q++){id=l[q];if(Math.abs(nx[id]-x)<=tol&&Math.abs(ny[id]-y)<=tol)return id}}
+    id=nx.length;nx.push(x);ny.push(y);adj.push([]);(B[bx+','+by]||(B[bx+','+by]=[])).push(id);return id}
+  var px=null,py=null;
+  Q.forEach(function(q){if(!q[2]||px==null){px=q[0];py=q[1];return}var a=node(px,py),b=node(q[0],q[1]);if(a!==b&&adj[a].indexOf(b)<0){adj[a].push(b);adj[b].push(a)}px=q[0];py=q[1]});
+  var minL=s*.6,ch=true,it=0,n,m;
+  while(ch&&it++<6){ch=false;for(n=0;n<nx.length;n++){if(adj[n].length!==1)continue;m=adj[n][0];if(adj[m].length>=3&&Math.hypot(nx[n]-nx[m],ny[n]-ny[m])<minL){adj[m].splice(adj[m].indexOf(n),1);adj[n]=[];ch=true}}}
+  var eps=s*.2;
+  function far(n0,m0){var prev=n0,cur=m0,g=0;while(adj[cur].length===2&&g++<400){var q=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];prev=cur;cur=q;if(cur===n0)break}return cur}
+  for(n=0;n<nx.length;n++){if(adj[n].length<3)continue;var bd=1e9,bp=null,ai,bi,F=adj[n].map(function(m3){return far(n,m3)});
+    for(ai=0;ai<F.length;ai++)for(bi=ai+1;bi<F.length;bi++){var A0=F[ai],B0=F[bi];if(A0===n||B0===n||A0===B0)continue;var ux=nx[B0]-nx[A0],uy=ny[B0]-ny[A0],ul=Math.hypot(ux,uy);if(ul<s*1.2)continue;
+      var t=((nx[n]-nx[A0])*ux+(ny[n]-ny[A0])*uy)/(ul*ul);if(t<=.05||t>=.95)continue;var qx=nx[A0]+ux*t,qy=ny[A0]+uy*t,dd=Math.hypot(nx[n]-qx,ny[n]-qy);if(dd<=eps&&dd<bd){bd=dd;bp=[qx,qy]}}
+    if(bp){nx[n]=bp[0];ny[n]=bp[1]}}
+  var seen={},out=[];
+  function ek(a,b){return a<b?a+'_'+b:b+'_'+a}
+  function rdp(P,e){var k=P.length;if(k<3)return P;var a=P[0],b=P[k-1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),mi=-1,md=0,i;
+    for(i=1;i<k-1;i++){var d=l>1e-9?Math.abs(dy*P[i][0]-dx*P[i][1]+b[0]*a[1]-b[1]*a[0])/l:Math.hypot(P[i][0]-a[0],P[i][1]-a[1]);if(d>md){md=d;mi=i}}
+    if(md<=e)return [a,b];var L=rdp(P.slice(0,mi+1),e),R=rdp(P.slice(mi),e);return L.slice(0,-1).concat(R)}
+  function walk(n0,m0){var path=[n0,m0],prev=n0,cur=m0;seen[ek(n0,m0)]=1;
+    while(adj[cur].length===2){var nx2=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];if(seen[ek(cur,nx2)])break;seen[ek(cur,nx2)]=1;path.push(nx2);prev=cur;cur=nx2}
+    var P=path.map(function(i){return [nx[i],ny[i]]});P=rdp(P,eps);P.forEach(function(q,i){out.push([q[0],q[1],i?1:0])})}
+  for(n=0;n<nx.length;n++){if(!adj[n].length||adj[n].length===2)continue;adj[n].forEach(function(m2){if(!seen[ek(n,m2)])walk(n,m2)})}
+  for(n=0;n<nx.length;n++){if(adj[n].length!==2)continue;adj[n].forEach(function(m2){if(!seen[ek(n,m2)])walk(n,m2)})}
+  return out}catch(e){return Q}}
 function wDim(j){return (20+j*RISE)+'/'+(20+(j+1)*RISE)}
 function setSlope(v){SL=v;RISE=Math.round(v*10);NT=(v===2)?3:4;PLATE=NT*RISE}
 var COL=['#f8e6c6','#f2c987','#e9a645','#d08020'],LAB='#14202e';
@@ -1090,7 +1116,7 @@ function draw(){
       ctx.restore()}}
     ctx.strokeStyle='#0c1f16';ctx.lineWidth=2.5;ctx.beginPath();var e2=3;edgeSeg(xs,ys,xs+wx,ys,xs+wx/2,ys-e2);edgeSeg(xs,ys+wy,xs+wx,ys+wy,xs+wx/2,ys+wy+e2);edgeSeg(xs,ys,xs,ys+wy,xs-e2,ys+wy/2);edgeSeg(xs+wx,ys,xs+wx,ys+wy,xs+wx+e2,ys+wy/2);ctx.stroke()})});
   if(UL&&UL.img&&UL.show&&UL.img.complete&&UL.img.naturalWidth){ctx.save();ctx.globalAlpha=UL.a;ctx.drawImage(UL.img,ox+UL.x*s,oy+UL.y*s,UL.w*s,UL.w*UL.img.naturalHeight/UL.img.naturalWidth*s);ctx.restore()}
-  if(rsegs.length){ctx.save();crvClipLines();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rsegs.forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
+  if(rsegs.length){ctx.save();crvClipLines();ctx.strokeStyle='#d11fa0';ctx.lineWidth=3;ctx.setLineDash([]);ctx.lineCap='round';ctx.beginPath();rStraight(rsegs).forEach(function(q){if(q[2])ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()}
   drawEdges();
   // vpusti
   ctx.strokeStyle='#1f4fd8';ctx.fillStyle='#1f4fd8';ctx.lineWidth=2.5;
