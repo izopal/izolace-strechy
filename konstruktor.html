@@ -246,7 +246,9 @@ html.dopen body{background:transparent}
 #hello,#hello *{color:#06210f!important;text-shadow:none!important}
 /* карта: на весь екран, мінімум блоків: пошук і панель внизу плавають над картою */
 #mp{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;display:block;padding:0;background:#e3ebe1}html.mpo{background:#e3ebe1!important;background-image:none!important}#mp[hidden]{display:none}
+#hud>span:not(.w){display:none!important}
 #mp .mcw{position:absolute;inset:0}
+#mp::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;z-index:5;pointer-events:none;background:linear-gradient(to bottom,rgba(227,235,225,0),rgba(227,235,225,.92) 70%,#e3ebe1)}
 #mp .mh{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;padding:0;gap:8px}
 #mp{--gl:rgba(255,255,255,.14);--gi:#16251b;--gb:1px solid rgba(255,255,255,.55);--gf:blur(4px) saturate(1.5)}
 #mp .mh input,#mp #mqb,#mp #mx{height:42px;border:0;outline:0;border-radius:21px;background:var(--gl);color:var(--gi);border:var(--gb)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:0 1px 8px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
