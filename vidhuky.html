@@ -149,6 +149,11 @@ a.c.m{border-color:var(--blu)}
 .pen .fe path{vector-effect:non-scaling-stroke}
 .pen .ed{display:none}.pen.on .ed{display:inline}.pen.on .id{display:none}
 .pen.on{color:var(--acc)}
+.pen svg path{transform-box:fill-box;transform-origin:center;transition:opacity .2s ease,transform .26s cubic-bezier(.3,1.3,.5,1);stroke-width:2.2}
+.pen .px{opacity:1}.pen .pk{opacity:0;transform:rotate(-90deg) scale(.5)}
+.pen.on .px{opacity:0;transform:rotate(90deg) scale(.5)}.pen.on .pk{opacity:1;transform:none}
+.pen:active{opacity:.7}
+
 .pen.on .pn{animation:pw 1.1s ease-in-out infinite;transform-origin:8% 92%}
 .pen.on .ln{opacity:1;animation:pl 1.1s ease-in-out infinite}
 @keyframes pw{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(2px,2px) rotate(-5deg)}40%{transform:translate(4px,0) rotate(3deg)}60%{transform:translate(6px,2px) rotate(-5deg)}80%{transform:translate(8px,0) rotate(3deg)}100%{transform:translate(0,0) rotate(0)}}
@@ -272,7 +277,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
     <div class="rw" id="tpt"><button class="g2 s" type="button" data-t="job">Вакансія</button><button class="g2" type="button" data-t="tender">Тендер</button><button class="g2" type="button" data-t="order">Замовлення</button></div>
     <div class="dots" id="tpdots" style="margin:12px 0 8px"><i class="on"></i><i></i><span>1 / 2</span></div>
     <div class="sw" id="tpsw">
-      <div class="box" id="tpb1"><div class="bh"><b>SMS</b><button class="pen" type="button" data-pen="tp-sms" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="id"><path d="M5 15h12v4.5a1.5 1.5 0 0 1-1.500 1.500h-9A1.5 1.5 0 0 1 5 19.500z"/><path d="M8 15v-2h6v2"/><g transform="translate(9.800 -0.200) scale(.6)" class="fe"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g></g><g class="ed"><g class="pn"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g><path class="ln" d="M2 22.5h9"/></g></svg></button></div>
+      <div class="box" id="tpb1"><div class="bh"><b>SMS</b><button class="pen" type="button" data-pen="tp-sms" aria-label="Очистити"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6.500 6.500l11 11M17.500 6.500l-11 11"/><path class="pk" d="M5 12.500l4.500 4.500L19 7.500"/></svg></button></div>
         <textarea id="tp-sms" readonly></textarea></div>
       <div class="box" id="tpb2"><div class="bh"><b>Лист</b></div>
         <label for="tp-subj">Тема</label><textarea id="tp-subj" readonly></textarea>
@@ -668,13 +673,16 @@ var TT='job';
 function tpFill(){var t=tpl(TT);$('tp-sms').value=t.sms;$('tp-subj').value=t.subj;$('tp-body').value=t.body;['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))})}
 function tpSave(){TPL[TT]=TPL[TT]||{};TPL[TT].sms=$('tp-sms').value;TPL[TT].subj=$('tp-subj').value;TPL[TT].body=$('tp-body').value;try{localStorage.setItem('ohl_tpl',JSON.stringify(TPL))}catch(e){}}
 ['tp-sms','tp-subj','tp-body'].forEach(function(i){$(i).addEventListener('input',tpSave)});
-var PENH='<button class="pen" type="button" data-pen="%s" aria-label="Редагувати"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="id"><path d="M5 15h12v4.5a1.5 1.5 0 0 1-1.500 1.500h-9A1.5 1.5 0 0 1 5 19.500z"/><path d="M8 15v-2h6v2"/><g transform="translate(9.800 -0.200) scale(.6)" class="fe"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g></g><g class="ed"><g class="pn"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></g><path class="ln" d="M2 22.5h9"/></g></svg></button>';
+var PENH='<button class="pen" type="button" data-pen="%s" aria-label="Очистити"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6.500 6.500l11 11M17.500 6.500l-11 11"/><path class="pk" d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>';
 var LOCKS=['tp-sms','tp-subj','tp-body','f-name','f-prof','f-ico','f-tel','f-mail','f-web','f-cid'];
 function tgrow(el){if(el.tagName!=='TEXTAREA')return;el.style.height='auto';if(el.offsetParent!==null)el.style.height=(el.scrollHeight+2)+'px'}
-function lockEl(id,on){var el=$(id),b=document.querySelector('[data-pen="'+id+'"]');el.readOnly=!on;if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Редагувати')}if(on){try{el.focus({preventScroll:true})}catch(e){}}else{try{el.blur()}catch(e){}}tgrow(el)}
-LOCKS.forEach(function(id){var el=$(id);el.readOnly=true;
+function lockEl(id,on){var el=$(id),b=document.querySelector('[data-pen="'+id+'"]');el.readOnly=false;if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Очистити')}if(on){try{el.focus({preventScroll:true})}catch(e){}}else{try{el.blur()}catch(e){}}tgrow(el)}
+LOCKS.forEach(function(id){var el=$(id);el.readOnly=false;
   if(!document.querySelector('[data-pen="'+id+'"]')){var lb=document.querySelector('label[for="'+id+'"]');if(lb){lb.classList.add('lp');var sp=document.createElement('span');sp.textContent=lb.textContent;lb.textContent='';lb.appendChild(sp);var tmp=document.createElement('div');tmp.innerHTML=PENH.replace('%s',id);lb.appendChild(tmp.firstChild)}}});
-Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-pen');lockEl(id,!b.classList.contains('on'))})});
+Array.prototype.forEach.call(document.querySelectorAll('.pen'),function(b){var id=b.getAttribute('data-pen'),el=$(id),armed=0,mark=function(on){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Готово':'Очистити')};
+  el.addEventListener('focus',function(){mark(true)});el.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==el)mark(false)},60)});
+  b.addEventListener('pointerdown',function(e){armed=b.classList.contains('on');if(armed)e.preventDefault()});
+  b.addEventListener('click',function(){var on=armed||b.classList.contains('on');armed=0;if(on){try{el.blur()}catch(x){}mark(false)}else{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));tgrow(el);try{el.focus({preventScroll:true})}catch(x){}}})});
 function lockAll(){LOCKS.forEach(function(id){if(!$(id).readOnly)lockEl(id,false)})}
 ['tp-sms','tp-subj','tp-body'].forEach(function(i){$(i).addEventListener('input',function(){tgrow($(i))})});
 $('tpsw').addEventListener('scroll',function(){var o=$('tpsw'),w=o.firstElementChild.offsetWidth+12,i=o.scrollLeft+o.clientWidth>=o.scrollWidth-4?1:Math.round(o.scrollLeft/w);$('tpdots').innerHTML='<i'+(i===0?' class="on"':'')+'></i><i'+(i===1?' class="on"':'')+'></i><span>'+(i+1)+' / 2</span>'},{passive:true});
