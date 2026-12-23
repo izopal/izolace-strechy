@@ -34,22 +34,22 @@
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* єдиний хрестик закриття в усьому застосунку: коло 40 px, ледь помітна заливка, без рамки, один значок */
-html body #ov .btn.ix.ixx,html body #gx,html body #mx,html body #rx,html body #lbx{
+html body #ov .btn.ix.ixx,html body #gx,html body #mx{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;
   width:40px;height:40px;min-width:40px;min-height:40px;padding:0;margin:0;border:0;border-radius:50%;
   background:rgba(255,255,255,.12);color:#eef3fa;font-size:0!important;line-height:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:background .15s}
-html body #ov .btn.ix.ixx:active,html body #gx:active,html body #mx:active,html body #rx:active,html body #lbx:active{background:rgba(255,255,255,.22)}
-html body #ov .btn.ix.ixx::after,html body #gx::after,html body #mx::after,html body #rx::after,html body #lbx::after{
+html body #ov .btn.ix.ixx:active,html body #gx:active,html body #mx:active{background:rgba(255,255,255,.22)}
+html body #ov .btn.ix.ixx::after,html body #gx::after,html body #mx::after{
   content:"";width:16px;height:16px;background:currentColor;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
-html body #ov .btn.ix.ixx>*,html body #gx>*,html body #mx>*,html body #rx>*{display:none}
+html body #ov .btn.ix.ixx>*,html body #gx>*,html body #mx>*{display:none}
 /* на світлій карті заливка скляна, але форма й значок ті самі */
 html body #mp #mx{background:var(--gl,rgba(255,255,255,.14));color:#1d2b22}
 /* лайтбокс на фотографіях: темна підкладка для читабельності */
-html body #lbx{background:rgba(0,0,0,.45);color:#fff}
+html body #lbx{position:absolute;top:env(safe-area-inset-top,0px);right:0;width:46px;height:46px;padding:0;display:grid;place-items:center;font:400 30px/1 var(--body);background:rgba(0,0,0,.45);color:#fff;border:0;border-left:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);border-radius:0 0 0 20px}
 
 /* кнопка «зберегти» ліворуч від хрестика, щоб не лежала під ним */
 html body #ov .btn.ix.ixok{right:60px!important;top:12px}
