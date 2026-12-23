@@ -248,7 +248,7 @@ html.dopen body{background:transparent}
 #mp{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100lvh;display:block;padding:0;background:#e3ebe1}#mp[hidden]{display:none}
 #mp .mcw{position:absolute;inset:0}
 #mp .mh{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;padding:0;gap:8px}
-#mp{--gl:rgba(255,255,255,.34);--gi:#16251b;--gb:1px solid rgba(255,255,255,.6);--gf:blur(9px) saturate(1.7)}
+#mp{--gl:rgba(255,255,255,.14);--gi:#16251b;--gb:1px solid rgba(255,255,255,.55);--gf:blur(4px) saturate(1.5)}
 #mp .mh input,#mp #mqb,#mp #mx{height:42px;border:0;outline:0;border-radius:21px;background:var(--gl);color:var(--gi);border:var(--gb)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:0 1px 8px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}
 #mp .mh input{flex:0 0 0;width:0;min-width:0;padding:0;opacity:0;transition:flex-grow .32s cubic-bezier(.3,.8,.3,1),opacity .2s,padding .32s;font-size:16px}
 #mp .mh.open input{flex:1 1 0;padding:0 16px;opacity:1}
@@ -452,7 +452,7 @@ function t(k){return T[lang][k]}
 var TOOLS=[['brush','pencil'],['rect','rect'],['curve','curve'],['sides','sides'],['erase','eraser'],['drain','drain'],['pan','move']];
 var tdock=$('tools'),adock=$('acts'),drumT,drumA;
 function mkItem(id,ic_,key,onclick){var b=document.createElement('button');b.className='tb';b.type='button';b.id=id;b.innerHTML=ic(ic_)+'<span data-i="'+key+'"></span>';if(onclick)b.onclick=onclick;return b}
-var ACTS=[['undo','undo'],['auto','auto'],['map','pin'],['game','game'],['walk','walk'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
+var ACTS=[['undo','undo'],['auto','auto'],['map','pin'],['game','game'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
 /* bubnový volič: položky leží na válci, tažením nahoru a dolů se otáčí, po puštění zapadne na nejbližší položku */
 
 P.grid='<circle cx="6" cy="6" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="12" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/>';
@@ -2263,11 +2263,12 @@ function mpAnim(toZ,toRot,px,py,dur){mpStop();var z0=MP.z,r0=MP.rot,t0=performan
     function st(t){var dt=Math.min(40,t-t0);t0=t;var c=Math.cos(MP.rot),s2=Math.sin(MP.rot),dx=vxs*dt,dy=vys*dt;MP.vx-=(dx*c+dy*s2)/MP.sc;MP.vy-=(-dx*s2+dy*c)/MP.sc;var f=Math.pow(.94,dt/16);vxs*=f;vys*=f;mpDraw();
       if(Math.hypot(vxs,vys)>.03)mpAF=requestAnimationFrame(st);else{mpAF=0;mpMore()}}
     mpAF=requestAnimationFrame(st)}
-  function up(e){if(!ps[e.pointerId])return;var tap=g&&!g.pinch&&g.n===1&&g.mv<=8&&Date.now()-g.t<600,fl=null;
+  function up(e){if(!ps[e.pointerId])return;var tap=g&&!g.pinch&&g.n===1&&g.mv<=8&&Date.now()-g.t<450,lp=g&&!g.pinch&&g.n===1&&g.mv<=8&&Date.now()-g.t>=450&&Date.now()-g.t<2500,fl=null;
     if(g&&!g.pinch&&g.n===1&&g.mv>8&&hist.length>1){var h0=hist[0],h1=hist[hist.length-1],dt=h1.t-h0.t;if(dt>0&&dt<200&&e.timeStamp-h1.t<80){var vx0=(h1.x-h0.x)/dt,vy0=(h1.y-h0.y)/dt;if(Math.hypot(vx0,vy0)>.25)fl=[vx0,vy0]}}
     delete ps[e.pointerId];
     if(tap){var now=Date.now(),r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
       if(lastTap&&now-lastTap.t<320&&Math.hypot(X-lastTap.x,Y-lastTap.y)<30){lastTap=null;mpAnim(Math.min(6,MP.z*2),MP.rot,X,Y,260)}else{lastTap={t:now,x:X,y:Y};mpPick(e.clientX,e.clientY)}}
+    else if(lp){delete ps[e.pointerId];try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}mpPick(e.clientX,e.clientY,true)}
     else if(!pts().length){if(fl)inertia(fl[0],fl[1]);else{clearTimeout(mt);mt=setTimeout(mpMore,450)}}
     if(!pts().length)g=null;else if(g){g.mv=99}}
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -2728,9 +2729,11 @@ function gMDraw(c,W,H,hx,hy,hs,pt){var kid=GM.kid,t=G.t,top=kid?44:64,i,cur=GPHS
 $('gkid').onclick=function(){gKid(!GM.kid)};$('gvo').onclick=function(){GM.voice=!GM.voice;gLset('izo_voice',GM.voice?'1':'0');gKLab();if(GM.voice)gSpeak(lang==='ua'?'Привіт!':'Ahoj!');else{try{speechSynthesis.cancel()}catch(e){}}};$('gmain').onclick=gMainTap;$('gsok').onclick=gSafeOk;
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G.on&&GS.on)gsOff()});
 
-function mpPick(cx0,cy0){var cv=$('mc'),r=cv.getBoundingClientRect(),w=mpW(cx0-r.left,cy0-r.top),x=w[0],y=w[1],hit=-1,bd=1e9;
+function mpPick(cx0,cy0,add){var cv=$('mc'),r=cv.getBoundingClientRect(),w=mpW(cx0-r.left,cy0-r.top),x=w[0],y=w[1],hit=-1,bd=1e9;
   MP.b.forEach(function(B,i){if(pip(B.p,x,y)||(B.hv>0&&pip(B.p.map(function(q){var f=300/(300-B.hv);return [MP.vx+(q[0]-MP.vx)*f,MP.vy+(q[1]-MP.vy)*f]}),x,y))){var a=Math.abs(mpArea(B.p));if(a<bd){bd=a;hit=i}}});
   if(hit<0)return;var HB=MP.b[hit];
+  if(add&&!MP.multi){MP.multi=true;MP.multiAuto=1;$('mmulti').classList.add('on');if(!MP.ms.length&&MP.sel>=0&&MP.b[MP.sel])MP.ms=[MP.b[MP.sel].id]}
+  else if(!add&&MP.multi&&MP.multiAuto){MP.multi=false;MP.multiAuto=0;$('mmulti').classList.remove('on')}
   if(MP.multi){var q=MP.ms.indexOf(HB.id);if(q>=0)MP.ms.splice(q,1);else MP.ms.push(HB.id);var L=mpSelList();MP.sel=L.length?MP.b.indexOf(L[L.length-1]):-1;$('mtake').disabled=!L.length;mpSelSt()}
   else{MP.ms=[HB.id];MP.sel=hit;$('mtake').disabled=false;mpSt(mpInfo(HB))}
   mpDraw()}
@@ -2760,8 +2763,8 @@ $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key=
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
   navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
 $('mx').onclick=function(){$('mp').hidden=true};
-try{var _mpf=function(){['mp','gp'].forEach(function(id){var e=$(id);if(!e)return;e.style.height='';if(e.hidden||getComputedStyle(e).position!=='fixed')return;var sh=Math.max(screen.width||0,screen.height||0),ih=window.innerHeight;if(ih>window.innerWidth&&sh>ih&&sh-ih<140)e.style.height=sh+'px'})};window.addEventListener('resize',_mpf);window.addEventListener('orientationchange',function(){setTimeout(_mpf,300)});var _mpo=function(){document.documentElement.classList.toggle('mpo',!$('mp').hidden);_mpf()};try{new MutationObserver(_mpo).observe($('gp'),{attributes:true,attributeFilter:['hidden','class']})}catch(e){}new MutationObserver(_mpo).observe($('mp'),{attributes:true,attributeFilter:['hidden']});_mpo();var _sr=function(){if(window.scrollY||window.pageYOffset)window.scrollTo(0,0)};window.addEventListener('scroll',_sr,{passive:true});if(window.visualViewport)visualViewport.addEventListener('scroll',_sr)}catch(e){}
-$('mmulti').onclick=function(){MP.multi=!MP.multi;this.classList.toggle('on',MP.multi);if(MP.multi){if(!MP.ms.length&&MP.sel>=0&&MP.b[MP.sel])MP.ms=[MP.b[MP.sel].id];mpSelSt()}else{var L=mpSelList();if(L.length>1)mpSelSt();else if(MP.sel>=0&&MP.b[MP.sel])mpSt(mpInfo(MP.b[MP.sel]))}mpDraw()};
+try{var _mpf=function(){['mp','gp'].forEach(function(id){var e=$(id);if(!e)return;e.style.height='';if(e.hidden||getComputedStyle(e).position!=='fixed')return;var sh=Math.max(screen.width||0,screen.height||0),ih=window.innerHeight;if(ih>window.innerWidth&&sh>ih&&sh-ih<140)e.style.height=sh+'px'})};window.addEventListener('resize',_mpf);window.addEventListener('orientationchange',function(){setTimeout(_mpf,300)});var _mpo=function(){document.documentElement.classList.toggle('mpo',!$('mp').hidden);_mpf()};try{new MutationObserver(_mpo).observe($('gp'),{attributes:true,attributeFilter:['hidden','class']})}catch(e){}new MutationObserver(_mpo).observe($('mp'),{attributes:true,attributeFilter:['hidden']});_mpo();try{new ResizeObserver(function(){if(!$('mp').hidden){mpReq();mpRegion()}}).observe($('mc'))}catch(e){}var _sr=function(){if(window.scrollY||window.pageYOffset)window.scrollTo(0,0)};window.addEventListener('scroll',_sr,{passive:true});if(window.visualViewport)visualViewport.addEventListener('scroll',_sr)}catch(e){}
+$('mmulti').onclick=function(){MP.multiAuto=0;MP.multi=!MP.multi;this.classList.toggle('on',MP.multi);if(MP.multi){if(!MP.ms.length&&MP.sel>=0&&MP.b[MP.sel])MP.ms=[MP.b[MP.sel].id];mpSelSt()}else{var L=mpSelList();if(L.length>1)mpSelSt();else if(MP.sel>=0&&MP.b[MP.sel])mpSt(mpInfo(MP.b[MP.sel]))}mpDraw()};
 $('mdone').onclick=function(){var B=MP.b[MP.sel];if(!B)return;var L=mpSelList();if(!L.length)L=[B];var on=!DONE[B.id];L.forEach(function(X){if(on)DONE[X.id]={a:mpStreet(X),t:Date.now()};else delete DONE[X.id]});doneSave();if(L.length>1)mpSelSt();else mpSt(mpInfo(B));mpDraw()};
 $('mtake').onclick=function(){if(MP.sel<0)return;var B=MP.b[MP.sel],L=mpSelList(),ok;if(L.length>1){var big=L.slice().sort(function(a,b){return Math.abs(mpArea(b.p))-Math.abs(mpArea(a.p))})[0];B=big;ok=importPoly(big.p,mpHoles(big,L),L.filter(function(o){return o!==big}).map(function(o){return {p:o.p,h:mpHoles(o,L)}}))}else ok=importPoly(B.p,mpHoles(B));if(ok){curAkce=mpStreet(B);curBid=B.id;curArea=roofCnt();$('mp').hidden=true}};
 $('a-map').onclick=function(){$('mp').hidden=false;try{mqLab();$('mh').classList.remove('open')}catch(e){}$('mq').placeholder=Lg('Adresa (např. Vršovická 1, Praha)','Адреса (напр. Vršovická 1, Praha)');$('mgo').textContent=Lg('Najít','Знайти');$('mtake').textContent=Lg('Vzít','Взяти');mpDraw();if(!MP.b.length)$('mgps').onclick()};
@@ -2831,7 +2834,7 @@ function walkEntry(){
   var perm=(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')?DeviceMotionEvent.requestPermission():'granted';
   if(!navigator.xr||!navigator.xr.isSessionSupported){stepWalk(perm);return}
   navigator.xr.isSessionSupported('immersive-ar').then(function(ok){if(ok)walkStart();else stepWalk(perm)}).catch(function(){stepWalk(perm)})}
-$('a-walk').onclick=walkEntry;
+var _aw=$('a-walk');if(_aw)_aw.onclick=walkEntry;
 $('R').onchange=function(){if(bbox()){pushUndo();autoDrains();touch()}};
 $('fl').oninput=function(){reportDirty=true};
 $('bs').oninput=function(){bsz=+this.value;$('bso').textContent=bsz+' m';dirty=true};

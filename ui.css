@@ -47,6 +47,6 @@ html body #ov .btn.ix.ixx::after,html body #gx::after,html body #mx::after,html 
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
 html body #ov .btn.ix.ixx>*,html body #gx>*,html body #mx>*,html body #rx>*{display:none}
 /* на світлій карті заливка скляна, але форма й значок ті самі */
-html body #mp #mx{background:rgba(255,255,255,.72);color:#1d2b22}
+html body #mp #mx{background:var(--gl,rgba(255,255,255,.14));color:#1d2b22}
 /* лайтбокс на фотографіях: темна підкладка для читабельності */
 html body #lbx{background:rgba(0,0,0,.45);color:#fff}
