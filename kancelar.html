@@ -2111,15 +2111,15 @@ async function buildInvoicePdf(o){
 /* --- Передача з конструктора (кількості без цін) --- */
 var ETN={1:'Етап 1 — основа: penetrace, перша верства',2:'Етап 2 — утеплення: EPS, клини, самоклейний пас',3:'Етап 3 — фінальна верства'};
 /* Етапи: тільки кількості й коди позицій (без цін). Ціни беруться з ціннику в сховищі. Позицію можна замінити кнопкою ⇄, вибір запам'ятовується в hoMap. */
-function autoRows(q,P){var A=q.area||0,H=P.vys||0,vert=H>=1,at=(P.vys!=null&&!(P.vys>0))?0:(P.atika||0),atq=vert?at*H:at,atm=vert?'m²':'bm',R=[],okQ=at,osbQ=at;
+function autoRows(q,P){var A=q.area||0,AT=q.atop||0,H=P.vys||0,vert=H>=1,at=(P.vys!=null&&!(P.vys>0))?0:(P.atika||0),atq=vert?at*H:at,atm=vert?'m²':'bm',R=[],okQ=at,osbQ=at;
   function add(e,slot,label,mj,qty,kod,nm){if(qty>0)R.push({e:e,slot:slot,label:label,mj:mj,qty:Math.round(qty*100)/100,kod:kod,nm:nm})}
   var E=P.eps||160,epsK=E>=200?'129':'128'; /* суцільний EPS: до 200 мм – № 128 (I верства), від 200 мм – № 129; № 138 (II верства) лише для підкладних плит */
   function pod(e){add(e,'h'+e+'p','Подача матеріалу на дах','hod',P.hp,'205')}
   function ukl(e){add(e,'h'+e+'u','Прибирання','hod',P.hu,'202');add(e,'h'+e+'s','Спуск залишків','hod',P.hs,'206')}
   pod(1);
-  add(1,'s1.prip','Příprava a úklid, площина','m²',A,'8');
-  add(1,'s1.pen','Penetrace, площина','m²',A,'2');
-  add(1,'s1.l1','Перша верства, площина','m²',A,'14');
+  add(1,'s1.prip','Příprava a úklid, площина','m²',A+AT,'8');
+  add(1,'s1.pen','Penetrace, площина','m²',A+AT,'2');
+  add(1,'s1.l1','Перша верства, площина','m²',A+AT,'14');
   add(1,'s1.penA','Penetrace, атика',atm,atq,'4');
   add(1,'s1.l1A','Перша верства, атика',atm,atq,vert?'30':'28');
   add(1,'s1.trub','Труби, перша верства','ks',P.trub,'85','opracování prostupu asfaltovým pásem (podkladní vrstva)');
@@ -2138,7 +2138,7 @@ function autoRows(q,P){var A=q.area||0,H=P.vys||0,vert=H>=1,at=(P.vys!=null&&!(P
   add(2,'s2.samA','Самоклейний пас, атика','bm',at,'22');
   ukl(2);
   pod(3);
-  add(3,'s3.f','SBS з посипом, площина','m²',A,'17','natavení modifikovaného pásu s posypem, finální vrstva – plocha');
+  add(3,'s3.f','SBS з посипом, площина','m²',A+AT,'17','natavení modifikovaného pásu s posypem, finální vrstva – plocha');
   add(3,'s3.fA','SBS з посипом, атика',atm,atq,vert?'31':'29',vert?'natavení modifikovaného pásu s posypem, finální vrstva – svislé plochy > 1 m':'natavení modifikovaného pásu s posypem, finální vrstva – atika');
   add(3,'s3.trub','Труби, фінальна верства','ks',P.trub,'83','opracování prostupu modifikovaným pásem s posypem (finální vrstva)');
   add(3,'s3.pas','Páska + tmelení на трубах','ks',P.trub,'81');

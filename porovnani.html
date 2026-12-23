@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://services.cuzk.cz https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex">
+<title>Порівняння кадастр і OSM</title>
+<style>
+:root{--bg:#0c2e1e;--fg:#e8f1ea;--mut:#9db8a5;--line:rgba(255,255,255,.14);--acc:#ffb84d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:0 0 6px}
+p{margin:6px 0;color:var(--mut)}
+button{font:600 16px system-ui;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:#143d29;color:var(--fg);touch-action:manipulation}
+button.go{background:var(--acc);color:#1b2a20;border:0}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#st{min-height:22px;color:var(--mut);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mut);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+h2{font-size:16px;margin:18px 0 4px}
+.big{font-size:28px;font-weight:700}
+label{color:var(--mut);font-size:14px}
+input{font:600 16px system-ui;width:90px;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<h1>Кадастр проти OSM</h1>
+<p>Тест не змінює додаток. Беру випадкові ділянки Праги, звіряю контур однієї й тієї самої будівлі з кадастру ČÚZK та з OpenStreetMap і рахую різницю площі та периметра. Дані нікуди не записуються.</p>
+<div class="row"><label>Пар будівель<br><input id="nt" type="number" value="1000" min="50" max="3000" inputmode="numeric"></label></div>
+<div class="row"><button class="go" id="go" type="button">Запустити</button><button id="stop" type="button" disabled>Зупинити</button><button id="cp" type="button" disabled>Скопіювати результат</button></div>
+<div class="bar"><i id="pb"></i></div>
+<div id="st">Готово до запуску.</div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var CAD='https://services.cuzk.cz/wfs/inspire-bu-wfs.asp',EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
+var R=6378137,BB={s:50.005,n:50.135,w:14.30,e:14.60},BOX=.0036,run=0,RES=null;
+function cadM(lat,lon){return [lon*Math.PI/180*R,Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*R]}
+function cadLL(x,y){return [(2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI,x/R*180/Math.PI]}
+function seed(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cadParse(tx){var d=new DOMParser().parseFromString(tx,'application/xml');if(d.getElementsByTagName('parsererror').length)throw 'xml';if(d.getElementsByTagNameNS('*','ExceptionReport').length)throw 'wfs';
+ var B=d.getElementsByTagNameNS('*','Building'),out=[],i,k,m;
+ for(i=0;i<B.length;i++){var pl=B[i].getElementsByTagNameNS('*','posList');
+  for(k=0;k<pl.length;k++){var lr=pl[k].parentNode,ex=lr&&lr.parentNode;if(!lr||lr.localName!=='LinearRing'||!ex||ex.localName!=='exterior')continue;
+   var v=pl[k].textContent.trim().split(/\s+/).map(Number),g=[],sw=v[0]>3e6&&v[1]<3e6;if(v.length<8)continue;
+   for(m=0;m+1<v.length;m+=2){var x=sw?v[m+1]:v[m],y=sw?v[m]:v[m+1];if(!isFinite(x)||!isFinite(y))break;g.push(cadLL(x,y))}
+   if(g.length>=4)out.push(g)}}
+ return out}
+function tmo(ms){var ac=new AbortController();setTimeout(function(){try{ac.abort()}catch(e){}},ms);return ac.signal}
+function getCad(b){var a=cadM(b.s,b.w),c=cadM(b.n,b.e),crs='http://www.opengis.net/def/crs/EPSG/0/3857',
+ u=CAD+'?service=WFS&version=2.0.0&request=GetFeature&typeNames=Building&srsName='+crs+'&BBOX='+[a[0],a[1],c[0],c[1]].map(Math.round).join(',')+','+crs;
+ return fetch(u,{signal:tmo(30000)}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.text()}).then(cadParse)}
+function getOsm(b){var q='[out:json][timeout:40][bbox:'+[b.s,b.w,b.n,b.e].join(',')+'];way["building"];out geom qt;',i=0;
+ function one(){if(i>=EP.length)return Promise.reject('overpass');var u=EP[i++];return fetch(u,{method:'POST',body:q,signal:tmo(45000)}).then(function(r){if(!r.ok)throw 'HTTP';return r.json()}).then(function(j){if(!j||!Array.isArray(j.elements))throw 'bad';return j.elements.filter(function(e){return e.geometry&&e.geometry.length>=4}).map(function(e){return e.geometry.map(function(n){return [n.lat,n.lon]})})}).catch(function(){return one()})}
+ return one()}
+function loc(P,la0){var kx=111320*Math.cos(la0*Math.PI/180),ky=111132;return P.map(function(q){return [q[1]*kx,q[0]*ky]})}
+function area(P){var s=0,i;for(i=0;i<P.length-1;i++)s+=P[i][0]*P[i+1][1]-P[i+1][0]*P[i][1];return Math.abs(s/2)}
+function per(P){var s=0,i;for(i=0;i<P.length-1;i++)s+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);return s}
+function cen(P){var a=0,b=0,n=P.length-1||1,i;for(i=0;i<n;i++){a+=P[i][0];b+=P[i][1]}return [a/n,b/n]}
+function pip(P,x,y){var c=false,i,j;for(i=0,j=P.length-1;i<P.length;j=i++){if((P[i][1]>y)!==(P[j][1]>y)&&x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c}return c}
+/* пари: центр однієї будівлі лежить усередині іншої; беремо лише однозначні (1 до 1) */
+function pairUp(C,O,la0){var Cl=C.map(function(g){return loc(g,la0)}),Ol=O.map(function(g){return loc(g,la0)}),cc=Cl.map(cen),oc=Ol.map(cen),mc=[],mo=[],i,j,pairs=[];
+ for(i=0;i<Cl.length;i++){mc[i]=[];for(j=0;j<Ol.length;j++)if(pip(Ol[j],cc[i][0],cc[i][1])||pip(Cl[i],oc[j][0],oc[j][1])){mc[i].push(j);(mo[j]=mo[j]||[]).push(i)}}
+ for(i=0;i<Cl.length;i++)if(mc[i].length===1&&mo[mc[i][0]].length===1)pairs.push({c:Cl[i],o:Ol[mc[i][0]]});
+ var amb=0;for(i=0;i<Cl.length;i++)if(mc[i].length>1)amb++;
+ return {pairs:pairs,cadOnly:mc.filter(function(m){return!m.length}).length,osmOnly:Ol.length-mo.filter(function(m){return m&&m.length}).length,amb:amb,nc:Cl.length,no:Ol.length}}
+function q(a,p){if(!a.length)return NaN;var s=a.slice().sort(function(x,y){return x-y}),k=(s.length-1)*p,f=Math.floor(k),c=Math.ceil(k);return s[f]+(s[c]-s[f])*(k-f)}
+function pct(v){return isFinite(v)?((v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+' %'):'—'}
+function share(a,t){return a.length?(a.filter(function(x){return Math.abs(x)<=t}).length/a.length*100).toFixed(0)+' %':'—'}
+function stat(rows,label){var da=rows.map(function(r){return r.oa/r.ca-1}),dp=rows.map(function(r){return r.op/r.cp-1});
+ return '<tr><td>'+label+'</td><td>'+rows.length+'</td><td>'+pct(q(da,.5))+'</td><td>'+share(da,.05)+'</td></tr>'}
+function show(){var P=RES.P,h='';if(!P.length){$('out').innerHTML='<p>Пар не знайдено.</p>';return}
+ var da=P.map(function(r){return r.oa/r.ca-1}),dp=P.map(function(r){return r.op/r.cp-1}),ab=da.map(Math.abs);
+ h+='<h2>Площа OSM відносно кадастру</h2><div class="big">'+pct(q(da,.5))+'</div><p>медіана; плюс означає, що OSM більше за кадастр</p>';
+ h+='<table><tr><th>Показник</th><th>Площа</th></tr><tr><td>Середнє</td><td>'+pct(da.reduce(function(a,b){return a+b},0)/da.length)+'</td></tr><tr><td>Нижня межа 10 %</td><td>'+pct(q(da,.1))+'</td></tr><tr><td>Верхня межа 90 %</td><td>'+pct(q(da,.9))+'</td></tr><tr><td>Типова розбіжність без знака</td><td>'+(q(ab,.5)*100).toFixed(1).replace('.',',')+' %</td></tr><tr><td>Розбіжність до 5 %</td><td>'+share(da,.05)+'</td></tr><tr><td>Розбіжність до 10 %</td><td>'+share(da,.10)+'</td></tr><tr><td>Розбіжність до 20 %</td><td>'+share(da,.20)+'</td></tr></table>';
+ h+='<h2>Периметр</h2><table><tr><td>Медіана OSM проти кадастру</td><td>'+pct(q(dp,.5))+'</td></tr><tr><td>Розбіжність до 5 %</td><td>'+share(dp,.05)+'</td></tr></table>';
+ h+='<h2>За розміром будівлі</h2><table><tr><th>Площа за кадастром</th><th>Пар</th><th>Медіана</th><th>До 5 %</th></tr>'+stat(P.filter(function(r){return r.ca<60}),'до 60 м²')+stat(P.filter(function(r){return r.ca>=60&&r.ca<150}),'60–150 м²')+stat(P.filter(function(r){return r.ca>=150&&r.ca<500}),'150–500 м²')+stat(P.filter(function(r){return r.ca>=500}),'від 500 м²')+'</table>';
+ h+='<h2>Збіг будівель</h2><table><tr><td>Будівель у кадастрі</td><td>'+RES.nc+'</td></tr><tr><td>Будівель в OSM</td><td>'+RES.no+'</td></tr><tr><td>Однозначних пар</td><td>'+P.length+'</td></tr><tr><td>Лише в кадастрі</td><td>'+RES.cadOnly+'</td></tr><tr><td>Лише в OSM</td><td>'+RES.osmOnly+'</td></tr><tr><td>Неоднозначних</td><td>'+RES.amb+'</td></tr></table>';
+ $('out').innerHTML=h}
+function summary(){var P=RES.P,da=P.map(function(r){return r.oa/r.ca-1});return JSON.stringify({pairs:P.length,medianAreaDiff:+q(da,.5).toFixed(4),p10:+q(da,.1).toFixed(4),p90:+q(da,.9).toFixed(4),within5:+(da.filter(function(x){return Math.abs(x)<=.05}).length/da.length).toFixed(3),within10:+(da.filter(function(x){return Math.abs(x)<=.1}).length/da.length).toFixed(3),cadOnly:RES.cadOnly,osmOnly:RES.osmOnly,amb:RES.amb,nc:RES.nc,no:RES.no,boxes:RES.boxes,fail:RES.fail})}
+async function main(){var N=Math.max(50,Math.min(3000,+$('nt').value||1000)),my=++run,rnd=seed(20261223);
+ RES={P:[],nc:0,no:0,cadOnly:0,osmOnly:0,amb:0,boxes:0,fail:0};$('go').disabled=true;$('stop').disabled=false;$('cp').disabled=true;$('out').innerHTML='';
+ var errCad=0;
+ while(RES.P.length<N&&RES.boxes<120&&run===my){
+  var s=BB.s+rnd()*(BB.n-BB.s-BOX),w=BB.w+rnd()*(BB.e-BB.w-BOX*1.6),b={s:s,n:s+BOX,w:w,e:w+BOX*1.6};RES.boxes++;
+  $('st').textContent='Ділянка '+RES.boxes+' · пар '+RES.P.length+' з '+N;$('pb').style.width=Math.min(100,RES.P.length/N*100)+'%';
+  try{var C=await getCad(b),O=await getOsm(b);if(run!==my)return;var r=pairUp(C,O,s+BOX/2);RES.nc+=r.nc;RES.no+=r.no;RES.cadOnly+=r.cadOnly;RES.osmOnly+=r.osmOnly;RES.amb+=r.amb;
+   r.pairs.forEach(function(p){var ca=area(p.c),oa=area(p.o);if(ca>=15&&oa>=15&&ca/oa<4&&oa/ca<4)RES.P.push({ca:ca,oa:oa,cp:per(p.c),op:per(p.o)})});
+  }catch(e){RES.fail++;if(String(e).indexOf('wfs')<0&&String(e).indexOf('overpass')<0)errCad++;
+   if(RES.fail>=6&&!RES.P.length){$('st').textContent='Не вдалося отримати дані ('+e+'). Якщо це TypeError або Failed to fetch, служба кадастру не дозволяє запити з браузера (CORS).';break}}
+  if(RES.P.length)show();await new Promise(function(r){setTimeout(r,250)})}
+ if(run===my){$('go').disabled=false;$('stop').disabled=true;if(RES.P.length){$('cp').disabled=false;$('pb').style.width='100%';$('st').textContent='Готово: '+RES.P.length+' пар, ділянок '+RES.boxes+', збоїв '+RES.fail+'.';show()}}}
+$('go').onclick=function(){main()};
+$('stop').onclick=function(){run++;$('go').disabled=false;$('stop').disabled=true;if(RES&&RES.P.length){$('cp').disabled=false;show()}$('st').textContent='Зупинено.'};
+$('cp').onclick=function(){var t=summary();try{navigator.clipboard.writeText(t).then(function(){$('st').textContent='Скопійовано. Вставте в чат.'},function(){$('st').textContent=t})}catch(e){$('st').textContent=t}};
+})();
+</script>
+</body>
+</html>
