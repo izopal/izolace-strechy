@@ -37,7 +37,7 @@
 html body #ov .btn.ix.ixx,html body #gx,html body #mx,html body #rx,html body #lbx{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;
   width:40px;height:40px;min-width:40px;min-height:40px;padding:0;margin:0;border:0;border-radius:50%;
-  background:rgba(255,255,255,.12);color:#eef3fa;font-size:0;line-height:0;box-shadow:none;
+  background:rgba(255,255,255,.12);color:#eef3fa;font-size:0!important;line-height:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:background .15s}
 html body #ov .btn.ix.ixx:active,html body #gx:active,html body #mx:active,html body #rx:active,html body #lbx:active{background:rgba(255,255,255,.22)}
