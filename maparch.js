@@ -4,7 +4,7 @@
    Лише локально на пристрої, нічого не публікується. Усе в try/catch: якщо IndexedDB немає, карта працює як раніше. */
 (function(){
 if(window.MA)return;
-var TLA=.012,TLO=.018,EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'],
+var TLA=.012,TLO=.018,EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'],
  Q={b:"way['building'];",r:"way['highway']['highway'!~'platform|steps'];node['highway'~'crossing|traffic_signals'];",g:"way['leisure'~'park|garden|pitch|playground'];way['landuse'~'grass|forest|recreation_ground|meadow|village_green|cemetery'];way['natural'~'wood|grassland|scrub'];"},
  TK=['building','height','building:levels','addr:street','addr:housenumber','addr:conscriptionnumber','addr:place','addr:city','name','highway','leisure','landuse','natural'],
  CAP=3e8,PRAGUE=[50.0755,14.4378],DB=null,OP=null,MA={ok:!!window.indexedDB,run:0,st:{done:0,total:0,bytes:0,on:0},ls:[]};
@@ -23,11 +23,11 @@ function compact(j){var el=j.elements||[],N=new Map(),out=[],i,k,e,g,n,t,o,x,r=f
 /* Запит до Overpass: основний сервер до 60 с, запасний стартує через 8 с або після відмови основного; перша валідна відповідь виграє. */
 function net(q){function one(u,ac){var tm=setTimeout(function(){try{ac.abort()}catch(e){}},60000);
   return fetch(u,{method:'POST',body:q,signal:ac.signal}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.text()}).then(function(tx){clearTimeout(tm);var j;try{j=JSON.parse(tx)}catch(e){throw 'not json'}if(!j||!Array.isArray(j.elements)||(j.remark&&!j.elements.length))throw 'bad';return j},function(e){clearTimeout(tm);throw e})}
- return new Promise(function(res,rej){var done=0,fails=0,st2=0,t2=0,a0=new AbortController(),a1=new AbortController();
-  function ok(j){if(done)return;done=1;clearTimeout(t2);try{a0.abort()}catch(e){}try{a1.abort()}catch(e){}res(j)}
-  function bad(e){if(done)return;fails++;if(fails===1&&!st2)s2();else if(fails>=2){done=1;clearTimeout(t2);rej(e)}}
-  function s2(){if(st2||done)return;st2=1;clearTimeout(t2);one(EP[1],a1).then(ok,bad)}
-  one(EP[0],a0).then(ok,bad);t2=setTimeout(s2,8000)})}
+ return new Promise(function(res,rej){var done=0,fails=0,nx=0,n=EP.length,acs=[],ts=[];
+  function ok(j){if(done)return;done=1;ts.forEach(clearTimeout);acs.forEach(function(a){try{a.abort()}catch(e){}});res(j)}
+  function bad(e){if(done)return;fails++;if(fails>=n){done=1;ts.forEach(clearTimeout);rej(e)}else go()}
+  function go(){if(done||nx>=n)return;var ac=new AbortController();acs.push(ac);one(EP[nx++],ac).then(ok,bad)}
+  go();for(var k=1;k<n;k++)ts.push(setTimeout(go,k*3000))})}
 function layerOf(x){var t=x.tags||{};if(t.building)return 'b';if(t.highway)return 'r';return 'g'}
 function fetchAll(i,j){var s=i*TLA,n=s+TLA,w=j*TLO,e=w+TLO,bb=[s,w,n,e].map(function(x){return x.toFixed(5)}).join(',');
  return net('[out:json][timeout:60][bbox:'+bb+'];('+Q.b+Q.r+Q.g+');out geom qt;').then(function(j0){var c=compact(j0),o={b:[],r:[],g:[]};
