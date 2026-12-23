@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<script src="perf.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izolace">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});(function(){var st=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);window.__APP=!!st;if(st)addEventListener("DOMContentLoaded",function(){document.querySelectorAll('a[href="./"],a[href="./#kliny"]').forEach(function(a){a.setAttribute("href","app.html")})})})()</script>
+<meta name="theme-color" content="#12263f">
+<title>Izolace střechy</title>
+<meta name="description" content="Mykhailo Sakal, OSVČ, Praha 10. Kontaktní stránka.">
+<link rel="canonical" href="https://izopal.github.io/izolace-strechy/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Izolace střechy">
+<meta property="og:title" content="Izolace střechy — ploché střechy Praha">
+<meta property="og:description" content="Mykhailo Sakal, OSVČ, Praha 10. Kontaktní stránka.">
+<meta property="og:url" content="https://izopal.github.io/izolace-strechy/">
+<meta property="og:image" content="https://izopal.github.io/izolace-strechy/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="claude:search" content="Vizitkový web izolatéra plochých střech v Praze: asfaltové pásy, tepelná izolace, parozábrana, detaily a opravy. Obsahuje přehled prací, postup spolupráce a kontakt, česky a ukrajinsky. Podobné: web řemeslníka, firemní vizitka.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: tmavý pás s logem nahoře, pak světlé sekce; plochý, technický, bez kartové omáčky. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#14202e; --muted:#566478; --line:#d5dce6;
+  --navy:#254061; --navy-d:#1b3050; --on-navy:#eef3fa; --amber:#e8891c; --amber-d:#b86408;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1722; --surface:#172231; --fg:#e8eef6; --muted:#9aa9bd; --line:#2a3a50;
+  --navy:#16243a; --navy-d:#0d1a2c; --on-navy:#eef3fa; --amber:#f0a040; --amber-d:#f0a040; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1722; --surface:#172231; --fg:#e8eef6; --muted:#9aa9bd; --line:#2a3a50;
+  --navy:#16243a; --navy-d:#0d1a2c; --on-navy:#eef3fa; --amber:#f0a040; --amber-d:#f0a040; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+a{color:inherit}
+.top{background:var(--navy);color:var(--on-navy);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;justify-content:flex-end;gap:8px;padding-block:12px}
+.bar button{font:600 13px var(--body);letter-spacing:.06em;background:transparent;color:var(--on-navy);border:1px solid rgba(238,243,250,.35);padding:6px 12px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy-d)}
+.bar button:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;align-items:center;padding-block:28px 64px}
+.hero img{width:100%;max-width:300px;height:auto;display:block;filter:brightness(0) invert(1);opacity:.96}
+.eyebrow{font:600 14px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 14px}
+.hero h1{font-size:clamp(46px,8vw,92px);text-transform:uppercase}
+.hero p.lead{font-size:20px;max-width:34em;margin:18px 0 28px;color:#d4deec}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;font:600 17px var(--body);padding:13px 22px;text-decoration:none;border:2px solid var(--amber);background:var(--amber);color:#1b1206}
+.btn.ghost{background:transparent;color:var(--on-navy)}
+.facts{background:var(--navy-d);color:var(--on-navy)}
+.facts .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;padding-block:14px;font-size:15px}
+.facts b{font-family:var(--display);font-size:19px;letter-spacing:.04em;color:var(--amber);margin-right:8px;font-weight:700}
+section{padding-block:68px}
+section h2{font-size:clamp(34px,5vw,52px);text-transform:uppercase;margin-bottom:10px}
+.sub{color:var(--muted);max-width:40em;margin:0 0 36px}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--fg)}
+.svc>div{padding:22px 24px 26px 0;border-bottom:1px solid var(--line)}
+.svc h3{font-size:27px;margin-bottom:8px}
+.svc p{margin:0;color:var(--muted);font-size:16px}
+.svc ul{margin:10px 0 0;padding-left:18px;font-size:16px}
+.band{background:var(--surface);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:4px solid var(--amber);padding-top:14px}
+.steps li::before{content:counter(s);font:700 38px var(--display);color:var(--amber-d)}
+.steps h3{font-size:25px;margin:2px 0 6px}
+.steps p{margin:0;color:var(--muted);font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start}
+.price{background:var(--navy);color:var(--on-navy);padding:30px}
+.price h3{font-size:30px;margin-bottom:10px}
+.price p{margin:0 0 18px;color:#d4deec}
+.contact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px}
+.contact dt{font:600 14px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.contact dd{margin:0;font-size:21px;font-weight:500;overflow-wrap:anywhere}
+.copy{font:600 12px var(--body);margin-left:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:2px 9px;cursor:pointer}
+footer{background:var(--navy-d);color:#aebbd0;font-size:14px}
+footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+[lang-ua]{display:none}
+html.ua [lang-cz]{display:none} html.ua [lang-ua]{display:revert}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:26px;padding-block:8px 48px}.hero img{max-width:190px;margin-top:-34px}
+  .svc{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:34px}}
+@media (max-width:560px){.svc{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.svc>div{padding-right:0}section{padding-block:48px}}
+
+.steps.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.steps.s3{grid-template-columns:1fr}}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ph{margin:0;background:var(--navy-d);border:1px solid rgba(238,243,250,.22)}
+.phb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;aspect-ratio:4/3;overflow:hidden}
+.phb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.phb:hover img{transform:scale(1.04)}
+.phb:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.ph figcaption{padding:9px 12px 11px;font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--on-navy);border-top:2px solid var(--amber);line-height:1.25}
+#lb{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:50;background:rgba(8,14,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:78vh;object-fit:contain}
+#lbc{color:var(--on-navy);font:600 15px var(--display);letter-spacing:.1em;text-transform:uppercase;text-align:center}
+#lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;font:400 30px/1 var(--body);background:transparent;color:var(--on-navy);border:1px solid rgba(238,243,250,.4);cursor:pointer}
+@media (max-width:860px){.gal{grid-template-columns:1fr 1fr;gap:10px}}
+@media (max-width:420px){.ph figcaption{font-size:12px;padding:8px 9px 10px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:start}
+.grp{margin:0 0 26px}.grp h3{font-size:24px;border-bottom:2px solid var(--fg);padding-bottom:6px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row label{font-weight:500}.row small{display:block;color:var(--muted);font-size:14px}
+.row input{font:600 17px var(--body);width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-align:right}
+.row input:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.sum{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));background:var(--navy);color:var(--on-navy);padding:26px}
+.sum h3{font-size:26px;margin-bottom:12px}
+.sum .big{font:700 40px var(--display);color:var(--amber);line-height:1.05;font-variant-numeric:tabular-nums}
+.sum p{margin:10px 0 0;font-size:15px;color:#d4deec}
+.sum button{margin-top:16px;font:600 14px var(--body);background:transparent;color:var(--on-navy);border:1px solid rgba(238,243,250,.4);padding:7px 14px;cursor:pointer}
+@media (max-width:860px){.calc{grid-template-columns:1fr}.sum{position:static}}
+
+.top{position:relative;overflow:hidden;background-image:linear-gradient(rgba(238,243,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(238,243,250,.07) 1px,transparent 1px),linear-gradient(rgba(238,243,250,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(238,243,250,.035) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.top>*{position:relative;z-index:1}
+.top>.art{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:0;pointer-events:none;margin:0}
+.sk{position:absolute;background-size:contain;background-repeat:no-repeat;opacity:.34}
+.sk i{position:absolute;left:0;bottom:-20px;font:600 13px var(--display);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy);opacity:.9;white-space:nowrap}
+.dim{position:absolute;stroke:var(--on-navy);fill:none;stroke-width:1;opacity:.45}
+.dim text{fill:var(--on-navy);stroke:none;font:600 13px var(--display);letter-spacing:.1em}
+.title-block{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;border:1px solid rgba(238,243,250,.45);padding:5px 10px;font:600 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--on-navy);opacity:.75;line-height:1.4}
+@media (max-width:860px){.s1{width:300px;height:225px;right:-90px;top:140px}.s2{width:240px;height:180px;left:-70px;bottom:-30px}.s3,.s4{display:none}.dim{display:none}.title-block{display:none}}
+
+/* Každá sekce má vlastní výkres přes celou plochu */
+.bp{position:relative;overflow:hidden;background-color:var(--navy);color:var(--on-navy);isolation:isolate;
+ background-image:linear-gradient(rgba(238,243,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(238,243,250,.07) 1px,transparent 1px),linear-gradient(rgba(238,243,250,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(238,243,250,.035) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px}
+.bp::before,.top::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:-1;background-repeat:no-repeat;background-position:center;background-size:cover;opacity:.3;pointer-events:none}
+.bp.alt{background-color:var(--navy-d)}
+.k-hatch::before{opacity:.42!important;background-image:url(img/vzor01.png)}
+.k-pipes::before{opacity:.42!important;background-image:url(img/vzor02.png)}
+.k-base::before{opacity:.4!important;background-image:url(img/vzor03.png)}
+.k-drain::before{opacity:.4!important;background-image:url(img/vzor04.png)}
+.k-vent::before{opacity:.34!important;background-image:url(img/vzor05.png)}
+.cap{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:12px;z-index:0;font:600 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--on-navy);opacity:.6;pointer-events:none}
+section.bp .sub{color:#c3d0e2}
+section.bp h2{color:var(--on-navy)}
+.svc{border-top-color:var(--amber)}.svc>div{border-bottom-color:rgba(238,243,250,.22)}
+.svc p,.steps p,.contact dt{color:#c3d0e2}.svc ul{color:#c3d0e2}
+.steps li::before{color:var(--amber)}
+.row{border-bottom-color:rgba(238,243,250,.22)}.row small{color:#b4c3d8}
+.row input{background:rgba(13,26,44,.55);color:var(--on-navy);border-color:rgba(238,243,250,.35)}
+.grp h3{border-bottom-color:var(--amber)}
+.sum,.price{background:rgba(13,26,44,.82);border:1px solid rgba(238,243,250,.3)}
+.copy{background:transparent;color:var(--on-navy);border-color:rgba(238,243,250,.4)}
+.btn.ghost.dk{color:var(--on-navy);border-color:var(--on-navy)}
+body{background:var(--navy-d)}
+.top{isolation:isolate}
+.top::before{background-position:center 40%!important}
+@media (min-width:861px){.top::before,.bp::before{background-size:contain!important;background-position:right center!important}.top::before{opacity:.55!important}#kalkulator::before{background-position:right top!important}}
+.top::before{background-image:url(img/vzor06.png);opacity:.45}
+.top::before,.bp::before{background-size:contain!important;background-position:center!important}
+.bp::before{background-position:center top!important}
+@media (max-width:860px){.top::before{background-position:calc(100% + 170px) 40px!important;background-size:115%!important;opacity:.5!important}.bp::before{opacity:.4!important}}
+
+/* ===== Živé efekty (vypnuto při prefers-reduced-motion) ===== */
+.nav{position:fixed;left:0;right:0;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);background:rgba(13,26,44,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(238,243,250,.16);transform:translateY(-110%);transition:transform .35s ease}
+.nav.on{transform:none}
+.nav .wrap{display:flex;align-items:center;gap:6px 22px;padding-block:8px}
+.nav b{font:700 19px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy);margin-right:auto;white-space:nowrap}
+.nav a{font:600 14px var(--body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--on-navy);opacity:.72;padding:8px 2px;border-bottom:2px solid transparent;transition:opacity .2s,border-color .2s,color .2s;white-space:nowrap}
+.nav a:hover{opacity:1}
+.nav a[aria-current="true"]{opacity:1;color:var(--amber);border-bottom-color:var(--amber)}
+.nav i{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--amber);transform-origin:left;transform:scaleX(var(--p,0))}
+@media (max-width:640px){.nav b{display:none}.nav .wrap{justify-content:space-between;gap:4px}.nav a{font-size:13px;letter-spacing:.04em}}
+.cta-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:39;background:var(--amber);color:#1b1206;font:700 16px var(--body);text-decoration:none;padding:13px 20px;box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s}
+.cta-fab.on{opacity:1;transform:none;pointer-events:auto}
+.cta-fab:active{transform:scale(.96)}
+/* vstupní animace hrdiny */
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes scan{0%{transform:translateX(-30vw);opacity:0}8%{opacity:.9}55%{opacity:.9}70%,100%{transform:translateX(130vw);opacity:0}}
+.hero img,.eyebrow,.hero h1,.hero p.lead,.hero .cta{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.hero img{animation-delay:.05s}.eyebrow{animation-delay:.2s}.hero h1{animation-delay:.32s}.hero p.lead{animation-delay:.48s}.hero .cta{animation-delay:.62s}
+.top::after{content:"";position:absolute;top:0;bottom:0;left:0;width:2px;z-index:0;pointer-events:none;background:linear-gradient(transparent,var(--amber),transparent);box-shadow:0 0 22px 6px rgba(232,137,28,.35);animation:scan 11s ease-in-out 1.2s infinite}
+/* výkres „ožije“ ve viditelné sekci */
+.bp::before,.top::before{transition:opacity 1s ease,transform .25s linear;transform:translate3d(0,var(--py,0px),0) scale(1.04)}
+.bp.live::before{opacity:.66!important}
+.top.live::before{opacity:.8!important}
+/* reflektor za kurzorem */
+@media (hover:hover){.bp::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 300px at var(--mx,50%) var(--my,50%),rgba(232,137,28,.14),transparent 70%);opacity:0;transition:opacity .4s}.bp:hover::after{opacity:1}}
+/* odhalení při rolování */
+.js .rv{opacity:0;transform:translateY(26px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
+/* hover / tap zvýraznění */
+.svc>div,.steps li,.ph,.grp .row,.price{transition:background .25s,box-shadow .25s,transform .25s,border-color .25s}
+.svc>div{position:relative;padding-left:14px;margin-left:-14px}
+.svc>div::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.svc>div:hover,.svc>div:focus-within{background:rgba(238,243,250,.05)}
+.svc>div:hover::before{transform:scaleX(1)}
+.steps li:hover{transform:translateY(-4px)}
+.steps li:hover::before{text-shadow:0 0 18px rgba(232,137,28,.8)}
+.ph:hover,.ph:focus-within{transform:translateY(-5px);border-color:var(--amber);box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px var(--amber)}
+.ph figcaption{position:relative;overflow:hidden}
+.ph figcaption::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.ph:hover figcaption::after{transform:scaleX(1)}
+.row:focus-within{background:rgba(232,137,28,.08);box-shadow:inset 3px 0 0 var(--amber)}
+.btn{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,137,28,.35)}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.sum .big.bump{animation:bump .35s ease}
+.copy{min-height:36px;padding:8px 14px}.copy{transition:background .2s,color .2s}.copy:hover{background:var(--amber);color:#1b1206;border-color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.hero img,.eyebrow,.hero h1,.hero p.lead,.hero .cta{animation:none}.top::after{display:none}.js .rv,.js .rv.in{opacity:1;transform:none;transition:none}.bp::before,.top::before{transition:none;transform:none}.nav,.cta-fab{transition:none}.svc>div::before,.btn::after{transition:none}}
+
+/* ===== Animované logo: býk, rolující pás, plamen ===== */
+.logo{--lg:url("img/vzor07.png");position:relative;width:100%;max-width:300px;aspect-ratio:911/512;animation:up .8s cubic-bezier(.2,.7,.2,1) .05s both,wipe 1.6s cubic-bezier(.3,.6,.2,1) .15s both}
+.hero .logo{max-width:300px}
+@media (max-width:640px){.hero .logo{max-width:190px;margin-top:-34px}}
+.logo>div,.logo .mv>.lw,.logo .mv>.fw,.logo .hole,.logo .base,.logo .spin,.logo .fi{position:absolute;top:0;right:0;bottom:0;left:0;inset:0}
+.logo .lw{filter:drop-shadow(0 0 5px rgba(245,166,35,.35))}
+.logo .hole{-webkit-mask-image:radial-gradient(ellipse 6.4% 11.3% at 54.3% 85%,transparent 99%,#000 100%);mask-image:radial-gradient(ellipse 6.4% 11.3% at 54.3% 85%,transparent 99%,#000 100%)}
+.logo .base,.logo .spin{background:linear-gradient(180deg,#ffe3a0 0%,#f5a623 55%,#e8891c 100%);-webkit-mask:var(--lg) center/100% 100% no-repeat;mask:var(--lg) center/100% 100% no-repeat}
+.logo .base{clip-path:polygon(0 0,100% 0,100% 33%,72.5% 33%,72.5% 60%,79% 60%,79% 72%,100% 72%,100% 100%,37% 100%,37% 66.4%,16.5% 66.4%,16.5% 64.5%,9.7% 64.5%,9.7% 35%,0 35%)}
+.logo .spin{clip-path:ellipse(6.4% 11.3% at 54.3% 85%);transform-origin:54.3% 85%;animation:roll 6s linear infinite}
+.logo .fw{clip-path:polygon(72.5% 33%,101% 33%,101% 72%,79% 72%,79% 60%,72.5% 60%)}
+.logo .fi{background:linear-gradient(90deg,#ffe3a0 0%,#f5a623 45%,#ff5a1f 100%);-webkit-mask:var(--lg) center/100% 100% no-repeat;mask:var(--lg) center/100% 100% no-repeat;transform-origin:72% 52%;animation:flick 1.3s ease-in-out infinite alternate}
+.logo .gl{position:absolute;left:62%;top:26%;width:42%;height:52%;background:radial-gradient(closest-side,rgba(255,150,40,.5),rgba(255,110,20,.18) 60%,transparent);filter:blur(7px);animation:glow 1.1s ease-in-out infinite alternate;pointer-events:none}
+.logo .sp{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffc15a;box-shadow:0 0 8px 2px rgba(255,150,40,.9);opacity:0;animation:spark 2.6s ease-out infinite}
+@keyframes wipe{from{clip-path:inset(-25% 100% -25% -25%)}to{clip-path:inset(-25% -25% -25% -25%)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes flick{0%{transform:scale(1,1) skewY(0)}35%{transform:scale(1.035,.97) skewY(-1.6deg)}70%{transform:scale(.985,1.04) skewY(1.2deg)}100%{transform:scale(1.03,1.01) skewY(-.6deg)}}
+@keyframes glow{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}.logo .spin,.logo .fi,.logo .gl{animation:none}.logo .sp{display:none}}
+
+.vd{grid-column:span 2}.vd .phb{aspect-ratio:352/260;position:relative;cursor:pointer}
+.vd video{width:100%;height:100%;object-fit:cover;display:block}
+.vd .play{position:absolute;right:10px;bottom:10px;width:38px;height:38px;display:grid;place-items:center;background:rgba(13,26,44,.7);color:var(--amber);border:1px solid var(--amber);font-size:14px;padding-left:2px;transition:opacity .3s;pointer-events:none}
+.vd.on .play{opacity:.0}
+#lb video{max-width:100%;max-height:78vh}#lb video[hidden]{display:none}
+.logo .mv{transform-origin:22% 92%;animation:bull 3.4s ease-in-out infinite}
+@keyframes bull{0%,100%{transform:translate(0,0) rotate(0)}28%{transform:translate(1.4%,-2.2%) rotate(-1.8deg)}55%{transform:translate(.5%,-.8%) rotate(.7deg)}78%{transform:translate(1%,-1.4%) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.logo .mv{animation:none}}
+.wd{grid-column:span 2}.gal{align-items:start}
+.logo .hole3,.logo .lg{position:absolute;top:0;right:0;bottom:0;left:0;inset:0}
+.logo .hole3{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,47.2% 58.6%,70.3% 58.6%,70.3% 73.2%,47.2% 73.2%,47.2% 58.6%,0 0)}
+.logo .lg{background:linear-gradient(180deg,#ffe3a0 0%,#f5a623 55%,#e8891c 100%);-webkit-mask:var(--lg) center/100% 100% no-repeat;mask:var(--lg) center/100% 100% no-repeat;animation-duration:1.3s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.logo .lgA{clip-path:polygon(0 64.5%,16.5% 64.5%,16.5% 100%,0 100%);transform-origin:12% 64.5%;animation-name:stepA}
+.logo .lgB{clip-path:polygon(16.5% 66.4%,37% 66.4%,37% 100%,16.5% 100%);transform-origin:22% 66.4%;animation-name:stepB}
+.logo .lgF{clip-path:polygon(47.2% 58.6%,70.3% 58.6%,70.3% 73.2%,47.2% 73.2%);transform-origin:47.2% 58.6%;animation-name:stepF}
+.logo .lgT{clip-path:polygon(0 35%,9.7% 35%,9.7% 64.5%,0 64.5%);transform-origin:9.7% 64.5%;animation-name:stepT}
+@keyframes stepA{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes stepB{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+@keyframes stepF{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes stepT{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.logo .mv{animation:walk .65s ease-in-out infinite!important}
+@keyframes walk{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(.4%,-1.8%) rotate(-.7deg)}}
+@media (prefers-reduced-motion:reduce){.logo .lg,.logo .mv{animation:none!important}}
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.bp{position:relative;overflow:hidden}
+.bp.live::before{opacity:.46!important}
+.top.live::before{opacity:.62!important}
+.kvhod{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 10px));z-index:60;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:rgba(20,35,58,.92);color:#fff;border:1.5px solid #e8891c;font:700 14px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}.kvhod svg{width:18px;height:18px;fill:none;stroke:#e8891c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== úpravy: klidné logo, čitelnost, kalkulačka na mobilu, popisky realizací ===== */
+.logo,.logo *{animation:none!important}.logo .mv,.logo .lg,.logo .lgA,.logo .lgB,.logo .lgF,.logo .lgT,.logo .spin,.logo .fi,.logo .gl,.logo .fw,.logo .lw{animation:none!important}.logo .sp{display:none}
+.k-hatch::before,.k-pipes::before,.k-base::before,.k-drain::before,.k-vent::before{opacity:.16!important}
+.bp h2,.bp .sub,.bp .steps p,.bp .steps h3{text-shadow:0 1px 10px rgba(13,26,44,.95),0 0 2px rgba(13,26,44,.8)}
+.ph .meta{display:block;margin-top:5px;font:500 13px/1.35 var(--body);letter-spacing:0;text-transform:none;color:#d4deec}
+@media (max-width:860px){
+ .calc{padding-bottom:0}
+ .js .sum.rv{opacity:1!important;transform:none!important}
+ .sum{position:static;margin:16px 0 0;padding:16px;box-shadow:none;border-left:0;border-right:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;background:rgba(13,26,44,.96)}
+ .sum h3{font-size:14px;margin:0;grid-column:1;letter-spacing:.06em;text-transform:uppercase;color:#d4deec}
+ .sum .big{font-size:30px;grid-column:1}
+ .sum p{display:none}
+ .sum button{grid-column:2;grid-row:1/3;margin:0}
+}
+
+/* hlavní logo: vtlačené do pozadí */
+.hero .logo{filter:drop-shadow(-1px -1px 0 rgba(0,8,24,.75)) drop-shadow(1.5px 2px 1px rgba(150,190,240,.35))}
+.hero .logo .base,.hero .logo .spin,.hero .logo .fi,.hero .logo .lg{background:var(--navy)!important}
+.hero .logo .gl,.hero .logo .sp{display:none!important}
+.sum{border:0;border-radius:20px;background:linear-gradient(180deg,#0e1f37,#15294a);box-shadow:inset 2px 3px 7px rgba(0,6,20,.75),inset -1px -1px 2px rgba(255,255,255,.14),-1px -1px 1px rgba(255,255,255,.1),1px 2px 3px rgba(0,0,0,.4)}
+.sum h3{font-size:15px;letter-spacing:.09em;text-transform:uppercase;color:#8fb0dc;text-shadow:-1px -1px 0 rgba(255,255,255,.18),1px 1.5px 1px rgba(0,8,24,.8)}
+.sum .big{color:var(--amber);text-shadow:0 0 14px rgba(232,137,28,.35),1px 2px 2px rgba(0,8,24,.8)}
+.sum p{color:#7f9cc4}
+.sum .btn{border-radius:14px;margin-top:14px;min-height:44px}
+.sum button{border-radius:14px;border:0;color:#8fb0dc;background:linear-gradient(180deg,rgba(0,8,24,.3),rgba(0,8,24,.1));box-shadow:inset 1px 2px 4px rgba(0,6,20,.7),inset -1px -1px 1px rgba(255,255,255,.12);min-height:40px;padding:8px 18px}
+@media (max-width:860px){.sum{margin:16px 0 0;padding:18px 20px;border-radius:20px;box-shadow:inset 2px 3px 7px rgba(0,6,20,.75),inset -1px -1px 2px rgba(255,255,255,.14),-1px -1px 1px rgba(255,255,255,.1),1px 2px 3px rgba(0,0,0,.4)}.sum h3{font-size:13px}}
+@view-transition{navigation:auto}
+::view-transition{background:#0d1b2f}
+::view-transition-old(root){animation:vtO .3s cubic-bezier(.4,0,.8,.4) both}
+::view-transition-new(root){animation:vtN .46s cubic-bezier(.2,.8,.2,1) .05s both}
+@keyframes vtO{to{opacity:0;filter:blur(18px) brightness(.7);transform:scale(1.08)}}
+@keyframes vtN{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav" aria-label="Navigace"><div class="wrap"><b>Izolace střechy</b><a href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span></a></div><i id="prog"></i></nav>
+<a class="cta-fab" id="fab" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span></a>
+
+<header class="top">
+ <div class="art" aria-hidden="true">
+  <svg class="dim" style="left:38%;top:34px" width="230" height="30" viewBox="0 0 230 30"><path d="M0 8v14M230 8v14M0 15h230M0 15l9-4M0 15l9 4M230 15l-9-4M230 15l-9 4"/></svg>
+  <svg class="dim" style="right:30px;top:420px" width="30" height="170" viewBox="0 0 30 170"><path d="M8 0h14M8 170h14M15 0v170M15 0l-4 9M15 0l4 9M15 170l-4-9M15 170l4-9"/></svg>
+  <svg class="dim" style="left:26px;top:60px" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" stroke-dasharray="6 4"/><path d="M60 8v104M8 60h104" stroke-dasharray="14 4 2 4"/></svg>
+  
+ </div>
+ <div class="wrap">
+  <div class="bar" role="group" aria-label="Jazyk / Мова">
+   <button id="bcz" aria-pressed="true">CZ</button><button id="bua" aria-pressed="false">UA</button>
+  </div>
+  <div class="hero">
+   <div class="logo" role="img" aria-label="Logo Izolace střechy"><div class="mv"><div class="lw"><div class="hole"><div class="hole3"><div class="base"></div></div></div><div class="lg lgA"></div><div class="lg lgB"></div><div class="lg lgF"></div><div class="lg lgT"></div><div class="spin"></div></div><div class="gl"></div><div class="fw"><div class="fi"></div></div><i class="sp" style="--x:26px;--y:-18px;left:80%;top:47%;animation-delay:.2s"></i><i class="sp" style="--x:34px;--y:-30px;left:86%;top:42%;animation-delay:1.1s"></i><i class="sp" style="--x:22px;--y:-8px;left:90%;top:52%;animation-delay:.7s"></i><i class="sp" style="--x:40px;--y:-24px;left:76%;top:54%;animation-delay:1.7s"></i><i class="sp" style="--x:30px;--y:-36px;left:84%;top:38%;animation-delay:2.3s"></i></div></div>
+   <div>
+    <p class="eyebrow"><span lang-cz>Praha 10</span><span lang-ua>Прага 10</span></p>
+    <h1>Izolace<br>střechy</h1>
+    <p class="lead"><span lang-cz>Stránka se právě aktualizuje. Nové zakázky v tuto chvíli nepřijímám.</span><span lang-ua>Сторінка оновлюється. Нових замовлень зараз не приймаю.</span></p>
+    <div class="cta">
+     <a class="btn" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакти</span></a>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="facts"><div class="wrap">
+  <span><b>IČO</b>22080601</span>
+  <span><b><span lang-cz>Sídlo</span><span lang-ua>Адреса</span></b>Útulná 2026/10, 100 00 Praha 10</span>
+  <span><b>OSVČ</b><span lang-cz>Mykhailo Sakal</span><span lang-ua>Михайло Сакал</span></span>
+ </div></div>
+</header>
+
+<main>
+<section hidden data-pause id="sluzby" class="bp k-pipes"><div class="wrap">
+ <h2><span lang-cz>Co dělám</span><span lang-ua>Що я роблю</span></h2>
+ <p class="sub"><span lang-cz>Celé souvrství plochých střech od přípravy podkladu po finální vrstvu. Ceník má přes 200 položek, ze kterých se skládá cena každé zakázky.</span><span lang-ua>Повний пиріг плоского даху: від підготовки основи до фінального шару. Прайс має понад 200 позицій, з яких складається ціна кожного замовлення.</span></p>
+ <div class="svc">
+  <div><h3><span lang-cz>Asfaltové pásy</span><span lang-ua>Бітумні рулони</span></h3><p><span lang-cz>Natavení podkladní vrstvy a modifikovaného pásu s posypem jako finální vrstvy, plochy, svislé části a atiky.</span><span lang-ua>Наплавлення підкладного шару та модифікованого полотна з посипкою як фінального шару: площини, вертикальні частини й атики.</span></p></div>
+  <div><h3><span lang-cz>Parozábrana</span><span lang-ua>Пароізоляція</span></h3><p><span lang-cz>Montáž parotěsného asfaltového pásu přitavením, i s hliníkovou vložkou.</span><span lang-ua>Монтаж пароізоляційного бітумного полотна наплавленням, у тому числі з алюмінієвою вкладкою.</span></p></div>
+  <div><h3><span lang-cz>Tepelná izolace</span><span lang-ua>Утеплення</span></h3><p><span lang-cz>Pokládka EPS a XPS, spádové klíny, desky Purenit, broušení polystyrenu.</span><span lang-ua>Укладання EPS і XPS, ухилоутворювальні клини, плити Purenit, шліфування пінополістиролу.</span></p></div>
+  <div><h3><span lang-cz>Detaily</span><span lang-ua>Вузли й деталі</span></h3><p><span lang-cz>Prostupy, komínky, vpusti, přepady, žlaby, lišty, okapnice, napojení na stěny a okna.</span><span lang-ua>Проходки, димарі, воронки, переливи, жолоби, планки, відливи, примикання до стін і вікон.</span></p></div>
+  <div><h3><span lang-cz>Příprava a demontáž</span><span lang-ua>Підготовка й демонтаж</span></h3><p><span lang-cz>Čištění a penetrace podkladu, demontáž starých izolací, lišt a plechů.</span><span lang-ua>Очищення та ґрунтування основи, демонтаж старих ізоляцій, планок і листових елементів.</span></p></div>
+  <div><h3><span lang-cz>Opravy a sondy</span><span lang-ua>Ремонт і зондування</span></h3><p><span lang-cz>Opravy a záplaty střech, sondy do skladby, kotvení do betonu, záchytné systémy.</span><span lang-ua>Ремонт і латки дахів, зондування складу покрівлі, анкерування в бетон, системи безпеки.</span></p></div>
+ </div>
+</div></section>
+
+<section hidden data-pause class="bp alt k-base" id="postup"><div class="wrap">
+ <h2><span lang-cz>Jak spolupráce probíhá</span><span lang-ua>Як ми працюємо</span></h2>
+ <p class="sub"><span lang-cz>Jasné ceny položek, ať víte, za co platíte.</span><span lang-ua>Чіткі ціни позицій, щоб ви знали, за що платите.</span></p>
+ <ol class="steps">
+  <li><h3><span lang-cz>Poptávka</span><span lang-ua>Запит</span></h3><p><span lang-cz>Pošlete výkres nebo popis střechy a rozsah prací.</span><span lang-ua>Надішліть креслення або опис даху та обсяг робіт.</span></p></li>
+  <li><h3><span lang-cz>Nabídka</span><span lang-ua>Пропозиція</span></h3><p><span lang-cz>Cena se skládá z položek ceníku.</span><span lang-ua>Ціна складається з позицій прайсу.</span></p></li>
+  <li><h3><span lang-cz>Realizace</span><span lang-ua>Виконання</span></h3><p><span lang-cz>Práce podle dohodnutého rozsahu a termínu.</span><span lang-ua>Роботи за узгодженим обсягом і термінами.</span></p></li>
+  <li><h3><span lang-cz>Výkaz a faktura</span><span lang-ua>Відомість і рахунок</span></h3><p><span lang-cz>Faktura s výkazem prací po položkách, množství i ceny.</span><span lang-ua>Рахунок із відомістю робіт по позиціях: обсяги й ціни.</span></p></li>
+ </ol>
+</div></section>
+
+<section hidden data-pause class="bp alt" id="realizace"><div class="wrap">
+ <h2><span lang-cz>Realizace</span><span lang-ua>Виконані роботи</span></h2>
+ <p class="sub"><span lang-cz>Detaily z provedených zakázek: prostupy, patky sloupků, střešní výlezy a hydroizolace ploch.</span><span lang-ua>Деталі з виконаних замовлень: проходки, основи стовпів, покрівельні люки та гідроізоляція площин.</span></p>
+ <div class="gal">
+<figure class="ph"><button type="button" class="phb" aria-label="Střešní výlez a hydroizolace plochy"><img loading="lazy" src="img/foto08.jpg" alt="Střešní výlez a hydroizolace plochy" width="1100" height="825"></button><figcaption><span lang-cz>Střešní výlez a hydroizolace plochy</span><span lang-ua>Покрівельний люк і гідроізоляція площини</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Větrací hlavice a prostupy potrubí"><img loading="lazy" src="img/foto09.jpg" alt="Větrací hlavice a prostupy potrubí" width="1100" height="825"></button><figcaption><span lang-cz>Větrací hlavice a prostupy potrubí</span><span lang-ua>Вентиляційні голівки та проходки труб</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Prostupy potrubí ve štěrkovém záhozu"><img loading="lazy" src="img/foto10.jpg" alt="Prostupy potrubí ve štěrkovém záhozu" width="1100" height="825"></button><figcaption><span lang-cz>Prostupy potrubí ve štěrkovém záhozu</span><span lang-ua>Проходки труб у гравійній засипці</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Patka sloupku pod terénem"><img loading="lazy" src="img/foto11.jpg" alt="Patka sloupku pod terénem" width="1100" height="825"></button><figcaption><span lang-cz>Patka sloupku pod terénem</span><span lang-ua>Основа стовпа під ґрунтом</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Kotvená patka sloupku v zateplení"><img loading="lazy" src="img/foto12.jpg" alt="Kotvená patka sloupku v zateplení" width="1100" height="825"></button><figcaption><span lang-cz>Kotvená patka sloupku v zateplení</span><span lang-ua>Анкерна основа стовпа в утепленні</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Hydroizolace pásu u fasády"><img loading="lazy" src="img/foto13.jpg" alt="Hydroizolace pásu u fasády" width="1100" height="825"></button><figcaption><span lang-cz>Hydroizolace pásu u fasády</span><span lang-ua>Гідроізоляція смуги біля фасаду</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Opracování sloupků, nopová fólie"><img loading="lazy" src="img/foto14.jpg" alt="Opracování sloupků, nopová fólie" width="1100" height="825"></button><figcaption><span lang-cz>Opracování sloupků, nopová fólie</span><span lang-ua>Обробка стовпів, профільована мембрана</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Detail prostupů sloupků"><img loading="lazy" src="img/foto15.jpg" alt="Detail prostupů sloupků" width="1100" height="825"></button><figcaption><span lang-cz>Detail prostupů sloupků</span><span lang-ua>Деталь проходок стовпів</span></figcaption></figure>
+<figure class="ph wd"><button type="button" class="phb" aria-label="Svislá hydroizolace stěny – asfaltové pásy"><img loading="lazy" alt="Svislá hydroizolace stěny – asfaltové pásy" src="img/foto16.jpg" width="755" height="949"></button><figcaption><span lang-cz>Svislá hydroizolace stěny – asfaltové pásy</span><span lang-ua>Вертикальна гідроізоляція стіни – бітумні смуги</span></figcaption></figure>
+<figure class="ph wd"><button type="button" class="phb" aria-label="Detail asfaltového pásu a přeplátování"><img loading="lazy" alt="Detail asfaltového pásu a přeplátování" src="img/foto17.jpg" width="850" height="949"></button><figcaption><span lang-cz>Detail asfaltového pásu a přeplátování</span><span lang-ua>Деталь бітумного полотна та нахлесту</span></figcaption></figure>
+<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video01.mp4" aria-label="Plochá střecha s atikou a vpustí – asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto18.jpg" src="img/video01.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Plochá střecha s atikou a vpustí – asfaltové pásy</span><span lang-ua>Плоский дах з атикою та воронкою – бітумні рулони</span></figcaption></figure>
+<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video02.mp4" aria-label="Hydroizolace soklu a stěny – svislé asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto19.jpg" src="img/video02.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Hydroizolace soklu a stěny – svislé asfaltové pásy</span><span lang-ua>Гідроізоляція цоколя та стіни – вертикальні бітумні смуги</span></figcaption></figure>
+ </div></div></section>
+<div id="lb" hidden role="dialog" aria-modal="true"><button type="button" id="lbx" aria-label="Zavřít">×</button><img id="lbi" alt=""><video id="lbv" controls playsinline loop muted hidden></video><div id="lbc"></div></div>
+<section hidden data-pause class="bp k-hatch" id="kalkulator"><div class="wrap">
+ <h2><span lang-cz>Orientační kalkulačka</span><span lang-ua>Орієнтовний калькулятор</span></h2>
+ <p class="sub"><span lang-cz>Zadejte množství a uvidíte rozmezí ceny za práci. Ceny jsou za práci bez materiálu, nejsem plátcem DPH. Přesnou nabídku připravím po prohlídce nebo podle výkresu.</span><span lang-ua>Вкажіть обсяги й побачите діапазон ціни за роботу. Ціни за роботу без матеріалу, я не є платником ПДВ. Точну пропозицію підготую після огляду або за кресленням.</span></p>
+ <div class="calc">
+  <div id="groups"></div>
+  <aside class="sum" aria-live="polite">
+   <h3><span lang-cz>Odhad ceny práce</span><span lang-ua>Орієнтовна ціна роботи</span></h3>
+   <div class="big" id="out"><span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span></div>
+   <p><span lang-cz>Konečná cena závisí na stavu podkladu, přístupu na střechu a rozsahu.</span><span lang-ua>Остаточна ціна залежить від стану основи, доступу на дах і обсягу.</span></p>
+   <a class="btn" id="sendcalc" href="#" hidden><span lang-cz>Poslat výpočet e-mailem</span><span lang-ua>Надіслати розрахунок листом</span></a>
+   <button id="reset" type="button"><span lang-cz>Vynulovat</span><span lang-ua>Скинути</span></button>
+  </aside>
+ </div>
+ <p class="note-law" style="font-size:14px;line-height:1.5;opacity:.9;margin:16px 0 0;max-width:62ch"><span lang-cz>Informativní výpočet, rozpětí platí orientačně k <span data-ck>12/2026</span>. Nejde o nabídku ani návrh na uzavření smlouvy (§ 1732 občanského zákoníku). Cena je závazná až v písemné cenové nabídce nebo smlouvě o dílo po prohlídce.</span><span lang-ua>Інформативний розрахунок, діапазон орієнтовний станом на <span data-ck>12/2026</span>. Це не пропозиція і не оферта на укладення договору (§ 1732 цивільного кодексу). Ціна стає остаточною лише в письмовому кошторисі або договорі після огляду.</span></p>
+</div></section>
+
+<section hidden data-pause class="bp k-vent" id="kliny"><div class="wrap">
+ <h2><span lang-cz>Konstruktér střechy</span><span lang-ua>Конструктор даху</span></h2>
+ <p class="sub"><span lang-cz>Nakreslete střechu, rozmístěte vpusti a konstruktér spočítá, jaké spádové klíny z EPS jsou potřeba a jak je položit. Výsledek si stáhnete jako PDF nebo pošlete rovnou z telefonu.</span><span lang-ua>Намалюйте дах, розставте воронки, і конструктор підрахує, які ухилоутворюючі клини з EPS потрібні та як їх укласти. Результат можна завантажити як PDF або надіслати прямо з телефона.</span></p>
+ <ol class="steps s3">
+  <li><h3><span lang-cz>Nakreslete</span><span lang-ua>Намалюйте</span></h3><p><span lang-cz>Štětcem, obdélníkem nebo zadáním rozměrů. Strany jdou natáhnout prstem.</span><span lang-ua>Пензлем, прямокутником або розмірами. Сторони можна розтягувати пальцем.</span></p></li>
+  <li><h3><span lang-cz>Vpusti</span><span lang-ua>Воронки</span></h3><p><span lang-cz>Počet se navrhne podle plochy, polohu můžete přesunout. Aplikace ukáže odtok vody.</span><span lang-ua>Кількість пропонується за площею, положення можна змінити. Застосунок показує стік води.</span></p></li>
+  <li><h3><span lang-cz>PDF</span><span lang-ua>PDF</span></h3><p><span lang-cz>Plán pokládky, tloušťky a materiál na jedné stránce k odeslání.</span><span lang-ua>План укладання, товщини й матеріал, готові до надсилання.</span></p></li>
+ </ol>
+ <p style="font-size:14px;opacity:.85;margin:18px 0 0"><span lang-cz>Konstruktér slouží k orientačnímu návrhu spádových klínů. Nenahrazuje projektovou dokumentaci ani prohlídku střechy.</span><span lang-ua>Конструктор призначений для орієнтовного розрахунку ухилоутворювальних клинів. Він не замінює проєктну документацію й огляд даху.</span></p>
+ <div class="cta" style="margin-top:32px"><a class="btn" id="klbtn" href="konstruktor.html?v=115"><span lang-cz>Otevřít konstruktér</span><span lang-ua>Відкрити конструктор</span></a></div>
+ <p class="sub" style="margin:16px 0 0;font-size:15px"><span lang-cz>Orientační výpočet na síti 1×1 m, nejde o projekt. Sklon 1,5 / 2 / 3 %.</span><span lang-ua>Орієнтовний розрахунок на сітці 1×1 м, це не проєкт. Ухил 1,5 / 2 / 3 %.</span></p>
+</div></section>
+
+<section id="kontakt" class="bp alt k-drain"><div class="wrap two">
+ <div class="contact">
+  <h2><span lang-cz>Kontakt</span><span lang-ua>Контакти</span></h2>
+  <p class="sub"><span lang-cz>Volejte nebo pište, odpovím co nejdřív.</span><span lang-ua>Телефонуйте або пишіть, відповім якнайшвидше.</span></p>
+  <dl>
+   <dt><span lang-cz>Telefon</span><span lang-ua>Телефон</span></dt><dd><span id="tel">+420 607 943 346</span><button class="copy" data-c="tel"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span></button></dd>
+   <dt>E-mail</dt><dd><span id="mail">msakal85@icloud.com</span><button class="copy" data-c="mail"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span></button></dd>
+   <dt><span lang-cz>Sídlo</span><span lang-ua>Адреса</span></dt><dd>Útulná 2026/10, 100 00 Praha 10</dd>
+   <dt>IČO</dt><dd>22080601</dd>
+  </dl>
+  <p style="margin:22px 0 0"><a class="btn" href="tel:+420607943346"><span lang-cz>Zavolat</span><span lang-ua>Зателефонувати</span></a> <a class="btn ghost dk" href="mailto:msakal85@icloud.com"><span lang-cz>Napsat e-mail</span><span lang-ua>Написати листа</span></a></p>
+ </div>
+ <div class="price" hidden data-pause>
+  <h3><span lang-cz>Ceník na vyžádání</span><span lang-ua>Прайс на запит</span></h3>
+  <p><span lang-cz>Pošlu aktuální ceník prací.</span><span lang-ua>Надішлю актуальний прайс робіт.</span></p>
+  <p style="margin:0"><span lang-cz>Neplátce DPH.</span><span lang-ua>Неплатник ПДВ.</span></p>
+ </div>
+</div></section>
+</main>
+
+<a class="kvhod" href="kancelar.html" rel="nofollow" aria-label="Вхід"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вхід</a>
+<footer><div class="wrap"><span>Izolace střechy · Mykhailo Sakal, OSVČ</span><a href="kancelar.html" rel="nofollow" style="display:inline-block;padding:10px 18px;border:2px solid #e8891c;border-radius:6px;color:#e8891c;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">Вхід · Kancelář</a><span>IČO 22080601 · Praha 10 · <a href="kancelar.html" rel="nofollow" style="color:inherit;opacity:.55;text-decoration:none">Vstup</a></span></div></footer>
+
+<script>
+(function(){
+ var h=document.documentElement,cz=document.getElementById('bcz'),ua=document.getElementById('bua');
+ function set(u){h.classList.toggle('ua',u);h.lang=u?'uk':'cs';cz.setAttribute('aria-pressed',!u);ua.setAttribute('aria-pressed',u);var kb=document.getElementById('klbtn');if(kb)kb.href='konstruktor.html?v=115'+(u?'&l=ua':'');try{localStorage.setItem('lang',u?'ua':'cz')}catch(e){}}
+ try{if(localStorage.getItem('lang')==='ua')set(true)}catch(e){}
+ cz.onclick=function(){set(false)};ua.onclick=function(){set(true)};
+ document.querySelectorAll('.copy').forEach(function(b){b.onclick=function(){
+  var el=document.getElementById(b.dataset.c),t=el.textContent;
+  var fb=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r)};
+  try{navigator.clipboard.writeText(t).catch(fb)}catch(e){fb()}
+ }});
+
+ // Datum, k němuž platí rozpětí (MM/RRRR). Mění se jen po skutečné měsíční kontrole cen.
+ var CENY_K='12/2026';[].forEach.call(document.querySelectorAll('[data-ck]'),function(e){e.textContent=CENY_K});
+ // Orientační rozpětí Kč za jednotku (práce bez materiálu, bez DPH). Upravte podle potřeby.
+ var G=[
+  {cz:'Hydroizolace plochy',ua:'Гідроізоляція площини',i:[
+   ['Penetrační nátěr','Ґрунтування','m²',35,35],
+   ['Parotěsný asfaltový pás, přitavení','Пароізоляційне полотно, наплавлення','m²',160,160],
+   ['Asfaltový pás, podkladní vrstva','Бітумне полотно, підкладний шар','m²',160,160],
+   ['Modifikovaný pás s posypem, finální vrstva','Модифіковане полотно з посипкою, фінальний шар','m²',200,200]]},
+  {cz:'Tepelná izolace',ua:'Утеплення',i:[
+   ['Pokládka EPS','Укладання EPS','m²',85,85],
+   ['Pokládka EPS 200–300 mm','Укладання EPS 200–300 мм','m²',100,100],
+   ['Pokládka XPS','Укладання XPS','m²',100,100],
+   ['Spádové klíny z EPS','Ухилоутворювальні клини з EPS','m²',135,135]]},
+  {cz:'Atiky a svislé části',ua:'Атики й вертикальні частини',i:[
+   ['Pás na atiku nebo stěnu, podkladní vrstva','Полотно на атику чи стіну, підкладний шар','bm',185,185],
+   ['Modifikovaný pás na atiku nebo stěnu, finální vrstva','Модифіковане полотно на атику чи стіну, фінальний шар','bm',240,240],
+   ['Montáž lišty','Монтаж планки','bm',125,125],
+   ['Montáž okapnice','Монтаж відливу','bm',85,85]]},
+  {cz:'Detaily a demontáž',ua:'Вузли й демонтаж',i:[
+   ['Opracování střešní vpusti','Обробка покрівельної воронки','ks',650,650],
+   ['Opracování prostupu trubky','Обробка проходки труби','ks',585,585],
+   ['Demontáž asfaltových pásů','Демонтаж бітумних полотен','m²',210,210],
+   ['Práce v hodinové sazbě, izolatér','Робота за годинною ставкою, ізолювальник','hod',585,585]]}];
+ var gs=document.getElementById('groups'),inputs=[];
+ G.forEach(function(g,gi){
+  var d=document.createElement('div');d.className='grp';
+  d.innerHTML='<h3><span lang-cz>'+g.cz+'</span><span lang-ua>'+g.ua+'</span></h3>';
+  g.i.forEach(function(it,k){
+   var id='q'+gi+'_'+k,r=document.createElement('div');r.className='row';
+   r.innerHTML='<label for="'+id+'"><span lang-cz>'+it[0]+'</span><span lang-ua>'+it[1]+'</span><small>'+(it[3]==it[4]?'cca '+it[3]:it[3]+'–'+it[4])+' Kč / '+it[2]+'</small></label>'+
+    '<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="0 '+it[2]+'" aria-label="'+it[0]+'">';
+   d.appendChild(r);var inp=r.querySelector('input');inp.addEventListener('input',calc);inputs.push([inp,it]);
+  });gs.appendChild(d);
+ });
+ function f(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}
+ function calc(){var a=0,b=0;inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0){a+=q*p[1][3];b+=q*p[1][4]}});
+  var o=document.getElementById('out'),sc=document.getElementById('sendcalc');
+  if(!(a>0||b>0)){o.innerHTML='<span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span>';sc.hidden=true;return}
+  var txt=(a==b?'cca '+f(a):f(a)+' – '+f(b))+' Kč';o.textContent=txt;
+  var L=[];inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0)L.push('- '+p[1][0]+': '+q+' '+p[1][2])});
+  sc.href='mailto:msakal85@icloud.com?subject='+encodeURIComponent('Poptávka – orientační kalkulace')+'&body='+encodeURIComponent('Dobrý den,\n\nzajímá mě tato práce:\n'+L.join('\n')+'\n\nOrientační odhad ceny práce: '+txt+' (bez materiálu a bez DPH).\n\nPřikládám nebo doplním adresu a termín.\n')
+  ;sc.hidden=false}
+ document.getElementById('reset').onclick=function(){inputs.forEach(function(p){p[0].value=''});calc()};
+ calc();
+})();
+
+(function(){var lb=document.getElementById('lb'),li=document.getElementById('lbi'),lc=document.getElementById('lbc');
+function close(){lb.hidden=true;document.body.style.overflow=''}
+document.querySelectorAll('.phb').forEach(function(b){b.addEventListener('click',function(){var im=b.querySelector('img');li.src=im.src;li.alt=im.alt;lc.textContent=b.parentNode.querySelector('figcaption span:not([lang-ua])') && document.documentElement.classList.contains('ua')?b.parentNode.querySelector('[lang-ua]').textContent:b.parentNode.querySelector('[lang-cz]').textContent;lb.hidden=false;document.body.style.overflow='hidden'})});
+lb.addEventListener('click',function(e){if(e.target!==li)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();
+</script>
+
+<script>
+(function(){
+var d=document,de=d.documentElement,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var sel='.svc>div,.steps li,.ph,.grp,.sum,.price,.contact dl,.bp h2,.bp .sub';
+var els=[].slice.call(d.querySelectorAll(sel));
+if(!rm&&'IntersectionObserver' in window){
+ de.classList.add('js');
+ els.forEach(function(e){e.classList.add('rv');var sib=[].indexOf.call(e.parentNode.children,e);e.style.setProperty('--i',Math.min(sib,6))});
+ var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+ els.forEach(function(e){io.observe(e)});
+ setTimeout(function(){els.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight&&!e.classList.contains('in'))e.classList.add('in')})},1800);
+}
+var secs=[].slice.call(d.querySelectorAll('.top,.bp'));
+if('IntersectionObserver' in window){
+ var so=new IntersectionObserver(function(en){en.forEach(function(x){x.target.classList.toggle('live',x.isIntersecting)})},{threshold:.35});
+ secs.forEach(function(s){so.observe(s)});
+ var links=[].slice.call(d.querySelectorAll('.nav a'));
+ var spy=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+x.target.id?'true':'false')})}})},{rootMargin:'-45% 0px -50% 0px'});
+ ['sluzby','postup','realizace','kalkulator','kliny','kontakt'].forEach(function(id){var e=d.getElementById(id);if(e)spy.observe(e)});
+}
+var nav=d.getElementById('nav'),fab=d.getElementById('fab'),prog=d.getElementById('prog'),top=d.querySelector('.top'),kont=d.getElementById('kontakt'),tick=false;
+function onS(){tick=false;var y=scrollY,h=top?top.offsetHeight:400,max=de.scrollHeight-innerHeight;
+ nav.classList.toggle('on',y>h*0.6);
+ var kr=kont?kont.getBoundingClientRect():null;fab.classList.toggle('on',y>h&&!(kr&&kr.top<innerHeight*0.6));
+ prog.style.setProperty('--p',max>0?Math.min(1,y/max):0);
+ if(!rm)secs.forEach(function(s){var r=s.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){s.style.setProperty('--py',((r.top+r.height/2-innerHeight/2)*-0.06).toFixed(1)+'px')}});
+}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});addEventListener('resize',onS);onS();
+if(!rm&&matchMedia('(hover:hover)').matches){secs.forEach(function(s){s.addEventListener('mousemove',function(e){var r=s.getBoundingClientRect();s.style.setProperty('--mx',(e.clientX-r.left)+'px');s.style.setProperty('--my',(e.clientY-r.top)+'px')})})}
+var out=d.getElementById('out');if(out&&'MutationObserver' in window&&!rm){new MutationObserver(function(){out.classList.remove('bump');void out.offsetWidth;out.classList.add('bump')}).observe(out,{childList:true,characterData:true,subtree:true})}
+d.querySelectorAll('.nav a,.cta-fab').forEach(function(a){a.addEventListener('click',function(e){var t=d.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}})});
+})();
+</script>
+
+<script>
+(function(){var lb=document.getElementById('lb'),li=document.getElementById('lbi'),lv=document.getElementById('lbv'),lc=document.getElementById('lbc');
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stop(){lv.pause();lv.removeAttribute('src');lv.hidden=true;li.hidden=false}
+new MutationObserver(function(){if(lb.hidden)stop()}).observe(lb,{attributes:true,attributeFilter:['hidden']});
+document.querySelectorAll('.vb').forEach(function(b){b.addEventListener('click',function(){
+ lv.src=b.dataset.src;li.hidden=true;lv.hidden=false;lv.muted=true;
+ var fc=b.parentNode.querySelector('figcaption');var ua=document.documentElement.classList.contains('ua');
+ lc.textContent=fc.querySelector(ua?'[lang-ua]':'[lang-cz]').textContent;lb.hidden=false;document.body.style.overflow='hidden';var pr=lv.play();if(pr&&pr.catch)pr.catch(function(){})})});
+if(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){var v=x.target,f=v.closest('.vd');
+ if(x.isIntersecting&&x.intersectionRatio>.5){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});f.classList.add('on')}else{v.pause();f.classList.remove('on')}})},{threshold:[0,.5]});
+ document.querySelectorAll('.vd video').forEach(function(v){io.observe(v)})}
+})();
+</script>
+<script>(function(){var c=document.getElementById('kalkulator');if(!c)return;var t=0,full=0,B=document.body;
+/* plná výška sekce se měří bez přilepené lišty (bez překreslení), takže se stav nepřepíná sám dokola, ani když Safari mění výšku okna */
+function measure(){var on=B.classList.contains('incalc');if(on)B.classList.remove('incalc');full=c.getBoundingClientRect().height;if(on)B.classList.add('incalc')}
+function upd(){t=0;if(!full)measure();var on=B.classList.contains('incalc'),r=c.getBoundingClientRect();
+var vis=r.top<window.innerHeight&&r.top+full>60;if(vis!==on)B.classList.toggle('incalc',vis)}
+function q(){if(!t)t=requestAnimationFrame(upd)}
+window.addEventListener('scroll',q,{passive:true});
+var lw=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth!==lw){lw=window.innerWidth;full=0}q()});upd()})();</script>
+<script>(function(){var v=window.visualViewport;if(!v)return;function u(){var kb=Math.max(0,window.innerHeight-v.height-v.offsetTop);var open=kb>80;document.body.style.setProperty('--vvt',v.offsetTop+'px');document.body.style.setProperty('--kbpad',(kb+110)+'px');}v.addEventListener('resize',u);v.addEventListener('scroll',u);u()})();</script>
+<script>(function(){var c=document.getElementById('kalkulator');if(!c)return;var tm=0;
+function on(){clearTimeout(tm);var n=document.querySelector('.nav');document.body.style.setProperty('--navh',(n?n.getBoundingClientRect().bottom:56)+'px');document.body.classList.add('kbopen')}
+function off(){clearTimeout(tm);tm=setTimeout(function(){var a=document.activeElement;if(!a||!c.contains(a)||!/INPUT|SELECT|TEXTAREA/.test(a.tagName))document.body.classList.remove('kbopen')},250)}
+c.addEventListener('focusin',function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){on();[60,250,600,1000].forEach(function(d){setTimeout(function(){var v=window.visualViewport;if(v)document.body.style.setProperty('--vvt',v.offsetTop+'px')},d)})}});c.addEventListener('focusout',off)})();/* --- перемикач мови: кругла кнопка + малий дуговий диск --- */
+(function(){
+var st=document.createElement('style');st.textContent='.ldbox{position:relative!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;background:none!important;border:0!important;padding:0!important;display:flex!important;justify-content:flex-end}.ldbox>button{display:none!important}.ldw{position:relative;display:block;width:46px;height:46px}.ldfab{width:46px;height:46px;border-radius:50%;border:2px solid #e8891c;background:rgba(14,28,48,.9);color:#eef3fa;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);padding:0}.ldfab[aria-expanded=true]{color:#e8891c;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}.ldp{position:absolute;right:-12px;top:50%;margin-top:-140px;width:140px;height:280px;background:none;overflow:hidden;touch-action:none;opacity:0;transform:scale(.94);transform-origin:90% 50%;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}.ldp i{position:absolute;left:calc(100% - 35px - 21px - 15px);top:50%;margin-top:-5px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #e8891c}.ldp b{position:absolute;left:calc(100% - 35px - 21px);top:50%;margin-top:-17px;width:42px;height:34px;border-radius:17px;border:2px solid rgba(238,243,250,.25);background:#1b3050;box-shadow:0 3px 8px rgba(0,0,0,.4);color:#eef3fa;font:700 13px/30px system-ui,sans-serif;text-align:center;letter-spacing:.05em;will-change:transform,opacity}.ldp b.cen{border-color:#e8891c;color:#e8891c}.ldp.open{opacity:1;transform:none;pointer-events:auto}';document.head.appendChild(st);
+function setup(box){if(box._ld)return;var bs=[].slice.call(box.querySelectorAll('button'));var LB=bs.filter(function(b){return /^[A-Za-z]{2}$/.test(b.textContent.trim())});if(LB.length<2)return;var cz=LB[0],ua=LB[LB.length-1];box._ld=1;box.classList.add('ldbox');
+  var wr=document.createElement('span');wr.className='ldw';box.appendChild(wr);var fab=document.createElement('button');fab.type='button';fab.className='ldfab';fab.setAttribute('aria-label','Jazyk / Мова');wr.appendChild(fab);
+  var panel=document.createElement('div');panel.className='ldp';wr.appendChild(panel);panel.appendChild(document.createElement('i'));
+  var L=LB.map(function(b){return [b.textContent.trim().toUpperCase(),b]}),els=L.map(function(l){var b=document.createElement('b');b.textContent=l[0];panel.appendChild(b);return b}),pos=0,drag=null,anim=0,PITCH=52;
+  function cur(){return ua.getAttribute('aria-pressed')==='true'||document.documentElement.classList.contains('ua')&&!cz.getAttribute('aria-pressed')?1:(cz.getAttribute('aria-pressed')==='true'?0:(document.documentElement.lang==='uk'?1:0))}
+  function label(){fab.textContent=L[cur()][0]}
+  function draw(){els.forEach(function(e,i){var d=i-pos;if(els.length>3){d=((d+els.length/2)%els.length+els.length)%els.length-els.length/2}var th=d*PITCH/130,y=130*Math.sin(th),x=130*(1-Math.cos(th));e.style.visibility=Math.abs(y)>125?'hidden':'visible';e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+(-th).toFixed(3)+'rad) scale('+(1.1-Math.min(.25,Math.abs(d)*.2)).toFixed(2)+')';e.style.opacity=Math.max(.35,1-Math.abs(d)*.45).toFixed(2);e.classList.toggle('cen',Math.abs(d)<.5)})}
+  function glide(t,ms,done){if(els.length>3){var n=els.length,dd=(((t-pos)+n/2)%n+n)%n-n/2;t=pos+dd}cancelAnimationFrame(anim);var f=pos,t0=performance.now();(function s(n){var k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);pos=f+(t-f)*e;draw();if(k<1)anim=requestAnimationFrame(s);else{pos=t;draw();done&&done()}})(t0)}
+  function close(){panel.classList.remove('open');fab.removeAttribute('aria-expanded')}
+  function pick(i){glide(els.length>3?i:i,160,function(){setTimeout(function(){close();if(i!==cur())L[i][1].click();setTimeout(label,60)},120)})}
+  fab.onclick=function(e){e.stopPropagation();if(panel.classList.contains('open')){close();return}pos=cur();draw();panel.classList.add('open');fab.setAttribute('aria-expanded','true')};
+  panel.addEventListener('pointerdown',function(e){cancelAnimationFrame(anim);drag={x:e.clientY,p:pos,m:false,id:e.pointerId}});
+  panel.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientY-drag.x;if(!drag.m&&Math.abs(dx)>5){drag.m=true;try{panel.setPointerCapture(drag.id)}catch(_){}}if(!drag.m)return;pos=drag.p-dx/PITCH;if(els.length<=3)pos=Math.max(-.25,Math.min(els.length-.75,pos));draw()});
+  function end(){if(!drag)return;var d=drag;drag=null;if(!d.m)return;panel._nc=true;setTimeout(function(){panel._nc=false},0);var n=els.length,r=Math.round(pos);pick(n>3?((r%n)+n)%n:Math.max(0,Math.min(n-1,r)))}
+  panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
+  panel.addEventListener('click',function(e){if(panel._nc)return;var b=e.target.closest('b');if(b)pick(els.indexOf(b))});
+  document.addEventListener('pointerdown',function(e){if(!box.contains(e.target))close()});
+  new MutationObserver(label).observe(cz.parentNode,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});label();draw()}
+function align(box){var lg=document.querySelector('.hero .logo, .bar .brand img, a.brand');if(!lg||box.closest('#lock')){box.style.transform='';return}var lr=lg.getBoundingClientRect();if(!lr.height)return;box.style.transform='';var br=(box.querySelector('.ldw')||box).getBoundingClientRect();box.style.transform='translateY('+Math.round(lr.top+lr.height*.5-(br.top+br.height/2))+'px)'}
+function alignAll(){document.querySelectorAll('.ldbox').forEach(align)}
+window.addEventListener('resize',alignAll);window.addEventListener('load',function(){setTimeout(alignAll,50);setTimeout(alignAll,700)});
+function scan(){document.querySelectorAll('.lang,.langsw,.bar[aria-label*="Jazyk"]').forEach(setup);alignAll()}
+if(document.readyState==='complete')scan();else window.addEventListener('load',scan);
+setTimeout(scan,600);setTimeout(scan,1500);window.__ldscan=scan;
+})();
+
+</script>
+<script>/*fx*/(function(){var AC=null;
+window.fxSnd=function(k,a,b){try{if(localStorage.getItem('izo_snd')==='0')return;if(k==='unlock'&&AC&&AC.state==='running')return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}AC=new C()}if(AC.state==='suspended')AC.resume();if(k==='unlock'){var ub=AC.createBuffer(1,1,22050),us=AC.createBufferSource();us.buffer=ub;us.connect(AC.destination);us.start(0);return}if(k==='tick'){var sp=Math.min(1,(a==null?.35:a)/2.2),T=AC.currentTime,vol=(.012+.026*sp)*(b==null?1:b),fr=(900+330*sp)*(.96+Math.random()*.08);
+[[fr,1,.06],[fr*2.31,.3,.035],[fr*3.9,.08,.015]].forEach(function(q){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=q[0];g.gain.setValueAtTime(vol*q[1],T);g.gain.exponentialRampToValueAtTime(.0001,T+q[2]);o.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+q[2]+.01)});
+var nb=AC.createBuffer(1,Math.floor(AC.sampleRate*.003),AC.sampleRate),dt=nb.getChannelData(0),i;for(i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*(1-i/dt.length);
+var ns=AC.createBufferSource(),bf=AC.createBiquadFilter(),ng=AC.createGain();bf.type='bandpass';bf.frequency.value=2200;bf.Q.value=.8;ng.gain.value=vol*.25;ns.buffer=nb;ns.connect(bf);bf.connect(ng);ng.connect(AC.destination);ns.start(T);return}
+var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f0=520,f1=360,d=.05,v=.05,ty='sine';
+if(k==='swipe'){f0=660;f1=380;d=.09;v=.03}else if(k==='tick'){var sp=Math.min(1,(a==null?.35:a)/2.2);f0=(1700+1000*sp)*(.95+Math.random()*.1);f1=1250;d=.032-.014*sp;v=.02+.05*sp;ty='triangle'}else if(k==='page'){f0=900;f1=520;d=.075;v=.09;ty='triangle'}else if(k==='pop'){f0=420;f1=700;d=.11;v=.045}else if(k==='whoosh'){f0=760;f1=150;d=.38;v=.035;ty='triangle'}
+o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+['touchend','pointerup','click'].forEach(function(ev){document.addEventListener(ev,function(){window.fxSnd('unlock')},true)});
+/*swipe sound*/(function(){var P=new WeakMap(),ut=0;
+function ua(){ut=Date.now();window.__ut=ut}['touchstart','touchmove','wheel','pointerdown'].forEach(function(ev){addEventListener(ev,ua,{passive:true,capture:true})});
+document.addEventListener('scroll',function(e){var el=e.target;if(!el||el===document||!el.matches||!el.matches('.sw,.stw,[id$="-sw"]'))return;var w=el.clientWidth+(parseFloat(getComputedStyle(el).columnGap)||0);if(w<1)return;var i=Math.round(el.scrollLeft/w),p=P.get(el);if(p==null)p=0;P.set(el,i);if(p===i||Date.now()-ut>1800)return;try{window.fxSnd('page')}catch(x){}},true)})();
+
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,a.btn,.btn,.cta,.menu a,.dk,[role=button]'):null;if(t&&!t.disabled)window.fxSnd('tap')},true);
+var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+if(rm||!Element.prototype.animate)return;
+var SEL='button,a.btn,.btn,.cta,.menu a,.dk,[role=button]',cur=null,EASE='cubic-bezier(.2,.8,.2,1)';
+function tgt(e){var t=e.target&&e.target.closest?e.target.closest(SEL):null;return t&&!t.disabled&&!t.matches('.cir,.pen')?t:null}
+document.addEventListener('pointerdown',function(e){var t=tgt(e);if(!t)return;cur=t;try{t._fx&&t._fx.cancel();t._fx=t.animate([{scale:1},{scale:.95}],{duration:150,easing:'ease-out',fill:'forwards'})}catch(x){}},true);
+function up(){if(!cur)return;var t=cur,a=t._fx;cur=null;try{t._fx=t.animate([{scale:.95},{scale:1.03,offset:.55},{scale:1}],{duration:460,easing:'cubic-bezier(.3,.7,.4,1)'});if(a)a.cancel()}catch(x){}}
+document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+window.fxIn=function(list,o){o=o||{};var a=[].slice.call(list||[]).slice(0,o.max||8);a.forEach(function(el,i){try{el.animate([{opacity:0,translate:'0 '+(o.y||14)+'px'},{opacity:1,translate:'0 0'}],{duration:o.d||560,delay:i*(o.s||70),easing:EASE,fill:'backwards'})}catch(x){}})};
+function watch(el,fn){if(!el||!window.MutationObserver)return;new MutationObserver(fn).observe(el,{attributes:true,attributeFilter:['hidden','class']})}
+window.fxPanel=function(el){var h=el.hidden;watch(el,function(){if(h&&!el.hidden)fxIn(el.children,{max:7});h=el.hidden})};
+window.fxToast=function(el){var on=el.classList.contains('on');watch(el,function(){var n=el.classList.contains('on');if(n&&!on){window.fxSnd('pop');try{el.animate([{opacity:0,translate:'0 18px',scale:.94},{opacity:1,translate:'0 0',scale:1}],{duration:480,easing:'cubic-bezier(.3,1.3,.5,1)'})}catch(x){}}on=n})};
+window.fxModal=function(el,box){var h=el.hidden;watch(el,function(){if(h&&!el.hidden){window.fxSnd('pop');try{el.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});var bx=typeof box==='string'?el.querySelector(box):box;if(bx)bx.animate([{opacity:0,translate:'0 26px',scale:.95},{opacity:1,translate:'0 0',scale:1}],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)'})}catch(x){}}h=el.hidden})};
+window.fxReveal=function(list){if(!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;io.unobserve(en.target);try{en.target.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:800,easing:EASE,fill:'backwards'})}catch(x){}})},{rootMargin:'0px 0px -6% 0px'});
+[].forEach.call(list,function(el){var b=el.getBoundingClientRect();if(b.top>innerHeight)io.observe(el)})};
+})();
+try{window.fxReveal&&fxReveal(document.querySelectorAll('section.bp'))}catch(e){}</script>
+</body>
+</html>

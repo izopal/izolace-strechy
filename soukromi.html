@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#12263f">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#12263f;--card:#1b3050;--fg:#e9eef5;--mut:#9fb1c7;--ac:#e8891c;--line:#2b4466}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+main{max-width:720px;margin:0 auto}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;color:var(--ac)}h2{font-size:19px;margin:26px 0 6px}
+p,li{color:var(--fg)}.m{color:var(--mut);font-size:14px}ul{padding-left:20px}
+a{color:var(--ac)}nav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}nav a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px;text-decoration:none;color:var(--fg)}
+section{border-top:1px solid var(--line);margin-top:30px;padding-top:6px}
+</style>
+<title>Zásady ochrany osobních údajů</title>
+<meta name="description" content="Zásady ochrany osobních údajů aplikace Izolace: Kancelář, Konstruktor, Odezvy.">
+<meta name="claude:search" content="Stránka se zásadami ochrany osobních údajů mobilní a webové aplikace Izolace (Kancelář, Konstruktor, Odezvy) v češtině, ukrajinštině a angličtině, včetně kontaktu a postupu smazání účtu.">
+</head><body><main>
+<nav><a href="#cs">Čeština</a><a href="#uk">Українська</a><a href="#en">English</a><a href="smazani-uctu.html">Smazání účtu · Account deletion</a></nav>
+
+<section id="cs"><h1>Zásady ochrany osobních údajů</h1>
+<p class="m">Aplikace Izolace (Konstruktor, Kancelář, Odezvy). Platné od 21. 12. 2026.</p>
+<h2>Správce</h2><p>Mykhailo Sakal, OSVČ, IČO 22080601, Praha 10. Kontakt: <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>Jaké údaje aplikace zpracovává</h2>
+<ul><li><b>Data v zařízení.</b> Faktury, ceníky, poznámky a nastavení v Kanceláři se ukládají jen v úložišti prohlížeče ve vašem zařízení, zašifrovaná vaším heslem (AES-GCM). Nikam se neodesílají, pokud sami nezapnete cloud.</li>
+<li><b>Cloudový účet (volitelný).</b> Při vytvoření účtu ukládáme e-mail a heslo (heslo jen jako hash) u poskytovatele Supabase (servery v EU, Frankfurt). Při odeslání zálohy se uloží <i>již zašifrovaná</i> kopie dat. Klíč znáte jen vy, my ani poskytovatel obsah přečíst nemůžeme.</li>
+<li><b>Konstruktor.</b> Výpočty probíhají v zařízení. Neukládáme je na server.</li></ul>
+<h2>Co neděláme</h2><p>Nepoužíváme reklamu, sledovací nástroje ani analytiku. Údaje neprodáváme a nesdílíme s třetími stranami mimo poskytovatele hostingu (GitHub Pages) a cloudu (Supabase). Písma (Google Fonts) se načítají ze serverů Google, které při tom vidí vaši IP adresu.</p>
+<h2>Doba uložení a smazání</h2><p>Data v zařízení zůstávají, dokud je nesmažete. Cloudová kopie a účet zůstávají, dokud je nesmažete v aplikaci (Kancelář → Data → Cloud → Smazat z cloudu / Smazat účet) nebo na požádání e-mailem. Postup: <a href="smazani-uctu.html">smazani-uctu.html</a>.</p>
+<h2>Vaše práva</h2><p>Máte právo na přístup, opravu, výmaz, omezení zpracování a přenositelnost údajů a právo podat stížnost u Úřadu pro ochranu osobních údajů (uoou.gov.cz). Pište na <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>Děti</h2><p>Aplikace je určena podnikatelům a není zaměřena na děti.</p></section>
+
+<section id="uk"><h1>Політика конфіденційності</h1>
+<p class="m">Застосунок Izolace (Конструктор, Канцелярія, Відгуки). Діє з 21.12.2026.</p>
+<h2>Відповідальна особа</h2><p>Mykhailo Sakal, ФОП (OSVČ), IČO 22080601, Прага 10. Контакт: <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>Які дані обробляє застосунок</h2>
+<ul><li><b>Дані на пристрої.</b> Фактури, прайси, нотатки й налаштування Канцелярії зберігаються лише у сховищі браузера на вашому пристрої, зашифровані вашим паролем (AES-GCM). Нікуди не надсилаються, поки ви самі не ввімкнете хмару.</li>
+<li><b>Хмарний акаунт (за бажанням).</b> При створенні акаунта зберігаються пошта й пароль (пароль лише у вигляді хеша) у постачальника Supabase (сервери в ЄС, Франкфурт). При надсиланні копії зберігається <i>вже зашифрована</i> копія даних. Ключ знаєте тільки ви, ні ми, ні постачальник вміст прочитати не можемо.</li>
+<li><b>Конструктор.</b> Розрахунки виконуються на пристрої. На сервері не зберігаються.</li></ul>
+<h2>Чого ми не робимо</h2><p>Не використовуємо рекламу, інструменти стеження чи аналітику. Дані не продаємо й не передаємо третім особам, окрім хостингу (GitHub Pages) і хмари (Supabase). Шрифти (Google Fonts) завантажуються із серверів Google, які при цьому бачать вашу IP-адресу.</p>
+<h2>Строк зберігання й видалення</h2><p>Дані на пристрої лишаються, доки ви їх не видалите. Хмарна копія й акаунт лишаються, доки ви не видалите їх у застосунку (Канцелярія → Дані → Хмара → Видалити з хмари / Видалити акаунт) або за запитом на пошту. Інструкція: <a href="smazani-uctu.html">smazani-uctu.html</a>.</p>
+<h2>Ваші права</h2><p>Ви маєте право на доступ, виправлення, видалення, обмеження обробки й перенесення даних, а також право подати скаргу до Úřad pro ochranu osobních údajů (uoou.gov.cz). Пишіть на <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>Діти</h2><p>Застосунок призначений для підприємців і не орієнтований на дітей.</p></section>
+
+<section id="en"><h1>Privacy policy</h1>
+<p class="m">Izolace app (Konstruktor, Kancelář, Odezvy). Effective 21 December 2026.</p>
+<h2>Controller</h2><p>Mykhailo Sakal, sole trader (OSVČ), company ID 22080601, Prague 10, Czech Republic. Contact: <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>What the app processes</h2>
+<ul><li><b>Data on your device.</b> Invoices, price lists, notes and settings in Kancelář are stored only in your browser storage on your device, encrypted with your password (AES-GCM). They are not sent anywhere unless you turn on the cloud yourself.</li>
+<li><b>Cloud account (optional).</b> When you create an account we store your email and password (the password only as a hash) with our provider Supabase (EU servers, Frankfurt). When you upload a backup, an <i>already encrypted</i> copy of your data is stored. Only you hold the key; neither we nor the provider can read the contents.</li>
+<li><b>Konstruktor.</b> Calculations run on your device and are not stored on a server.</li></ul>
+<h2>What we do not do</h2><p>No advertising, no tracking tools, no analytics. We do not sell your data or share it with third parties other than our hosting (GitHub Pages) and cloud (Supabase) providers. Fonts (Google Fonts) are loaded from Google servers, which see your IP address when doing so.</p>
+<h2>Retention and deletion</h2><p>Data on your device stays until you delete it. The cloud copy and account stay until you delete them in the app (Kancelář → Data → Cloud → Delete from cloud / Delete account) or ask by email. Steps: <a href="smazani-uctu.html">smazani-uctu.html</a>.</p>
+<h2>Your rights</h2><p>You have the right of access, rectification, erasure, restriction and portability, and the right to lodge a complaint with the Czech Office for Personal Data Protection (uoou.gov.cz). Write to <a href="mailto:msakal85@icloud.com">msakal85@icloud.com</a>.</p>
+<h2>Children</h2><p>The app is intended for business users and is not directed at children.</p></section>
+</main></body></html>

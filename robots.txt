@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /izolace-strechy/app.html
+Disallow: /izolace-strechy/kancelar.html
+Sitemap: https://izopal.github.io/izolace-strechy/sitemap.xml
