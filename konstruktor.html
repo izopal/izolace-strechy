@@ -2210,10 +2210,13 @@ function cadParse(tx){var d=new DOMParser().parseFromString(tx,'application/xml'
     if(lv&&+lv.textContent>0)t['building:levels']=String(+lv.textContent);
     if(nm&&/^\d{1,5}$/.test((nm.textContent||'').trim()))t['addr:conscriptionnumber']=nm.textContent.trim();
     var pl=b.getElementsByTagNameNS('*','posList'),r=0;
-    for(k=0;k<pl.length;k++){var lr=pl[k].parentNode,ex=lr&&lr.parentNode;if(!lr||lr.localName!=='LinearRing'||!ex||ex.localName!=='exterior')continue;
+    var lastW=null;
+    for(k=0;k<pl.length;k++){var lr=pl[k].parentNode,ex=lr&&lr.parentNode;if(!lr||lr.localName!=='LinearRing'||!ex||(ex.localName!=='exterior'&&ex.localName!=='interior'))continue;
       var v=pl[k].textContent.trim().split(/\s+/).map(Number),g=[];if(v.length<8)continue;var sw=v[0]>3e6&&v[1]<3e6;
       for(m=0;m+1<v.length;m+=2){var x=sw?v[m+1]:v[m],y=sw?v[m]:v[m+1];if(!isFinite(x)||!isFinite(y))break;g.push(cadLL(x,y))}
-      if(g.length<4)continue;n=gid?(+gid+1e10+r*1e8):0;r++;out.push({type:'way',id:n||(2e10+out.length),tags:t,geometry:g,k:1})}}
+      if(g.length<4)continue;
+      if(ex.localName==='interior'){if(lastW)(lastW.holes=lastW.holes||[]).push(g);continue}
+      n=gid?(+gid+1e10+r*1e8):0;r++;lastW={type:'way',id:n||(2e10+out.length),tags:t,geometry:g,k:1};out.push(lastW)}}
   return out}
 function cadGet(bb){if(CADC[bb])return CADC[bb];var p=bb.split(',').map(Number),a=cadM(p[0],p[1]),c=cadM(p[2],p[3]),crs='http://www.opengis.net/def/crs/EPSG/0/3857',
   u=CADU+'?service=WFS&version=2.0.0&request=GetFeature&typeNames=Building&srsName='+crs+'&BBOX='+[a[0],a[1],c[0],c[1]].map(function(x){return Math.round(x)}).join(',')+','+crs,
@@ -2222,6 +2225,19 @@ function cadGet(bb){if(CADC[bb])return CADC[bb];var p=bb.split(',').map(Number),
 function cadPip(P,x,y){var c=false,i,j;for(i=0,j=P.length-1;i<P.length;j=i++){if((P[i][1]>x)!==(P[j][1]>x)&&y<(P[j][0]-P[i][0])*(x-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c}return c}
 function cadCen(P){var a=0,b=0,n=P.length-1||1,i;for(i=0;i<n;i++){a+=P[i][0];b+=P[i][1]}return [a/n,b/n]}
 /* Об'єднання: геометрія з кадастру; теги (адреса, висота, назва) з OSM для тієї самої будівлі; будівлі лише з OSM лишаються (дрібні споруди, яких кадастр не веде). */
+/* Накладки: якщо менший контур лежить майже весь усередині більшого (дубль, надбудова, друга геометрія тієї самої будівлі), лишаємо більший; двір (отвір) контуром усередині не вважається. */
+function cadDup(L){var n=L.length,i,j,k,drop={},I=[];
+  L.forEach(function(e,i){var P=e.geometry,la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9,c=cadCen(P);P.forEach(function(q){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});
+    var kx=Math.cos(c[0]*Math.PI/180),a=0;for(k=0;k<P.length-1;k++)a+=P[k][1]*kx*P[k+1][0]-P[k+1][1]*kx*P[k][0];
+    I[i]={b:[la0,la1,lo0,lo1],c:c,a:Math.abs(a/2),pts:[c].concat(P.slice(0,-1).map(function(q){return [c[0]+.8*(q[0]-c[0]),c[1]+.8*(q[1]-c[1])]}))}});
+  for(i=0;i<n;i++){if(drop[i])continue;for(j=0;j<n;j++){if(i===j||drop[j]||I[j].a<=I[i].a)continue;var bj=I[j].b,bi=I[i].b;if(bi[0]<bj[0]||bi[1]>bj[1]||bi[2]<bj[2]||bi[3]>bj[3])continue;
+      var ins=0,tot=I[i].pts.length;I[i].pts.forEach(function(q){if(cadPip(L[j].geometry,q[1],q[0])&&!(L[j].holes||[]).some(function(h){return cadPip(h,q[1],q[0])}))ins++});
+      if(ins/tot>=.8){drop[i]=1;break}}}
+  /* Кадастр має пріоритет: будівля лише з OSM, що хоч наполовину накладається на кадастровий контур (або містить його центр), відкидається; лишаються тільки ті, яких кадастр не має. */
+  for(i=0;i<n;i++){if(drop[i]||L[i].k)continue;for(j=0;j<n;j++){if(i===j||drop[j]||!L[j].k)continue;var bj2=I[j].b,bi2=I[i].b;if(bi2[1]<bj2[0]||bi2[0]>bj2[1]||bi2[3]<bj2[2]||bi2[2]>bj2[3])continue;
+      var ins2=0;I[i].pts.forEach(function(q){if(cadPip(L[j].geometry,q[1],q[0]))ins2++});
+      if(ins2/I[i].pts.length>=.5||cadPip(L[i].geometry,I[j].c[1],I[j].c[0])){drop[i]=1;break}}}
+  return L.filter(function(e,i){return !drop[i]})}
 function cadMerge(cad,osm){var O=osm?osm.elements.filter(function(e){return e.type==='way'&&e.tags&&e.tags.building}):[],used={},res=[];
   O.forEach(function(e){var P=e.geometry,la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;P.forEach(function(q){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});e._b=[la0,la1,lo0,lo1];e._c=cadCen(P)});
   cad.forEach(function(c){var cc=cadCen(c.geometry),hit=null;
@@ -2231,7 +2247,7 @@ function cadMerge(cad,osm){var O=osm?osm.elements.filter(function(e){return e.ty
       res.push({type:'way',id:c.id,tags:t,geometry:c.geometry,k:1})}
     else res.push(c)});
   O.forEach(function(e,i){if(!used[i])res.push({type:'way',id:e.id,tags:e.tags,geometry:e.geometry})});
-  return {elements:res}}
+  return {elements:cadDup(res)}}
 function osmLoad(key,q,gen){var lab=key.charAt(0),bb=key.slice(1);
   if(lab!=='b'||!cadIn(bb))return osmLoad0(key,q,gen);
   var pO=osmLoad0(key,q,gen),pC=cadGet(bb);pC.catch(function(){});pO.catch(function(){});
