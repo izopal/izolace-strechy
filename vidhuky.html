@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="uk">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
+<head><style>html,body{background:#12263f}</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
 <script src="i18n-vidhuky.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Odpovědi</title>
+<title>Poptávky</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="ui.css">
@@ -24,7 +24,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 syste
 body{min-height:100vh;padding:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg)) fixed}
 .w{width:min(560px,100%);margin:0 auto;display:grid;gap:12px}
 .bk{color:var(--mut);text-decoration:none;font-size:15px;padding:8px 0;display:inline-block;background:none;border:0;font-family:inherit}
-h1{margin:0;font-size:24px}p.n{margin:0;color:var(--mut);font-size:14px}
+h1{margin:0;font-size:24px}.hc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;max-width:46%;white-space:nowrap}.hc h1{font-size:19px;line-height:1.15}.hc #hS{font-size:12px;color:var(--mut);line-height:1.2;margin-top:1px}p.n{margin:0;color:var(--mut);font-size:14px}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:var(--bg2);border:1.5px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
@@ -83,7 +83,7 @@ details summary{cursor:pointer;font-weight:700}
 .tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mut);font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:10px 8px}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 #pn-list{display:grid;gap:12px;width:100%}
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hrow{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill.act{font-size:15px;padding:9px 16px}
 .sw{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:2px 0 6px;scrollbar-width:none;width:100%}
 .sw::-webkit-scrollbar{display:none}
@@ -254,9 +254,8 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 </head>
 <body>
 <div class="w" id="L">
-  <div class="hrow"><a class="bk br" href="app.html" aria-label="Головна"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></a><button type="button" class="tbt" id="bSel" hidden>Вибрати</button><button type="button" class="tbt" id="sAll">Вибрати всі</button><button type="button" class="tbt tbx" id="sR" aria-label="Відновити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.8-6.1M4 4v5h5"/></svg></button><button type="button" class="tbt tbx" id="sX" aria-label="Закрити"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
+  <div class="hrow"><a class="bk br" href="app.html" aria-label="Головна"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></a><div class="hc"><h1 id="h">Запити</h1><span id="hS">Список</span></div><button type="button" class="tbt" id="bSel" hidden>Вибрати</button><button type="button" class="tbt" id="sAll">Вибрати всі</button><button type="button" class="tbt tbx" id="sR" aria-label="Відновити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.8-6.1M4 4v5h5"/></svg></button><button type="button" class="tbt tbx" id="sX" aria-label="Закрити"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
   <button class="pill p act" id="bUpd" type="button" hidden>Оновити</button>
-  <h1 id="h">Відгуки</h1>
   <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-p="list" aria-selected="true">Список</button><button class="tab" role="tab" data-p="vz" aria-selected="false">Візитка</button><button class="tab" role="tab" data-p="tp" aria-selected="false">Тексти</button><button class="tab" role="tab" data-p="gm" aria-selected="false">Налаштування</button></nav>
   <div id="pn-list" class="w">
   <div class="srow"><p class="n" id="gst"></p></div>
@@ -521,7 +520,7 @@ $('ltail').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' 
 window.addEventListener('resize',function(){if(!$('L').hidden)lrefresh()});
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;$('nx2').disabled=!n;$('nx2').hidden=true;dockUi();if(typeof selUi==='function')selUi();if(typeof lrefresh==='function')lrefresh()}
 function chN(){return Object.keys(chk).filter(function(k){return chk[k]}).length}
-function selUi(){var n=chN(),tn=trN(),tr=typeof TABN!=='undefined'&&TABN==='tr';$('h').textContent=selm?(n?('Вибрано: '+n):'Оберіть'):trm?(tn?('Вибрано: '+tn):'Оберіть'):tr?'Кошик':'Відгуки';$('tRes').textContent=tn?('Відновити ('+tn+')'):'Відновити все';$('tDel').textContent=$('tDel').getAttribute('data-c')?('Точно? ('+(tn||trash.length)+')'):(tn?('Стерти ('+tn+')'):'Стерти все');$('sDel').disabled=!n;var xb=$('sX'),dl=(!trm&&selm&&n>0)||(trm&&tn>0);xb.classList.toggle('del',dl);if(!dl)xb.classList.remove('cf');document.body.classList.toggle('trs',trm&&tn>0);xb.setAttribute('aria-label',dl?(trm?'Стерти':'Видалити'):'Закрити');$('sDel').querySelector('span').textContent=$('sDel').getAttribute('data-c')?('Точно? ('+n+')'):'';$('sAll').textContent=trm?((tn&&tn===trash.length)?'Зняти всі':'Вибрати всі'):((n&&n===items.length)?'Зняти всі':'Вибрати всі');
+function selUi(){var n=chN(),tn=trN(),tr=typeof TABN!=='undefined'&&TABN==='tr';$('h').textContent=selm?(n?('Вибрано: '+n):'Оберіть'):trm?(tn?('Вибрано: '+tn):'Оберіть'):tr?'Кошик':'Запити';$('tRes').textContent=tn?('Відновити ('+tn+')'):'Відновити все';$('tDel').textContent=$('tDel').getAttribute('data-c')?('Точно? ('+(tn||trash.length)+')'):(tn?('Стерти ('+tn+')'):'Стерти все');$('sDel').disabled=!n;var xb=$('sX'),dl=(!trm&&selm&&n>0)||(trm&&tn>0);xb.classList.toggle('del',dl);if(!dl)xb.classList.remove('cf');document.body.classList.toggle('trs',trm&&tn>0);xb.setAttribute('aria-label',dl?(trm?'Стерти':'Видалити'):'Закрити');$('sDel').querySelector('span').textContent=$('sDel').getAttribute('data-c')?('Точно? ('+n+')'):'';$('sAll').textContent=trm?((tn&&tn===trash.length)?'Зняти всі':'Вибрати всі'):((n&&n===items.length)?'Зняти всі':'Вибрати всі');
   var fn=Object.keys(sel).filter(function(k){return sel[k]}).length,go=!selm&&fn>0&&!tr;$('bSel').textContent=go?('Далі ('+fn+')'):'Вибрати';$('bSel').classList.toggle('go',go);$('bSel').hidden=(typeof TABN!=='undefined'&&TABN!=='list'&&TABN!=='tr')||(tr?!trash.length:(!items.length&&!selm));
   Array.prototype.forEach.call($('list').querySelectorAll('.row'),function(r){r.querySelector('.cir').classList.toggle('on',!!chk[r.getAttribute('data-ix')]);r.classList.toggle('sl',!!chk[r.getAttribute('data-ix')])})}
 function selMode(on){selm=on;chk={};closeRows(null);$('L').classList.toggle('selm',on);document.body.classList.toggle('selm',on);$('sbar2').hidden=true;$('sDel').removeAttribute('data-c');$('nx2').style.display=on?'none':'';if(on)closeArc();selUi();var lo=$('list');clearTimeout(selMode._t);lo.style.transition='opacity .14s ease';lo.style.opacity='0';selMode._t=setTimeout(function(){lrefresh();lo.style.transition='opacity .26s ease';lo.style.opacity='1'},160)}
@@ -729,7 +728,7 @@ function tab(n){
   ['list','zk','vz','tp','gm','tr'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
   $('bar').hidden=$('L').hidden||n!=='list';
-  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='tr'?'Кошик':n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];
+  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='tr'?'Кошик':n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];$('hS').textContent=$('secT').textContent;
   if(n==='list')lrefresh();
   selUi();
   if(n==='tp')['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))});
@@ -876,6 +875,12 @@ function pullNew(tok){
     });
   }).catch(function(e){gst('Не вдалось прочитати пошту: '+(e&&e.message||e)+'. Спробуйте ще раз.')});
 }
+var BGF=null;
+function bgGo(cb){
+  if(BGF)return;var f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:0;height:0;border:0;visibility:hidden';
+  var done=false,tm=0;function fin(ok){if(done)return;done=true;clearTimeout(tm);removeEventListener('message',on);try{f.remove()}catch(e){}BGF=null;cb(ok)}
+  function on(ev){if(ev.origin!==location.origin||ev.source!==f.contentWindow)return;var d=ev.data||{};if(d.izoPend!==undefined){try{var tj=JSON.parse(sessionStorage.getItem('ohl_tok')||'null');if(tj&&tj.e>Date.now()){TOK=tj.t;TEXP=tj.e}}catch(e){}try{load();render();ui()}catch(e){}fin(true)}else if(d.izoErr)fin(false)}
+  addEventListener('message',on);tm=setTimeout(function(){fin(false)},9000);BGF=f;f.src='vidhuky.html?bg=1';document.body.appendChild(f)}
 function oaNonce(){var n='';try{n=sessionStorage.getItem('ohl_n')||'';if(!n){var a=crypto.getRandomValues(new Uint8Array(16));n=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');sessionStorage.setItem('ohl_n',n)}}catch(e){}return n}
 function go(mode,silent){
   if(navigator.onLine===false){try{gst('Немає мережі')}catch(e){}return}
@@ -885,7 +890,7 @@ function go(mode,silent){
 }
 $('bUpd').addEventListener('click',function(){
   if(!$('f-cid').value.trim()){doClip();return}
-  if(haveTok())pullNew(TOK);else go('ohl',false);
+  if(haveTok())pullNew(TOK);else bgGo(function(ok){if(ok&&haveTok())pullNew(TOK);else go('ohl',false)});
 });
 /* автоперевірка при відкритті */
 var AUTO=true;try{AUTO=localStorage.getItem('ohl_auto')!=='0'}catch(e){}
@@ -974,8 +979,9 @@ function dockUi(){
 
 /* відкрили розділ: показуємо «нове» і гасимо лічильник на головній */
 if(BG){load();var pst=function(){try{parent.postMessage({izoPend:PEND},location.origin)}catch(e){}};
-  if(RET){if(RET.tok)checkNew(TOK).then(pst)}
+  if(RET){if(RET.tok)checkNew(TOK).then(pst);else{try{parent.postMessage({izoErr:1},location.origin)}catch(e){}}}
   else if($('f-cid').value.trim()){if(haveTok())checkNew(TOK).then(pst);else go('ohlbg',true)}
+  else{try{parent.postMessage({izoErr:1},location.origin)}catch(e){}}
   return;
 }
 load();trLoad();trRender();items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();render();ui();
@@ -991,7 +997,7 @@ if(RET){
   if(haveTok())checkNew(TOK);
   else if(AUTO){
     var last=0;try{last=parseInt(localStorage.getItem('ohl_last')||'0',10)||0}catch(e){}
-    if(Date.now()-last>15*60000){try{localStorage.setItem('ohl_last',String(Date.now()))}catch(e){}go('ohlchk',true)}
+    if(Date.now()-last>15*60000){try{localStorage.setItem('ohl_last',String(Date.now()))}catch(e){}bgGo(function(ok){if(!ok){NEEDLOGIN=true;ui();gst('Потрібен вхід Google. Натисніть «Увійти й оновити».')}})}
   }
 }
 })();

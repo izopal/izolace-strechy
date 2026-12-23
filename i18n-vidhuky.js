@@ -8,7 +8,7 @@ window.I18N_V={
 "Відновити": "Obnovit",
 "Закрити": "Zavřít",
 "Оновити": "Aktualizovat",
-"Відгуки": "Odpovědi",
+"Запити": "Poptávky",
 "Список": "Seznam",
 "Візитка": "Vizitka",
 "Тексти": "Texty",
@@ -198,7 +198,7 @@ window.I18N_V={
 "Відновити": "Restore",
 "Закрити": "Close",
 "Оновити": "Refresh",
-"Відгуки": "Replies",
+"Запити": "Enquiries",
 "Список": "List",
 "Візитка": "Business card",
 "Тексти": "Texts",
@@ -398,7 +398,7 @@ function walk(n){if(n.nodeType===3){nodeT(n);return}if(n.nodeType!==1)return;if(
 function run(root){BUSY=true;try{walk(root||document.body);if(CY.test(otitle))document.title=tr(otitle)}finally{BUSY=false}}
 var mo=new MutationObserver(function(ms){if(BUSY||lang==='uk'&&!ms.length)return;BUSY=true;try{ms.forEach(function(m){if(m.type==='characterData')nodeT(m.target);else if(m.type==='attributes')attrs(m.target);else m.addedNodes.forEach(walk)})}finally{BUSY=false}});
 var box=document.createElement('div');box.innerHTML='<button type="button" data-l="cs">CZ</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button>';
-var TT={uk:'Відгуки',cs:'Odpovědi',en:'Replies'};function mark(){document.querySelectorAll('.langsw button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang;document.title=TT[lang]}
+var TT={uk:'Запити',cs:'Poptávky',en:'Enquiries'};function mark(){document.querySelectorAll('.langsw button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===lang)});document.documentElement.lang=lang;document.title=TT[lang]}
 function setLang(l){if(LANGS.indexOf(l)<0||l===lang)return;lang=l;try{localStorage.setItem('lang',LC[l]);localStorage.setItem('izo_lang',LC[l])}catch(_){}mark();run(document.body);try{window.dispatchEvent(new CustomEvent('izolang',{detail:l}))}catch(_){}}
 box.onclick=function(e){var b=e.target.closest('button');if(b)setLang(b.dataset.l)};
 function init(){var host=document.getElementById('lsw');if(host){host.innerHTML=box.innerHTML;host.onclick=box.onclick}mark();run(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:SK})}
