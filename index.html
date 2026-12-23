@@ -85,8 +85,9 @@ section h2{font-size:clamp(34px,5vw,52px);text-transform:uppercase;margin-bottom
 .copy{font:600 12px var(--body);margin-left:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:2px 9px;cursor:pointer}
 footer{background:var(--navy-d);color:#aebbd0;font-size:14px}
 footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-[lang-ua]{display:none}
+[lang-ua],[lang-en]{display:none}
 html.ua [lang-cz]{display:none} html.ua [lang-ua]{display:revert}
+html.en [lang-cz]{display:none} html.en [lang-en]{display:revert}
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;gap:26px;padding-block:8px 48px}.hero img{max-width:190px;margin-top:-34px}
   .svc{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:34px}}
@@ -307,8 +308,8 @@ a[href="#kontakt"],a[href="kancelar.html"][rel]{display:inline-flex;align-items:
 </head>
 <body>
 
-<nav class="nav" id="nav" aria-label="Navigace"><div class="wrap"><b>Izolace střechy</b><a href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span></a></div><i id="prog"></i></nav>
-<a class="cta-fab" id="fab" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span></a>
+<nav class="nav" id="nav" aria-label="Navigace"><div class="wrap"><b id="nbr">Izolace střechy</b><a href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span><span lang-en>Contact</span></a></div><i id="prog"></i></nav>
+<a class="cta-fab" id="fab" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакт</span><span lang-en>Contact</span></a>
 
 <header class="top">
  <div class="art" aria-hidden="true">
@@ -318,129 +319,138 @@ a[href="#kontakt"],a[href="kancelar.html"][rel]{display:inline-flex;align-items:
   
  </div>
  <div class="wrap">
-  <div class="bar" role="group" aria-label="Jazyk / Мова">
-   <button id="bcz" aria-pressed="true">CZ</button><button id="bua" aria-pressed="false">UA</button>
+  <div class="bar langsw" role="group" aria-label="Jazyk">
+   <button id="bcz" aria-pressed="true">CZ</button><button id="bua" aria-pressed="false">UA</button><button id="ben" aria-pressed="false">EN</button>
   </div>
   <div class="hero">
    <div class="logo" role="img" aria-label="Logo Izolace střechy"><div class="mv"><div class="lw"><div class="hole"><div class="hole3"><div class="base"></div></div></div><div class="lg lgA"></div><div class="lg lgB"></div><div class="lg lgF"></div><div class="lg lgT"></div><div class="spin"></div></div><div class="gl"></div><div class="fw"><div class="fi"></div></div><i class="sp" style="--x:26px;--y:-18px;left:80%;top:47%;animation-delay:.2s"></i><i class="sp" style="--x:34px;--y:-30px;left:86%;top:42%;animation-delay:1.1s"></i><i class="sp" style="--x:22px;--y:-8px;left:90%;top:52%;animation-delay:.7s"></i><i class="sp" style="--x:40px;--y:-24px;left:76%;top:54%;animation-delay:1.7s"></i><i class="sp" style="--x:30px;--y:-36px;left:84%;top:38%;animation-delay:2.3s"></i></div></div>
    <div>
-    <p class="eyebrow"><span lang-cz>Praha 10</span><span lang-ua>Прага 10</span></p>
-    <h1>Izolace<br>střechy</h1>
-    <p class="lead"><span lang-cz>Stránka se právě aktualizuje. Nové zakázky v tuto chvíli nepřijímám.</span><span lang-ua>Сторінка оновлюється. Нових замовлень зараз не приймаю.</span></p>
+    <p class="eyebrow"><span lang-cz>Praha 10</span><span lang-ua>Прага 10</span><span lang-en>Prague 10</span></p>
+    <h1 id="brh">Izolace<br>střechy</h1>
+    <p class="lead"><span lang-cz>Stránka se právě aktualizuje. Nové zakázky v tuto chvíli nepřijímám.</span><span lang-ua>Сторінка оновлюється. Нових замовлень зараз не приймаю.</span><span lang-en>This page is being updated. I am not taking new jobs at the moment.</span></p>
     <div class="cta">
-     <a class="btn" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакти</span></a>
+     <a class="btn" href="#kontakt"><span lang-cz>Kontakt</span><span lang-ua>Контакти</span><span lang-en>Contact</span></a>
     </div>
    </div>
   </div>
  </div>
  <div class="facts"><div class="wrap">
   <span><b>IČO</b>22080601</span>
-  <span><b><span lang-cz>Sídlo</span><span lang-ua>Адреса</span></b>Útulná 2026/10, 100 00 Praha 10</span>
-  <span><b>OSVČ</b><span lang-cz>Mykhailo Sakal</span><span lang-ua>Михайло Сакал</span></span>
+  <span><b><span lang-cz>Sídlo</span><span lang-ua>Адреса</span><span lang-en>Address</span></b>Útulná 2026/10, 100 00 Praha 10</span>
+  <span><b>OSVČ</b><span lang-cz>Mykhailo Sakal</span><span lang-ua>Михайло Сакал</span><span lang-en>Mykhailo Sakal</span></span>
  </div></div>
 </header>
 
 <main>
 <section hidden data-pause id="sluzby" class="bp k-pipes"><div class="wrap">
- <h2><span lang-cz>Co dělám</span><span lang-ua>Що я роблю</span></h2>
- <p class="sub"><span lang-cz>Celé souvrství plochých střech od přípravy podkladu po finální vrstvu. Ceník má přes 200 položek, ze kterých se skládá cena každé zakázky.</span><span lang-ua>Повний пиріг плоского даху: від підготовки основи до фінального шару. Прайс має понад 200 позицій, з яких складається ціна кожного замовлення.</span></p>
+ <h2><span lang-cz>Co dělám</span><span lang-ua>Що я роблю</span><span lang-en>What I do</span></h2>
+ <p class="sub"><span lang-cz>Celé souvrství plochých střech od přípravy podkladu po finální vrstvu. Ceník má přes 200 položek, ze kterých se skládá cena každé zakázky.</span><span lang-ua>Повний пиріг плоского даху: від підготовки основи до фінального шару. Прайс має понад 200 позицій, з яких складається ціна кожного замовлення.</span><span lang-en>Complete flat-roof build-ups from substrate preparation to the final layer. The price list has over 200 items, from which the price of every job is built.</span></p>
  <div class="svc">
-  <div><h3><span lang-cz>Asfaltové pásy</span><span lang-ua>Бітумні рулони</span></h3><p><span lang-cz>Natavení podkladní vrstvy a modifikovaného pásu s posypem jako finální vrstvy, plochy, svislé části a atiky.</span><span lang-ua>Наплавлення підкладного шару та модифікованого полотна з посипкою як фінального шару: площини, вертикальні частини й атики.</span></p></div>
-  <div><h3><span lang-cz>Parozábrana</span><span lang-ua>Пароізоляція</span></h3><p><span lang-cz>Montáž parotěsného asfaltového pásu přitavením, i s hliníkovou vložkou.</span><span lang-ua>Монтаж пароізоляційного бітумного полотна наплавленням, у тому числі з алюмінієвою вкладкою.</span></p></div>
-  <div><h3><span lang-cz>Tepelná izolace</span><span lang-ua>Утеплення</span></h3><p><span lang-cz>Pokládka EPS a XPS, spádové klíny, desky Purenit, broušení polystyrenu.</span><span lang-ua>Укладання EPS і XPS, ухилоутворювальні клини, плити Purenit, шліфування пінополістиролу.</span></p></div>
-  <div><h3><span lang-cz>Detaily</span><span lang-ua>Вузли й деталі</span></h3><p><span lang-cz>Prostupy, komínky, vpusti, přepady, žlaby, lišty, okapnice, napojení na stěny a okna.</span><span lang-ua>Проходки, димарі, воронки, переливи, жолоби, планки, відливи, примикання до стін і вікон.</span></p></div>
-  <div><h3><span lang-cz>Příprava a demontáž</span><span lang-ua>Підготовка й демонтаж</span></h3><p><span lang-cz>Čištění a penetrace podkladu, demontáž starých izolací, lišt a plechů.</span><span lang-ua>Очищення та ґрунтування основи, демонтаж старих ізоляцій, планок і листових елементів.</span></p></div>
-  <div><h3><span lang-cz>Opravy a sondy</span><span lang-ua>Ремонт і зондування</span></h3><p><span lang-cz>Opravy a záplaty střech, sondy do skladby, kotvení do betonu, záchytné systémy.</span><span lang-ua>Ремонт і латки дахів, зондування складу покрівлі, анкерування в бетон, системи безпеки.</span></p></div>
+  <div><h3><span lang-cz>Asfaltové pásy</span><span lang-ua>Бітумні рулони</span><span lang-en>Bitumen membranes</span></h3><p><span lang-cz>Natavení podkladní vrstvy a modifikovaného pásu s posypem jako finální vrstvy, plochy, svislé části a atiky.</span><span lang-ua>Наплавлення підкладного шару та модифікованого полотна з посипкою як фінального шару: площини, вертикальні частини й атики.</span><span lang-en>Torch-applied base layer and modified membrane with a granule finish as the top layer: surfaces, vertical parts and parapets.</span></p></div>
+  <div><h3><span lang-cz>Parozábrana</span><span lang-ua>Пароізоляція</span><span lang-en>Vapour barrier</span></h3><p><span lang-cz>Montáž parotěsného asfaltového pásu přitavením, i s hliníkovou vložkou.</span><span lang-ua>Монтаж пароізоляційного бітумного полотна наплавленням, у тому числі з алюмінієвою вкладкою.</span><span lang-en>Installing a bitumen vapour barrier membrane by torch application, including with an aluminium insert.</span></p></div>
+  <div><h3><span lang-cz>Tepelná izolace</span><span lang-ua>Утеплення</span><span lang-en>Thermal insulation</span></h3><p><span lang-cz>Pokládka EPS a XPS, spádové klíny, desky Purenit, broušení polystyrenu.</span><span lang-ua>Укладання EPS і XPS, клини для створення схилу, плити Purenit, шліфування пінополістиролу.</span><span lang-en>Laying EPS and XPS, tapered wedges, Purenit boards, polystyrene grinding.</span></p></div>
+  <div><h3><span lang-cz>Detaily</span><span lang-ua>Вузли й деталі</span><span lang-en>Details</span></h3><p><span lang-cz>Prostupy, komínky, vpusti, přepady, žlaby, lišty, okapnice, napojení na stěny a okna.</span><span lang-ua>Проходки, димарі, воронки, переливи, жолоби, планки, відливи, примикання до стін і вікон.</span><span lang-en>Penetrations, chimneys, drains, overflows, gutters, trims, drip edges, connections to walls and windows.</span></p></div>
+  <div><h3><span lang-cz>Příprava a demontáž</span><span lang-ua>Підготовка й демонтаж</span><span lang-en>Preparation and demolition</span></h3><p><span lang-cz>Čištění a penetrace podkladu, demontáž starých izolací, lišt a plechů.</span><span lang-ua>Очищення та ґрунтування основи, демонтаж старих ізоляцій, планок і листових елементів.</span><span lang-en>Cleaning and priming the substrate, removing old insulation, trims and sheet metal.</span></p></div>
+  <div><h3><span lang-cz>Opravy a sondy</span><span lang-ua>Ремонт і зондування</span><span lang-en>Repairs and probes</span></h3><p><span lang-cz>Opravy a záplaty střech, sondy do skladby, kotvení do betonu, záchytné systémy.</span><span lang-ua>Ремонт і латки дахів, зондування складу покрівлі, анкерування в бетон, системи безпеки.</span><span lang-en>Roof repairs and patches, probes into the build-up, anchoring into concrete, fall-protection systems.</span></p></div>
  </div>
 </div></section>
 
 <section hidden data-pause class="bp alt k-base" id="postup"><div class="wrap">
- <h2><span lang-cz>Jak spolupráce probíhá</span><span lang-ua>Як ми працюємо</span></h2>
- <p class="sub"><span lang-cz>Jasné ceny položek, ať víte, za co platíte.</span><span lang-ua>Чіткі ціни позицій, щоб ви знали, за що платите.</span></p>
+ <h2><span lang-cz>Jak spolupráce probíhá</span><span lang-ua>Як ми працюємо</span><span lang-en>How we work together</span></h2>
+ <p class="sub"><span lang-cz>Jasné ceny položek, ať víte, za co platíte.</span><span lang-ua>Чіткі ціни позицій, щоб ви знали, за що платите.</span><span lang-en>Clear item prices, so you know what you are paying for.</span></p>
  <ol class="steps">
-  <li><h3><span lang-cz>Poptávka</span><span lang-ua>Запит</span></h3><p><span lang-cz>Pošlete výkres nebo popis střechy a rozsah prací.</span><span lang-ua>Надішліть креслення або опис даху та обсяг робіт.</span></p></li>
-  <li><h3><span lang-cz>Nabídka</span><span lang-ua>Пропозиція</span></h3><p><span lang-cz>Cena se skládá z položek ceníku.</span><span lang-ua>Ціна складається з позицій прайсу.</span></p></li>
-  <li><h3><span lang-cz>Realizace</span><span lang-ua>Виконання</span></h3><p><span lang-cz>Práce podle dohodnutého rozsahu a termínu.</span><span lang-ua>Роботи за узгодженим обсягом і термінами.</span></p></li>
-  <li><h3><span lang-cz>Výkaz a faktura</span><span lang-ua>Відомість і рахунок</span></h3><p><span lang-cz>Faktura s výkazem prací po položkách, množství i ceny.</span><span lang-ua>Рахунок із відомістю робіт по позиціях: обсяги й ціни.</span></p></li>
+  <li><h3><span lang-cz>Poptávka</span><span lang-ua>Запит</span><span lang-en>Enquiry</span></h3><p><span lang-cz>Pošlete výkres nebo popis střechy a rozsah prací.</span><span lang-ua>Надішліть креслення або опис даху та обсяг робіт.</span><span lang-en>Send a drawing or a description of the roof and the scope of work.</span></p></li>
+  <li><h3><span lang-cz>Nabídka</span><span lang-ua>Пропозиція</span><span lang-en>Quotation</span></h3><p><span lang-cz>Cena se skládá z položek ceníku.</span><span lang-ua>Ціна складається з позицій прайсу.</span><span lang-en>The price is built from price-list items.</span></p></li>
+  <li><h3><span lang-cz>Realizace</span><span lang-ua>Виконання</span><span lang-en>Execution</span></h3><p><span lang-cz>Práce podle dohodnutého rozsahu a termínu.</span><span lang-ua>Роботи за узгодженим обсягом і термінами.</span><span lang-en>Work according to the agreed scope and schedule.</span></p></li>
+  <li><h3><span lang-cz>Výkaz a faktura</span><span lang-ua>Відомість і рахунок</span><span lang-en>Statement and invoice</span></h3><p><span lang-cz>Faktura s výkazem prací po položkách, množství i ceny.</span><span lang-ua>Рахунок із відомістю робіт по позиціях: обсяги й ціни.</span><span lang-en>An invoice with an itemised statement of work: quantities and prices.</span></p></li>
  </ol>
 </div></section>
 
 <section hidden data-pause class="bp alt" id="realizace"><div class="wrap">
- <h2><span lang-cz>Realizace</span><span lang-ua>Виконані роботи</span></h2>
- <p class="sub"><span lang-cz>Detaily z provedených zakázek: prostupy, patky sloupků, střešní výlezy a hydroizolace ploch.</span><span lang-ua>Деталі з виконаних замовлень: проходки, основи стовпів, покрівельні люки та гідроізоляція площин.</span></p>
+ <h2><span lang-cz>Realizace</span><span lang-ua>Виконані роботи</span><span lang-en>Completed work</span></h2>
+ <p class="sub"><span lang-cz>Detaily z provedených zakázek: prostupy, patky sloupků, střešní výlezy a hydroizolace ploch.</span><span lang-ua>Деталі з виконаних замовлень: проходки, основи стовпів, покрівельні люки та гідроізоляція площин.</span><span lang-en>Details from completed jobs: penetrations, post bases, roof hatches and waterproofing of surfaces.</span></p>
  <div class="gal">
-<figure class="ph"><button type="button" class="phb" aria-label="Střešní výlez a hydroizolace plochy"><img loading="lazy" src="img/foto08.jpg" alt="Střešní výlez a hydroizolace plochy" width="1100" height="825"></button><figcaption><span lang-cz>Střešní výlez a hydroizolace plochy</span><span lang-ua>Покрівельний люк і гідроізоляція площини</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Větrací hlavice a prostupy potrubí"><img loading="lazy" src="img/foto09.jpg" alt="Větrací hlavice a prostupy potrubí" width="1100" height="825"></button><figcaption><span lang-cz>Větrací hlavice a prostupy potrubí</span><span lang-ua>Вентиляційні голівки та проходки труб</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Prostupy potrubí ve štěrkovém záhozu"><img loading="lazy" src="img/foto10.jpg" alt="Prostupy potrubí ve štěrkovém záhozu" width="1100" height="825"></button><figcaption><span lang-cz>Prostupy potrubí ve štěrkovém záhozu</span><span lang-ua>Проходки труб у гравійній засипці</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Patka sloupku pod terénem"><img loading="lazy" src="img/foto11.jpg" alt="Patka sloupku pod terénem" width="1100" height="825"></button><figcaption><span lang-cz>Patka sloupku pod terénem</span><span lang-ua>Основа стовпа під ґрунтом</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Kotvená patka sloupku v zateplení"><img loading="lazy" src="img/foto12.jpg" alt="Kotvená patka sloupku v zateplení" width="1100" height="825"></button><figcaption><span lang-cz>Kotvená patka sloupku v zateplení</span><span lang-ua>Анкерна основа стовпа в утепленні</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Hydroizolace pásu u fasády"><img loading="lazy" src="img/foto13.jpg" alt="Hydroizolace pásu u fasády" width="1100" height="825"></button><figcaption><span lang-cz>Hydroizolace pásu u fasády</span><span lang-ua>Гідроізоляція смуги біля фасаду</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Opracování sloupků, nopová fólie"><img loading="lazy" src="img/foto14.jpg" alt="Opracování sloupků, nopová fólie" width="1100" height="825"></button><figcaption><span lang-cz>Opracování sloupků, nopová fólie</span><span lang-ua>Обробка стовпів, профільована мембрана</span></figcaption></figure>
-<figure class="ph"><button type="button" class="phb" aria-label="Detail prostupů sloupků"><img loading="lazy" src="img/foto15.jpg" alt="Detail prostupů sloupků" width="1100" height="825"></button><figcaption><span lang-cz>Detail prostupů sloupků</span><span lang-ua>Деталь проходок стовпів</span></figcaption></figure>
-<figure class="ph wd"><button type="button" class="phb" aria-label="Svislá hydroizolace stěny – asfaltové pásy"><img loading="lazy" alt="Svislá hydroizolace stěny – asfaltové pásy" src="img/foto16.jpg" width="755" height="949"></button><figcaption><span lang-cz>Svislá hydroizolace stěny – asfaltové pásy</span><span lang-ua>Вертикальна гідроізоляція стіни – бітумні смуги</span></figcaption></figure>
-<figure class="ph wd"><button type="button" class="phb" aria-label="Detail asfaltového pásu a přeplátování"><img loading="lazy" alt="Detail asfaltového pásu a přeplátování" src="img/foto17.jpg" width="850" height="949"></button><figcaption><span lang-cz>Detail asfaltového pásu a přeplátování</span><span lang-ua>Деталь бітумного полотна та нахлесту</span></figcaption></figure>
-<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video01.mp4" aria-label="Plochá střecha s atikou a vpustí – asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto18.jpg" src="img/video01.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Plochá střecha s atikou a vpustí – asfaltové pásy</span><span lang-ua>Плоский дах з атикою та воронкою – бітумні рулони</span></figcaption></figure>
-<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video02.mp4" aria-label="Hydroizolace soklu a stěny – svislé asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto19.jpg" src="img/video02.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Hydroizolace soklu a stěny – svislé asfaltové pásy</span><span lang-ua>Гідроізоляція цоколя та стіни – вертикальні бітумні смуги</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Střešní výlez a hydroizolace plochy"><img loading="lazy" src="img/foto08.jpg" alt="Střešní výlez a hydroizolace plochy" width="1100" height="825"></button><figcaption><span lang-cz>Střešní výlez a hydroizolace plochy</span><span lang-ua>Покрівельний люк і гідроізоляція площини</span><span lang-en>Roof hatch and surface waterproofing</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Větrací hlavice a prostupy potrubí"><img loading="lazy" src="img/foto09.jpg" alt="Větrací hlavice a prostupy potrubí" width="1100" height="825"></button><figcaption><span lang-cz>Větrací hlavice a prostupy potrubí</span><span lang-ua>Вентиляційні голівки та проходки труб</span><span lang-en>Ventilation heads and pipe penetrations</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Prostupy potrubí ve štěrkovém záhozu"><img loading="lazy" src="img/foto10.jpg" alt="Prostupy potrubí ve štěrkovém záhozu" width="1100" height="825"></button><figcaption><span lang-cz>Prostupy potrubí ve štěrkovém záhozu</span><span lang-ua>Проходки труб у гравійній засипці</span><span lang-en>Pipe penetrations in gravel ballast</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Patka sloupku pod terénem"><img loading="lazy" src="img/foto11.jpg" alt="Patka sloupku pod terénem" width="1100" height="825"></button><figcaption><span lang-cz>Patka sloupku pod terénem</span><span lang-ua>Основа стовпа під ґрунтом</span><span lang-en>Post base below ground</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Kotvená patka sloupku v zateplení"><img loading="lazy" src="img/foto12.jpg" alt="Kotvená patka sloupku v zateplení" width="1100" height="825"></button><figcaption><span lang-cz>Kotvená patka sloupku v zateplení</span><span lang-ua>Анкерна основа стовпа в утепленні</span><span lang-en>Anchored post base in the insulation</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Hydroizolace pásu u fasády"><img loading="lazy" src="img/foto13.jpg" alt="Hydroizolace pásu u fasády" width="1100" height="825"></button><figcaption><span lang-cz>Hydroizolace pásu u fasády</span><span lang-ua>Гідроізоляція смуги біля фасаду</span><span lang-en>Waterproofing of the strip at the facade</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Opracování sloupků, nopová fólie"><img loading="lazy" src="img/foto14.jpg" alt="Opracování sloupků, nopová fólie" width="1100" height="825"></button><figcaption><span lang-cz>Opracování sloupků, nopová fólie</span><span lang-ua>Обробка стовпів, профільована мембрана</span><span lang-en>Finishing around posts, dimpled membrane</span></figcaption></figure>
+<figure class="ph"><button type="button" class="phb" aria-label="Detail prostupů sloupků"><img loading="lazy" src="img/foto15.jpg" alt="Detail prostupů sloupků" width="1100" height="825"></button><figcaption><span lang-cz>Detail prostupů sloupků</span><span lang-ua>Деталь проходок стовпів</span><span lang-en>Detail of post penetrations</span></figcaption></figure>
+<figure class="ph wd"><button type="button" class="phb" aria-label="Svislá hydroizolace stěny – asfaltové pásy"><img loading="lazy" alt="Svislá hydroizolace stěny – asfaltové pásy" src="img/foto16.jpg" width="755" height="949"></button><figcaption><span lang-cz>Svislá hydroizolace stěny – asfaltové pásy</span><span lang-ua>Вертикальна гідроізоляція стіни – бітумні смуги</span><span lang-en>Vertical wall waterproofing – bitumen strips</span></figcaption></figure>
+<figure class="ph wd"><button type="button" class="phb" aria-label="Detail asfaltového pásu a přeplátování"><img loading="lazy" alt="Detail asfaltového pásu a přeplátování" src="img/foto17.jpg" width="850" height="949"></button><figcaption><span lang-cz>Detail asfaltového pásu a přeplátování</span><span lang-ua>Деталь бітумного полотна та нахлесту</span><span lang-en>Detail of the bitumen membrane and overlap</span></figcaption></figure>
+<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video01.mp4" aria-label="Plochá střecha s atikou a vpustí – asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto18.jpg" src="img/video01.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Plochá střecha s atikou a vpustí – asfaltové pásy</span><span lang-ua>Плоский дах з атикою та воронкою – бітумні рулони</span><span lang-en>Flat roof with parapet and drain – bitumen membranes</span></figcaption></figure>
+<figure class="ph vd"><button type="button" class="phb vb" data-src="img/video02.mp4" aria-label="Hydroizolace soklu a stěny – svislé asfaltové pásy"><video muted loop playsinline preload="metadata" poster="img/foto19.jpg" src="img/video02.mp4"></video><span class="play" aria-hidden="true">▶</span></button><figcaption><span lang-cz>Hydroizolace soklu a stěny – svislé asfaltové pásy</span><span lang-ua>Гідроізоляція цоколя та стіни – вертикальні бітумні смуги</span><span lang-en>Plinth and wall waterproofing – vertical bitumen strips</span></figcaption></figure>
  </div></div></section>
 <div id="lb" hidden role="dialog" aria-modal="true"><button type="button" id="lbx" aria-label="Zavřít">×</button><img id="lbi" alt=""><video id="lbv" controls playsinline loop muted hidden></video><div id="lbc"></div></div>
 <section hidden data-pause class="bp k-hatch" id="kalkulator"><div class="wrap">
- <h2><span lang-cz>Orientační kalkulačka</span><span lang-ua>Орієнтовний калькулятор</span></h2>
- <p class="sub"><span lang-cz>Zadejte množství a uvidíte rozmezí ceny za práci. Ceny jsou za práci bez materiálu, nejsem plátcem DPH. Přesnou nabídku připravím po prohlídce nebo podle výkresu.</span><span lang-ua>Вкажіть обсяги й побачите діапазон ціни за роботу. Ціни за роботу без матеріалу, я не є платником ПДВ. Точну пропозицію підготую після огляду або за кресленням.</span></p>
+ <h2><span lang-cz>Orientační kalkulačka</span><span lang-ua>Орієнтовний калькулятор</span><span lang-en>Indicative calculator</span></h2>
+ <p class="sub"><span lang-cz>Zadejte množství a uvidíte rozmezí ceny za práci. Ceny jsou za práci bez materiálu, nejsem plátcem DPH. Přesnou nabídku připravím po prohlídce nebo podle výkresu.</span><span lang-ua>Вкажіть обсяги й побачите діапазон ціни за роботу. Ціни за роботу без матеріалу, я не є платником ПДВ. Точну пропозицію підготую після огляду або за кресленням.</span><span lang-en>Enter quantities to see the price range for labour. Prices are for labour without materials; I am not a VAT payer. I will prepare an exact quotation after an inspection or from a drawing.</span></p>
  <div class="calc">
   <div id="groups"></div>
   <aside class="sum" aria-live="polite">
-   <h3><span lang-cz>Odhad ceny práce</span><span lang-ua>Орієнтовна ціна роботи</span></h3>
-   <div class="big" id="out"><span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span></div>
-   <p><span lang-cz>Konečná cena závisí na stavu podkladu, přístupu na střechu a rozsahu.</span><span lang-ua>Остаточна ціна залежить від стану основи, доступу на дах і обсягу.</span></p>
-   <a class="btn" id="sendcalc" href="#" hidden><span lang-cz>Poslat výpočet e-mailem</span><span lang-ua>Надіслати розрахунок листом</span></a>
-   <button id="reset" type="button"><span lang-cz>Vynulovat</span><span lang-ua>Скинути</span></button>
+   <h3><span lang-cz>Odhad ceny práce</span><span lang-ua>Орієнтовна ціна роботи</span><span lang-en>Estimated labour price</span></h3>
+   <div class="big" id="out"><span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span><span lang-en>Enter quantities</span></div>
+   <p><span lang-cz>Konečná cena závisí na stavu podkladu, přístupu na střechu a rozsahu.</span><span lang-ua>Остаточна ціна залежить від стану основи, доступу на дах і обсягу.</span><span lang-en>The final price depends on the condition of the substrate, roof access and scope.</span></p>
+   <a class="btn" id="sendcalc" href="#" hidden><span lang-cz>Poslat výpočet e-mailem</span><span lang-ua>Надіслати розрахунок листом</span><span lang-en>Send the calculation by e-mail</span></a>
+   <button id="reset" type="button"><span lang-cz>Vynulovat</span><span lang-ua>Скинути</span><span lang-en>Reset</span></button>
   </aside>
  </div>
- <p class="note-law" style="font-size:14px;line-height:1.5;opacity:.9;margin:16px 0 0;max-width:62ch"><span lang-cz>Informativní výpočet, rozpětí platí orientačně k <span data-ck>12/2026</span>. Nejde o nabídku ani návrh na uzavření smlouvy (§ 1732 občanského zákoníku). Cena je závazná až v písemné cenové nabídce nebo smlouvě o dílo po prohlídce.</span><span lang-ua>Інформативний розрахунок, діапазон орієнтовний станом на <span data-ck>12/2026</span>. Це не пропозиція і не оферта на укладення договору (§ 1732 цивільного кодексу). Ціна стає остаточною лише в письмовому кошторисі або договорі після огляду.</span></p>
+ <p class="note-law" style="font-size:14px;line-height:1.5;opacity:.9;margin:16px 0 0;max-width:62ch"><span lang-cz>Informativní výpočet, rozpětí platí orientačně k <span data-ck>12/2026</span>. Nejde o nabídku ani návrh na uzavření smlouvy (§ 1732 občanského zákoníku). Cena je závazná až v písemné cenové nabídce nebo smlouvě o dílo po prohlídce.</span><span lang-ua>Інформативний розрахунок, діапазон орієнтовний станом на <span data-ck>12/2026</span><span lang-en>Indicative calculation; the ranges are approximate as of <span data-ck>12/2026</span>. This is not an offer or a proposal to conclude a contract (§ 1732 of the Czech Civil Code). The price becomes binding only in a written quotation or a contract for work after an inspection.</span>. Це не пропозиція і не оферта на укладення договору (§ 1732 цивільного кодексу). Ціна стає остаточною лише в письмовому кошторисі або договорі після огляду.</span></p>
 </div></section>
 
 <section hidden data-pause class="bp k-vent" id="kliny"><div class="wrap">
- <h2><span lang-cz>Konstruktér střechy</span><span lang-ua>Конструктор даху</span></h2>
- <p class="sub"><span lang-cz>Nakreslete střechu, rozmístěte vpusti a konstruktér spočítá, jaké spádové klíny z EPS jsou potřeba a jak je položit. Výsledek si stáhnete jako PDF nebo pošlete rovnou z telefonu.</span><span lang-ua>Намалюйте дах, розставте воронки, і конструктор підрахує, які ухилоутворюючі клини з EPS потрібні та як їх укласти. Результат можна завантажити як PDF або надіслати прямо з телефона.</span></p>
+ <h2><span lang-cz>Konstruktér střechy</span><span lang-ua>Конструктор даху</span><span lang-en>Roof constructor</span></h2>
+ <p class="sub"><span lang-cz>Nakreslete střechu, rozmístěte vpusti a konstruktér spočítá, jaké spádové klíny z EPS jsou potřeba a jak je položit. Výsledek si stáhnete jako PDF nebo pošlete rovnou z telefonu.</span><span lang-ua>Намалюйте дах, розставте воронки, і конструктор підрахує, які клини з EPS для створення схилу потрібні та як їх укласти. Результат можна завантажити як PDF або надіслати прямо з телефона.</span><span lang-en>Draw the roof, place the drains, and the constructor calculates which tapered EPS wedges are needed and how to lay them. Download the result as a PDF or send it straight from your phone.</span></p>
  <ol class="steps s3">
-  <li><h3><span lang-cz>Nakreslete</span><span lang-ua>Намалюйте</span></h3><p><span lang-cz>Štětcem, obdélníkem nebo zadáním rozměrů. Strany jdou natáhnout prstem.</span><span lang-ua>Пензлем, прямокутником або розмірами. Сторони можна розтягувати пальцем.</span></p></li>
-  <li><h3><span lang-cz>Vpusti</span><span lang-ua>Воронки</span></h3><p><span lang-cz>Počet se navrhne podle plochy, polohu můžete přesunout. Aplikace ukáže odtok vody.</span><span lang-ua>Кількість пропонується за площею, положення можна змінити. Застосунок показує стік води.</span></p></li>
-  <li><h3><span lang-cz>PDF</span><span lang-ua>PDF</span></h3><p><span lang-cz>Plán pokládky, tloušťky a materiál na jedné stránce k odeslání.</span><span lang-ua>План укладання, товщини й матеріал, готові до надсилання.</span></p></li>
+  <li><h3><span lang-cz>Nakreslete</span><span lang-ua>Намалюйте</span><span lang-en>Draw</span></h3><p><span lang-cz>Štětcem, obdélníkem nebo zadáním rozměrů. Strany jdou natáhnout prstem.</span><span lang-ua>Пензлем, прямокутником або розмірами. Сторони можна розтягувати пальцем.</span><span lang-en>With a brush, a rectangle or by entering dimensions. Sides can be dragged with a finger.</span></p></li>
+  <li><h3><span lang-cz>Vpusti</span><span lang-ua>Воронки</span><span lang-en>Drains</span></h3><p><span lang-cz>Počet se navrhne podle plochy, polohu můžete přesunout. Aplikace ukáže odtok vody.</span><span lang-ua>Кількість пропонується за площею, положення можна змінити. Застосунок показує стік води.</span><span lang-en>The number is suggested from the area; you can move the positions. The app shows water flow.</span></p></li>
+  <li><h3><span lang-cz>PDF</span><span lang-ua>PDF</span><span lang-en>PDF</span></h3><p><span lang-cz>Plán pokládky, tloušťky a materiál na jedné stránce k odeslání.</span><span lang-ua>План укладання, товщини й матеріал, готові до надсилання.</span><span lang-en>Laying plan, thicknesses and material on one page, ready to send.</span></p></li>
  </ol>
- <p style="font-size:14px;opacity:.85;margin:18px 0 0"><span lang-cz>Konstruktér slouží k orientačnímu návrhu spádových klínů. Nenahrazuje projektovou dokumentaci ani prohlídku střechy.</span><span lang-ua>Конструктор призначений для орієнтовного розрахунку ухилоутворювальних клинів. Він не замінює проєктну документацію й огляд даху.</span></p>
- <div class="cta" style="margin-top:32px"><a class="btn" id="klbtn" href="konstruktor.html?v=115"><span lang-cz>Otevřít konstruktér</span><span lang-ua>Відкрити конструктор</span></a></div>
- <p class="sub" style="margin:16px 0 0;font-size:15px"><span lang-cz>Orientační výpočet na síti 1×1 m, nejde o projekt. Sklon 1,5 / 2 / 3 %.</span><span lang-ua>Орієнтовний розрахунок на сітці 1×1 м, це не проєкт. Ухил 1,5 / 2 / 3 %.</span></p>
+ <p style="font-size:14px;opacity:.85;margin:18px 0 0"><span lang-cz>Konstruktér slouží k orientačnímu návrhu spádových klínů. Nenahrazuje projektovou dokumentaci ani prohlídku střechy.</span><span lang-ua>Конструктор призначений для орієнтовного розрахунку клинів для створення схилу. Він не замінює проєктну документацію й огляд даху.</span><span lang-en>The constructor is meant for an indicative design of tapered wedges. It does not replace project documentation or a roof inspection.</span></p>
+ <div class="cta" style="margin-top:32px"><a class="btn" id="klbtn" href="konstruktor.html?v=115"><span lang-cz>Otevřít konstruktér</span><span lang-ua>Відкрити конструктор</span><span lang-en>Open the constructor</span></a></div>
+ <p class="sub" style="margin:16px 0 0;font-size:15px"><span lang-cz>Orientační výpočet na síti 1×1 m, nejde o projekt. Sklon 1,5 / 2 / 3 %.</span><span lang-ua>Орієнтовний розрахунок на сітці 1×1 м, це не проєкт. Схил 1,5 / 2 / 3 %.</span><span lang-en>Indicative calculation on a 1×1 m grid, not a design. Slope 1.5 / 2 / 3 %.</span></p>
 </div></section>
 
 <section id="kontakt" class="bp alt k-drain"><div class="wrap two">
  <div class="contact">
-  <h2><span lang-cz>Kontakt</span><span lang-ua>Контакти</span></h2>
-  <p class="sub"><span lang-cz>Volejte nebo pište, odpovím co nejdřív.</span><span lang-ua>Телефонуйте або пишіть, відповім якнайшвидше.</span></p>
+  <h2><span lang-cz>Kontakt</span><span lang-ua>Контакти</span><span lang-en>Contact</span></h2>
+  <p class="sub"><span lang-cz>Volejte nebo pište, odpovím co nejdřív.</span><span lang-ua>Телефонуйте або пишіть, відповім якнайшвидше.</span><span lang-en>Call or write, I will reply as soon as I can.</span></p>
   <dl>
-   <dt><span lang-cz>Telefon</span><span lang-ua>Телефон</span></dt><dd><span id="tel">+420 607 943 346</span><button class="copy" data-c="tel"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span></button></dd>
-   <dt>E-mail</dt><dd><span id="mail">msakal85@icloud.com</span><button class="copy" data-c="mail"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span></button></dd>
-   <dt><span lang-cz>Sídlo</span><span lang-ua>Адреса</span></dt><dd>Útulná 2026/10, 100 00 Praha 10</dd>
+   <dt><span lang-cz>Telefon</span><span lang-ua>Телефон</span><span lang-en>Phone</span></dt><dd><span id="tel">+420 607 943 346</span><button class="copy" data-c="tel"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span><span lang-en>Copy</span></button></dd>
+   <dt>E-mail</dt><dd><span id="mail">msakal85@icloud.com</span><button class="copy" data-c="mail"><span lang-cz>Kopírovat</span><span lang-ua>Копіювати</span><span lang-en>Copy</span></button></dd>
+   <dt><span lang-cz>Sídlo</span><span lang-ua>Адреса</span><span lang-en>Address</span></dt><dd>Útulná 2026/10, 100 00 Praha 10</dd>
    <dt>IČO</dt><dd>22080601</dd>
   </dl>
-  <p style="margin:22px 0 0"><a class="btn" href="tel:+420607943346"><span lang-cz>Zavolat</span><span lang-ua>Зателефонувати</span></a> <a class="btn ghost dk" href="mailto:msakal85@icloud.com"><span lang-cz>Napsat e-mail</span><span lang-ua>Написати листа</span></a></p>
+  <p style="margin:22px 0 0"><a class="btn" href="tel:+420607943346"><span lang-cz>Zavolat</span><span lang-ua>Зателефонувати</span><span lang-en>Call</span></a> <a class="btn ghost dk" href="mailto:msakal85@icloud.com"><span lang-cz>Napsat e-mail</span><span lang-ua>Написати листа</span><span lang-en>Send an e-mail</span></a></p>
  </div>
  <div class="price" hidden data-pause>
-  <h3><span lang-cz>Ceník na vyžádání</span><span lang-ua>Прайс на запит</span></h3>
-  <p><span lang-cz>Pošlu aktuální ceník prací.</span><span lang-ua>Надішлю актуальний прайс робіт.</span></p>
-  <p style="margin:0"><span lang-cz>Neplátce DPH.</span><span lang-ua>Неплатник ПДВ.</span></p>
+  <h3><span lang-cz>Ceník na vyžádání</span><span lang-ua>Прайс на запит</span><span lang-en>Price list on request</span></h3>
+  <p><span lang-cz>Pošlu aktuální ceník prací.</span><span lang-ua>Надішлю актуальний прайс робіт.</span><span lang-en>I will send the current price list for labour.</span></p>
+  <p style="margin:0"><span lang-cz>Neplátce DPH.</span><span lang-ua>Неплатник ПДВ.</span><span lang-en>Not a VAT payer.</span></p>
  </div>
 </div></section>
 </main>
 
-<a class="kvhod" href="kancelar.html" rel="nofollow" aria-label="Вхід"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вхід</a>
-<footer><div class="wrap"><span>Izolace střechy · Mykhailo Sakal, OSVČ</span><a href="kancelar.html" rel="nofollow" style="display:inline-block;padding:10px 18px;border:2px solid #e8891c;border-radius:6px;color:#e8891c;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px">Вхід · Kancelář</a><span>IČO 22080601 · Praha 10 · <a href="kancelar.html" rel="nofollow" style="color:inherit;opacity:.55;text-decoration:none">Vstup</a></span></div></footer>
+<a class="kvhod" href="kancelar.html" rel="nofollow" aria-label="Přihlášení"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span lang-cz>Přihlášení</span><span lang-ua>Вхід</span><span lang-en>Sign in</span></a>
+<footer><div class="wrap"><span><span id="fbr">Izolace střechy</span> · <span lang-cz>Mykhailo Sakal</span><span lang-ua>Михайло Сакал</span><span lang-en>Mykhailo Sakal</span>, OSVČ</span><a href="kancelar.html" rel="nofollow" style="display:inline-block;padding:10px 18px;border:2px solid #e8891c;border-radius:6px;color:#e8891c;font-weight:700;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;font-size:14px"><span lang-cz>Přihlášení · Kancelář</span><span lang-ua>Вхід · Офіс</span><span lang-en>Sign in · Office</span></a><span>IČO 22080601 · Praha 10 · <a href="kancelar.html" rel="nofollow" style="color:inherit;opacity:.55;text-decoration:none"><span lang-cz>Vstup</span><span lang-ua>Вхід</span><span lang-en>Entry</span></a></span></div></footer>
 
 <script>
 (function(){
  var h=document.documentElement,cz=document.getElementById('bcz'),ua=document.getElementById('bua');
- function set(u){h.classList.toggle('ua',u);h.lang=u?'uk':'cs';cz.setAttribute('aria-pressed',!u);ua.setAttribute('aria-pressed',u);var kb=document.getElementById('klbtn');if(kb)kb.href='konstruktor.html?v=115'+(u?'&l=ua':'');try{localStorage.setItem('lang',u?'ua':'cz')}catch(e){}}
- try{if(localStorage.getItem('lang')==='ua')set(true)}catch(e){}
- cz.onclick=function(){set(false)};ua.onclick=function(){set(true)};
+ var be=document.getElementById('ben');
+ var TX={cz:{h:'Izolace<br>střechy',cl:'Zavřít',t:'Izolace střechy',d:'Mykhailo Sakal, OSVČ, Praha 10. Kontaktní stránka.',nav:'Navigace',lg:'Jazyk',logo:'Logo Izolace střechy',kv:'Přihlášení'},ua:{h:'Ваш<br>дах',cl:'Закрити',t:'Ваш дах',d:'Михайло Сакал, ФОП, Прага 10. Контактна сторінка.',nav:'Навігація',lg:'Мова',logo:'Логотип «Ваш дах»',kv:'Вхід'},en:{h:'Your<br>Roof',cl:'Close',t:'Your Roof',d:'Mykhailo Sakal, sole trader, Prague 10. Contact page.',nav:'Navigation',lg:'Language',logo:'Your Roof logo',kv:'Sign in'}};
+ function set(l){if(l!=='ua'&&l!=='en')l='cz';var x=TX[l];var q2=function(i,a,v){var e=document.getElementById(i);if(e)e.setAttribute(a,v)};h.classList.toggle('ua',l==='ua');h.classList.toggle('en',l==='en');h.lang=l==='ua'?'uk':(l==='en'?'en':'cs');cz.setAttribute('aria-pressed',l==='cz');ua.setAttribute('aria-pressed',l==='ua');be.setAttribute('aria-pressed',l==='en');
+  var kb=document.getElementById('klbtn');if(kb)kb.href='konstruktor.html?v=115'+(l==='cz'?'':'&l='+l);
+  try{localStorage.setItem('lang',l);localStorage.setItem('izo_lang',l)}catch(e){}
+  document.title=x.t;var md=document.querySelector('meta[name=description]');if(md)md.setAttribute('content',x.d);
+  var hh=document.getElementById('brh');if(hh)hh.innerHTML=x.h;q2('lbx','aria-label',x.cl);[['nbr',x.t],['fbr',x.t]].forEach(function(p){var e=document.getElementById(p[0]);if(e)e.textContent=p[1]});
+  var q=function(sel,a,v){var e=document.querySelector(sel);if(e)e.setAttribute(a,v)};q('#nav','aria-label',x.nav);q('.bar','aria-label',x.lg);q('.hero .logo','aria-label',x.logo);q('.kvhod','aria-label',x.kv);q('.ldfab','aria-label',x.lg);
+  document.dispatchEvent(new CustomEvent('lgc',{detail:l}))}
+ window.__lg=function(){return h.classList.contains('en')?'en':(h.classList.contains('ua')?'ua':'cz')};
+ window.__setInit=function(){var l='cz';try{l=localStorage.getItem('lang')||'cz'}catch(e){}set(l)};
+ cz.onclick=function(){set('cz')};ua.onclick=function(){set('ua')};be.onclick=function(){set('en')};
  document.querySelectorAll('.copy').forEach(function(b){b.onclick=function(){
   var el=document.getElementById(b.dataset.c),t=el.textContent;
   var fb=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r)};
@@ -460,7 +470,7 @@ a[href="#kontakt"],a[href="kancelar.html"][rel]{display:inline-flex;align-items:
    ['Pokládka EPS','Укладання EPS','m²',85,85],
    ['Pokládka EPS 200–300 mm','Укладання EPS 200–300 мм','m²',100,100],
    ['Pokládka XPS','Укладання XPS','m²',100,100],
-   ['Spádové klíny z EPS','Ухилоутворювальні клини з EPS','m²',135,135]]},
+   ['Spádové klíny z EPS','Клини для створення схилу з EPS','m²',135,135]]},
   {cz:'Atiky a svislé části',ua:'Атики й вертикальні частини',i:[
    ['Pás na atiku nebo stěnu, podkladní vrstva','Полотно на атику чи стіну, підкладний шар','bm',185,185],
    ['Modifikovaný pás na atiku nebo stěnu, finální vrstva','Модифіковане полотно на атику чи стіну, фінальний шар','bm',240,240],
@@ -471,13 +481,16 @@ a[href="#kontakt"],a[href="kancelar.html"][rel]{display:inline-flex;align-items:
    ['Opracování prostupu trubky','Обробка проходки труби','ks',585,585],
    ['Demontáž asfaltových pásů','Демонтаж бітумних полотен','m²',210,210],
    ['Práce v hodinové sazbě, izolatér','Робота за годинною ставкою, ізолювальник','hod',585,585]]}];
+var EN={"Hydroizolace plochy": "Flat-surface waterproofing", "Penetrační nátěr": "Primer coat", "Parotěsný asfaltový pás, přitavení": "Vapour barrier bitumen membrane, torch-applied", "Asfaltový pás, podkladní vrstva": "Bitumen membrane, base layer", "Modifikovaný pás s posypem, finální vrstva": "Modified membrane with granules, top layer", "Tepelná izolace": "Thermal insulation", "Pokládka EPS": "Laying EPS", "Pokládka EPS 200–300 mm": "Laying EPS 200–300 mm", "Pokládka XPS": "Laying XPS", "Spádové klíny z EPS": "Tapered EPS wedges", "Atiky a svislé části": "Parapets and vertical parts", "Pás na atiku nebo stěnu, podkladní vrstva": "Membrane on parapet or wall, base layer", "Modifikovaný pás na atiku nebo stěnu, finální vrstva": "Modified membrane on parapet or wall, top layer", "Montáž lišty": "Installing a trim", "Montáž okapnice": "Installing a drip edge", "Detaily a demontáž": "Details and demolition", "Opracování střešní vpusti": "Finishing a roof drain", "Opracování prostupu trubky": "Finishing a pipe penetration", "Demontáž asfaltových pásů": "Removing bitumen membranes", "Práce v hodinové sazbě, izolatér": "Hourly work, insulation installer"};function E(c){return EN[c]||c}
+ var UN={'m²':['m²','м²','m²'],bm:['bm','пог. м','lm'],ks:['ks','шт','pcs'],hod:['hod','год','h']};function U(u){var x=UN[u]||[u,u,u];return '<span lang-cz>'+x[0]+'</span><span lang-ua>'+x[1]+'</span><span lang-en>'+x[2]+'</span>'}
+ var CCA='<span lang-cz>cca </span><span lang-ua>бл. </span><span lang-en>approx. </span>';
  var gs=document.getElementById('groups'),inputs=[];
  G.forEach(function(g,gi){
   var d=document.createElement('div');d.className='grp';
-  d.innerHTML='<h3><span lang-cz>'+g.cz+'</span><span lang-ua>'+g.ua+'</span></h3>';
+  d.innerHTML='<h3><span lang-cz>'+g.cz+'</span><span lang-ua>'+g.ua+'</span><span lang-en>'+E(g.cz)+'</span></h3>';
   g.i.forEach(function(it,k){
    var id='q'+gi+'_'+k,r=document.createElement('div');r.className='row';
-   r.innerHTML='<label for="'+id+'"><span lang-cz>'+it[0]+'</span><span lang-ua>'+it[1]+'</span><small>'+(it[3]==it[4]?'cca '+it[3]:it[3]+'–'+it[4])+' Kč / '+it[2]+'</small></label>'+
+   r.innerHTML='<label for="'+id+'"><span lang-cz>'+it[0]+'</span><span lang-ua>'+it[1]+'</span><span lang-en>'+E(it[0])+'</span><small>'+(it[3]==it[4]?CCA+it[3]:it[3]+'–'+it[4])+' Kč / '+U(it[2])+'</small></label>'+
     '<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="0 '+it[2]+'" aria-label="'+it[0]+'">';
    d.appendChild(r);var inp=r.querySelector('input');inp.addEventListener('input',calc);inputs.push([inp,it]);
   });gs.appendChild(d);
@@ -485,18 +498,22 @@ a[href="#kontakt"],a[href="kancelar.html"][rel]{display:inline-flex;align-items:
  function f(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}
  function calc(){var a=0,b=0;inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0){a+=q*p[1][3];b+=q*p[1][4]}});
   var o=document.getElementById('out'),sc=document.getElementById('sendcalc');
-  if(!(a>0||b>0)){o.innerHTML='<span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span>';sc.hidden=true;return}
-  var txt=(a==b?'cca '+f(a):f(a)+' – '+f(b))+' Kč';o.textContent=txt;
+  if(!(a>0||b>0)){o.innerHTML='<span lang-cz>Zadejte množství</span><span lang-ua>Вкажіть обсяги</span><span lang-en>Enter quantities</span>';sc.hidden=true;return}
+  var txt=(a==b?'cca '+f(a):f(a)+' – '+f(b))+' Kč';o.innerHTML=(a==b?CCA+f(a):f(a)+' – '+f(b))+' Kč';
   var L=[];inputs.forEach(function(p){var q=parseFloat(p[0].value);if(q>0)L.push('- '+p[1][0]+': '+q+' '+p[1][2])});
   sc.href='mailto:msakal85@icloud.com?subject='+encodeURIComponent('Poptávka – orientační kalkulace')+'&body='+encodeURIComponent('Dobrý den,\n\nzajímá mě tato práce:\n'+L.join('\n')+'\n\nOrientační odhad ceny práce: '+txt+' (bez materiálu a bez DPH).\n\nPřikládám nebo doplním adresu a termín.\n')
   ;sc.hidden=false}
  document.getElementById('reset').onclick=function(){inputs.forEach(function(p){p[0].value=''});calc()};
+ function tr(){var l=window.__lg(),k={cz:0,ua:1,en:2}[l];inputs.forEach(function(p){var it=p[1],nm=l==='ua'?it[1]:(l==='en'?E(it[0]):it[0]);p[0].setAttribute('aria-label',nm);p[0].setAttribute('placeholder','0 '+UN[it[2]][k])})}
+ document.addEventListener('lgc',tr);tr();
  calc();
 })();
 
 (function(){var lb=document.getElementById('lb'),li=document.getElementById('lbi'),lc=document.getElementById('lbc');
 function close(){lb.hidden=true;document.body.style.overflow=''}
-document.querySelectorAll('.phb').forEach(function(b){b.addEventListener('click',function(){var im=b.querySelector('img');li.src=im.src;li.alt=im.alt;lc.textContent=b.parentNode.querySelector('figcaption span:not([lang-ua])') && document.documentElement.classList.contains('ua')?b.parentNode.querySelector('[lang-ua]').textContent:b.parentNode.querySelector('[lang-cz]').textContent;lb.hidden=false;document.body.style.overflow='hidden'})});
+function ptr(){var l=window.__lg();document.querySelectorAll('.phb').forEach(function(b){var c=b.parentNode.querySelector('[lang-'+l+']');if(!c)return;var t=c.textContent;b.setAttribute('aria-label',t);var im=b.querySelector('img');if(im)im.alt=t})}
+document.addEventListener('lgc',ptr);ptr();
+document.querySelectorAll('.phb').forEach(function(b){b.addEventListener('click',function(){var im=b.querySelector('img');li.src=im.src;li.alt=im.alt;lc.textContent=b.parentNode.querySelector('[lang-'+window.__lg()+']').textContent;lb.hidden=false;document.body.style.overflow='hidden'})});
 lb.addEventListener('click',function(e){if(e.target!==li)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})})();
 </script>
 
@@ -541,8 +558,8 @@ function stop(){lv.pause();lv.removeAttribute('src');lv.hidden=true;li.hidden=fa
 new MutationObserver(function(){if(lb.hidden)stop()}).observe(lb,{attributes:true,attributeFilter:['hidden']});
 document.querySelectorAll('.vb').forEach(function(b){b.addEventListener('click',function(){
  lv.src=b.dataset.src;li.hidden=true;lv.hidden=false;lv.muted=true;
- var fc=b.parentNode.querySelector('figcaption');var ua=document.documentElement.classList.contains('ua');
- lc.textContent=fc.querySelector(ua?'[lang-ua]':'[lang-cz]').textContent;lb.hidden=false;document.body.style.overflow='hidden';var pr=lv.play();if(pr&&pr.catch)pr.catch(function(){})})});
+ var fc=b.parentNode.querySelector('figcaption');
+ lc.textContent=fc.querySelector('[lang-'+window.__lg()+']').textContent;lb.hidden=false;document.body.style.overflow='hidden';var pr=lv.play();if(pr&&pr.catch)pr.catch(function(){})})});
 if(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){var v=x.target,f=v.closest('.vd');
  if(x.isIntersecting&&x.intersectionRatio>.5){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});f.classList.add('on')}else{v.pause();f.classList.remove('on')}})},{threshold:[0,.5]});
  document.querySelectorAll('.vd video').forEach(function(v){io.observe(v)})}
@@ -564,10 +581,10 @@ c.addEventListener('focusin',function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.targe
 (function(){
 var st=document.createElement('style');st.textContent='.ldbox{position:relative!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;background:none!important;border:0!important;padding:0!important;display:flex!important;justify-content:flex-end}.ldbox>button{display:none!important}.ldw{position:relative;display:block;width:46px;height:46px}.ldfab{width:46px;height:46px;border-radius:50%;border:2px solid #e8891c;background:rgba(14,28,48,.9);color:#eef3fa;font:700 13px/1 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);padding:0}.ldfab[aria-expanded=true]{color:#e8891c;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}.ldp{position:absolute;right:-12px;top:50%;margin-top:-140px;width:140px;height:280px;background:none;overflow:hidden;touch-action:none;opacity:0;transform:scale(.94);transform-origin:90% 50%;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}.ldp i{position:absolute;left:calc(100% - 35px - 21px - 15px);top:50%;margin-top:-5px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #e8891c}.ldp b{position:absolute;left:calc(100% - 35px - 21px);top:50%;margin-top:-17px;width:42px;height:34px;border-radius:17px;border:2px solid rgba(238,243,250,.25);background:#1b3050;box-shadow:0 3px 8px rgba(0,0,0,.4);color:#eef3fa;font:700 13px/30px system-ui,sans-serif;text-align:center;letter-spacing:.05em;will-change:transform,opacity}.ldp b.cen{border-color:#e8891c;color:#e8891c}.ldp.open{opacity:1;transform:none;pointer-events:auto}';document.head.appendChild(st);
 function setup(box){if(box._ld)return;var bs=[].slice.call(box.querySelectorAll('button'));var LB=bs.filter(function(b){return /^[A-Za-z]{2}$/.test(b.textContent.trim())});if(LB.length<2)return;var cz=LB[0],ua=LB[LB.length-1];box._ld=1;box.classList.add('ldbox');
-  var wr=document.createElement('span');wr.className='ldw';box.appendChild(wr);var fab=document.createElement('button');fab.type='button';fab.className='ldfab';fab.setAttribute('aria-label','Jazyk / Мова');wr.appendChild(fab);
+  var wr=document.createElement('span');wr.className='ldw';box.appendChild(wr);var fab=document.createElement('button');fab.type='button';fab.className='ldfab';fab.setAttribute('aria-label',{cz:'Jazyk',ua:'Мова',en:'Language'}[(window.__lg&&window.__lg())||'cz']);wr.appendChild(fab);
   var panel=document.createElement('div');panel.className='ldp';wr.appendChild(panel);panel.appendChild(document.createElement('i'));
   var L=LB.map(function(b){return [b.textContent.trim().toUpperCase(),b]}),els=L.map(function(l){var b=document.createElement('b');b.textContent=l[0];panel.appendChild(b);return b}),pos=0,drag=null,anim=0,PITCH=52;
-  function cur(){return ua.getAttribute('aria-pressed')==='true'||document.documentElement.classList.contains('ua')&&!cz.getAttribute('aria-pressed')?1:(cz.getAttribute('aria-pressed')==='true'?0:(document.documentElement.lang==='uk'?1:0))}
+  function cur(){for(var i=0;i<LB.length;i++)if(LB[i].getAttribute('aria-pressed')==='true')return i;return 0}
   function label(){fab.textContent=L[cur()][0]}
   function draw(){els.forEach(function(e,i){var d=i-pos;if(els.length>3){d=((d+els.length/2)%els.length+els.length)%els.length-els.length/2}var th=d*PITCH/130,y=130*Math.sin(th),x=130*(1-Math.cos(th));e.style.visibility=Math.abs(y)>125?'hidden':'visible';e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+(-th).toFixed(3)+'rad) scale('+(1.1-Math.min(.25,Math.abs(d)*.2)).toFixed(2)+')';e.style.opacity=Math.max(.35,1-Math.abs(d)*.45).toFixed(2);e.classList.toggle('cen',Math.abs(d)<.5)})}
   function glide(t,ms,done){if(els.length>3){var n=els.length,dd=(((t-pos)+n/2)%n+n)%n-n/2;t=pos+dd}cancelAnimationFrame(anim);var f=pos,t0=performance.now();(function s(n){var k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);pos=f+(t-f)*e;draw();if(k<1)anim=requestAnimationFrame(s);else{pos=t;draw();done&&done()}})(t0)}
@@ -590,6 +607,7 @@ setTimeout(scan,600);setTimeout(scan,1500);window.__ldscan=scan;
 })();
 
 </script>
+<script>try{window.__setInit()}catch(e){}</script>
 <script>/*fx*/(function(){var AC=null;
 /*swipe sound*/(function(){var P=new WeakMap(),ut=0;
 function ua(){ut=Date.now();window.__ut=ut}['touchstart','touchmove','wheel','pointerdown'].forEach(function(ev){addEventListener(ev,ua,{passive:true,capture:true})});

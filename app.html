@@ -66,18 +66,19 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
 </head>
 <body>
 <button class="lg" id="lg" type="button">UA</button>
-<div class="hd"><div class="bw" role="img" aria-label="Izolace střechy"><div class="bull"></div></div><h1>Izolace střechy</h1><p id="sub"></p></div>
+<div class="hd"><div class="bw" role="img" id="bwr" aria-label="Izolace střechy"><div class="bull"></div></div><h1 id="brn">Izolace střechy</h1><p id="sub"></p></div>
 <nav class="menu">
   <a class="k" href="konstruktor.html?app=1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg></span><div><b id="t1"></b><span class="s" id="d1"></span></div></a>
   <a class="c" href="kancelar.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b id="t2">Kancelář</b><span class="s" id="d2"></span></div></a>
   <a class="o" href="vidhuky.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><b id="t4"></b><span class="s" id="d4"></span></div><span class="bdg" id="bdg" hidden></span></a>
 </nav>
-<div style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font:500 12px/1.4 system-ui,sans-serif;color:#7d8da3;pointer-events:none">Версія 26-12.405 · розроблено MSakal · <span id="snd" style="pointer-events:auto;padding:6px 4px;text-decoration:underline;text-underline-offset:2px"></span></div>
+<div style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font:500 12px/1.4 system-ui,sans-serif;color:#7d8da3;pointer-events:none"><span id="vr" data-v="26-12.406"></span><span id="snd" style="pointer-events:auto;padding:6px 4px;text-decoration:underline;text-underline-offset:2px"></span></div>
 <script>
-(function(){var T={ua:{sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t3:'Замовлення',d3:'Пошук тендерів і робіт',t4:'Відгуки',d4:'Оголошення, замовлення, SMS і листи',web:'Відкрити сайт'},cz:{sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t3:'Zakázky',d3:'Hledání tendrů a prací',t4:'Odpovědi',d4:'Inzeráty, zakázky, SMS a e-maily',web:'Otevřít web'}},L='ua';
-try{L=localStorage.getItem('lang')==='cz'?'cz':'ua'}catch(e){}
-function r(){var t=T[L];['sub','t1','d1','t2','d2','t4','d4'].forEach(function(k){document.getElementById(k).textContent=t[k]});document.getElementById('lg').textContent=L==='ua'?'UA':'CZ';document.documentElement.lang=L==='ua'?'uk':'cs';try{localStorage.setItem('lang',L)}catch(e){}}
-document.getElementById('lg').onclick=function(){L=L==='ua'?'cz':'ua';try{localStorage.setItem('lang',L)}catch(e){}r()};r()})();
+(function(){var T={ua:{br:'Ваш дах',sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t4:'Відгуки',d4:'Оголошення, замовлення, SMS і листи',ver:'Версія',dev:'розроблено',snd:'Звук',on:'вкл',off:'викл',ml:'uk',lb:'UA'},cz:{br:'Izolace střechy',sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t4:'Odpovědi',d4:'Inzeráty, zakázky, SMS a e-maily',ver:'Verze',dev:'vyvinul',snd:'Zvuk',on:'zap',off:'vyp',ml:'cs',lb:'CZ'},en:{br:'Your Roof',sub:'Work app',t1:'Roof constructor',d1:'Drawings, drains, wedges, quantities',t2:'Office',d2:'Calculator, invoices, prices, helpers',t4:'Replies',d4:'Ads, orders, SMS and e-mails',ver:'Version',dev:'developed by',snd:'Sound',on:'on',off:'off',ml:'en',lb:'EN'}},L='ua',K={ua:'ua',cz:'cz',en:'en'};
+try{var q=localStorage.getItem('lang');L=K[q]||'ua'}catch(e){}
+function g(i){return document.getElementById(i)}
+function r(){var t=T[L];['sub','t1','d1','t2','d2','t4','d4'].forEach(function(k){g(k).textContent=t[k]});g('brn').textContent=t.br;g('bwr').setAttribute('aria-label',t.br);document.title=t.br;g('lg').textContent=t.lb;g('lg').setAttribute('aria-label',L==='ua'?'Мова':L==='cz'?'Jazyk':'Language');document.documentElement.lang=t.ml;g('vr').textContent=t.ver+' '+g('vr').getAttribute('data-v')+' · '+t.dev+' MSakal · ';try{localStorage.setItem('lang',L);localStorage.setItem('izo_lang',L)}catch(e){}if(window.__sndU)window.__sndU()}
+g('lg').onclick=function(){L=L==='ua'?'cz':L==='cz'?'en':'ua';r()};window.__L=function(){return T[L]};r()})();
 </script>
 <script>function upd(){try{var a=JSON.parse(localStorage.getItem('ohl_items')||'[]'),n=0;a.forEach(function(x){if(x&&x.n)n++});n+=parseInt(localStorage.getItem('ohl_pend')||'0',10)||0;var e=document.getElementById('bdg'),t=new Date(),r=new Date(t.getFullYear(),t.getMonth(),t.getDate(),8,0,0);if(t<r)r.setDate(r.getDate()-1);var l=parseInt(localStorage.getItem('ohl_last')||'0',10)||0,old=l<r.getTime();if(e){if(n>0){e.textContent=n>99?'99+':String(n);e.hidden=false}else{e.hidden=true;e.textContent=''}}}catch(x){}}upd();
 /* автоперевірка пошти при запуску: прихований фрейм (тихий вхід Google) */
@@ -107,7 +108,7 @@ window.fxReveal=function(list){if(!window.IntersectionObserver)return;var io=new
 [].forEach.call(list,function(el){var b=el.getBoundingClientRect();if(b.top>innerHeight)io.observe(el)})};
 })();
 window.fxIn&&fxIn(document.querySelectorAll('.menu a'),{s:60,y:16});</script>
-<script>(function(){var e=document.getElementById('snd');if(!e)return;function u(){var on=true;try{on=localStorage.getItem('izo_snd')!=='0'}catch(x){}e.textContent='Звук: '+(on?'вкл':'викл')}u();e.addEventListener('click',function(ev){ev.stopPropagation();try{localStorage.setItem('izo_snd',localStorage.getItem('izo_snd')==='0'?'1':'0')}catch(x){}u();if(window.fxSnd)window.fxSnd('pop')})})();</script>
+<script>(function(){var e=document.getElementById('snd');if(!e)return;function u(){var on=true;try{on=localStorage.getItem('izo_snd')!=='0'}catch(x){}var t=(window.__L&&window.__L())||{snd:'Звук',on:'вкл',off:'викл'};e.textContent=t.snd+': '+(on?t.on:t.off)}window.__sndU=u;u();e.addEventListener('click',function(ev){ev.stopPropagation();try{localStorage.setItem('izo_snd',localStorage.getItem('izo_snd')==='0'?'1':'0')}catch(x){}u();if(window.fxSnd)window.fxSnd('pop')})})();</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>

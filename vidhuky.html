@@ -3,6 +3,7 @@
 <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
+<script src="i18n-vidhuky.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Odpovědi</title>
@@ -248,6 +249,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 .dk{font:600 var(--ui-fs-cap)/1.1 var(--ui-font);letter-spacing:.01em;text-shadow:none;color:var(--ui-link);height:64px;min-width:96px;gap:4px;padding:6px 14px}
 .dk svg{width:28px;height:28px;filter:none}
 .dk[aria-expanded=true],.dk:active{color:var(--ui-ink);background:var(--ui-surface2);box-shadow:none}
+.langsw{display:flex;gap:8px;margin:4px 0 14px}.langsw button{flex:1;padding:11px 0;border:0;border-radius:14px;background:rgba(255,255,255,.09);color:var(--fg,#eef3fa);font:700 14px var(--body,sans-serif);letter-spacing:.06em}.langsw button[aria-pressed=true]{background:var(--amber,#e8891c);color:#1b1206}
 </style>
 </head>
 <body>
@@ -283,10 +285,11 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
         <label for="tp-subj">Тема</label><textarea id="tp-subj" readonly></textarea>
         <label for="tp-body">Текст</label><textarea id="tp-body" readonly></textarea></div>
     </div>
-    <p class="hint">Підставляється автоматично: {назва} (оголошення), {підпис} (ім’я й телефон), {візитка} (вся візитка). Щоб змінити текст, натисніть олівець.</p>
+    <p class="hint">Підставляється автоматично: {title} (оголошення), {sig} (ім’я й телефон), {card} (вся візитка). Щоб змінити текст, натисніть олівець.</p>
     <div class="rw"><button class="g2" type="button" id="tp-reset">Скинути цей тип до стандартного</button><span class="ok" id="tp-ok"></span></div>
   </div>
   <div class="box" id="gm" hidden>
+    <label>Мова</label><div class="langsw" id="lsw" role="group" aria-label="Мова"></div>
     <label for="f-cid">Google Client ID</label><input type="text" id="f-cid" autocomplete="off" placeholder="....apps.googleusercontent.com">
     <p class="hint">Redirect URI для Google Cloud:</p><p class="hint" id="ruri" style="word-break:break-all;color:#cfe0f7"></p>
     <div class="rw"><button class="pill" id="bClr" type="button">Очистити список</button></div>
@@ -345,11 +348,12 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 var TRK='ohl_trash',trash=[];
 function trLoad(){try{trash=JSON.parse(localStorage.getItem(TRK)||'[]')||[]}catch(e){trash=[]}var lim=Date.now()-30*864e5;trash=trash.filter(function(x){return x&&x.del>lim})}
 function trSave(){try{localStorage.setItem(TRK,JSON.stringify(trash.slice(0,300)))}catch(e){}}
+function LT(x){var l=window.__lang&&window.__lang();return l==='uk'||!x.title?(x.ua||x.title):x.title}
 function trDate(t){var d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'}
 var trm=false,trc={};
 function trN(){return Object.keys(trc).filter(function(k){return trc[k]}).length}
 function trRender(){var l=$('trl');if(!l)return;var h='';
-  trash.forEach(function(x,i){h+='<div class="trr'+(trc[i]?' sl':'')+'" data-i="'+i+'"><i class="cir'+(trc[i]?' on':'')+'"></i><div class="tx"><b>'+esc(x.ua||x.title)+'</b><span>'+esc([x.firm,x.place].filter(Boolean).join(' · '))+'</span></div><span class="dt">'+trDate(x.del)+'</span></div>'});
+  trash.forEach(function(x,i){h+='<div class="trr'+(trc[i]?' sl':'')+'" data-i="'+i+'"><i class="cir'+(trc[i]?' on':'')+'"></i><div class="tx"><b>'+esc(LT(x))+'</b><span>'+esc([x.firm,x.place].filter(Boolean).join(' · '))+'</span></div><span class="dt">'+trDate(x.del)+'</span></div>'});
   l.innerHTML=h;var c=$('trc');if(c)c.textContent=trash.length?('У кошику: '+trash.length+' · зберігаються 30 днів'):'Кошик порожній. Видалені картки спочатку потрапляють сюди.';
   if(typeof selUi==='function')selUi()}
 function trSel(on){trm=!!on;trc={};document.body.classList.toggle('trm',trm);$('tbar').hidden=!trm;$('tDel').removeAttribute('data-c');trRender()}
@@ -403,7 +407,7 @@ function render(){
     var m=[it.firm,it.place].filter(Boolean).join(' · '),m2=[it.kind,it.pay,it.date,it.rate].filter(Boolean).join(' · ');
     h+='<div class="row" data-ix="'+ix+'"><div class="acts"><button type="button" class="ab1 fl" data-flag="'+ix+'">'+FLAG+'<span>'+(sel[ix]?'Зняти':'Мітка')+'</span></button><button type="button" class="ab1 dl" data-d="'+ix+'">'+TRASH+'<span>Видалити</span></button></div>'
      +'<div class="it'+(sel[ix]?' on':'')+(xo[it.k]?' ex':'')+'"><i class="cir'+(chk[ix]?' on':'')+'"></i><div class="bd"><button type="button" class="xp" data-xp="'+ix+'" aria-label="Короткий опис" aria-expanded="'+(xo[it.k]?'true':'false')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ch '+it.t+'">'+TL[it.t]+'</span>'+(sel[ix]?'<span class="flg">'+FLAG+'</span>':'')+(fresh[it.k]?'<span class="new">нове</span>':'')+(it.ver?'<span class="vd">'+(it.ver==='yes'?'Варто':'Можливо')+'</span>':'')
-     +'<div class="t">'+esc(it.ua)+'</div>'+(it.title!==it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
+     +'<div class="t">'+esc(LT(it))+'</div>'+(it.title!==it.ua&&LT(it)===it.ua?'<div class="m">'+esc(it.title)+'</div>':'')
      +'<div class="m">'+esc(m)+'</div>'+(m2?'<div class="m">'+esc(m2)+'</div>':'')
      +'<div class="dsw"><div class="ds">'+(it.desc?esc(it.desc):'<span class="no">Опису ще немає. З’явиться в новому звіті.</span>')+'</div></div>'
      +(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
@@ -698,21 +702,21 @@ function vizit(){
 }
 var INTRO='Jsem OSVČ, izolatér plochých střech (asfaltové pásy SBS/APP, hydroizolace teras a základů, opravy a rekonstrukce střech) a pracuji v Praze a okolí.';
 var DEF={
- job:{sms:'Dobrý den, reaguji na inzerát „{назва}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {підпис}',
-  subj:'Reakce na inzerát – {назва}',
-  body:'Dobrý den,\n\nnarazil jsem na Váš inzerát „{назва}“ a mám zájem o spolupráci. '+INTRO+'\n\nRád bych se dozvěděl více o podmínkách a zda je možná spolupráce formou živnosti nebo subdodávky. Rád si s Vámi zavolám nebo se sejdu, kdykoli se Vám to hodí.\n\nS pozdravem\n{візитка}'},
- tender:{sms:'Dobrý den, reaguji na inzerát „{назва}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {підпис}',
-  subj:'Zájem o zakázku – {назва}',
-  body:'Dobrý den,\n\nzaujala mě zakázka „{назва}“ a zvažuji podání nabídky. '+INTRO+'\n\nProsím o zaslání zadávací dokumentace a informaci o termínu pro podání nabídky, případně o možnosti prohlídky místa.\n\nS pozdravem\n{візитка}'},
- order:{sms:'Dobrý den, reaguji na inzerát „{назва}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {підпис}',
-  subj:'Reakce na poptávku – {назва}',
-  body:'Dobrý den,\n\nreaguji na Vaši poptávku „{назва}“. '+INTRO+'\n\nRád si prohlédnu místo a připravím nezávaznou kalkulaci. Stačí se ozvat a domluvíme termín.\n\nS pozdravem\n{візитка}'}
+ job:{sms:'Dobrý den, reaguji na inzerát „{title}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {sig}',
+  subj:'Reakce na inzerát – {title}',
+  body:'Dobrý den,\n\nnarazil jsem na Váš inzerát „{title}“ a mám zájem o spolupráci. '+INTRO+'\n\nRád bych se dozvěděl více o podmínkách a zda je možná spolupráce formou živnosti nebo subdodávky. Rád si s Vámi zavolám nebo se sejdu, kdykoli se Vám to hodí.\n\nS pozdravem\n{card}'},
+ tender:{sms:'Dobrý den, reaguji na inzerát „{title}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {sig}',
+  subj:'Zájem o zakázku – {title}',
+  body:'Dobrý den,\n\nzaujala mě zakázka „{title}“ a zvažuji podání nabídky. '+INTRO+'\n\nProsím o zaslání zadávací dokumentace a informaci o termínu pro podání nabídky, případně o možnosti prohlídky místa.\n\nS pozdravem\n{card}'},
+ order:{sms:'Dobrý den, reaguji na inzerát „{title}“. Jsem OSVČ izolatér plochých střech, Praha. Mám zájem o spolupráci, prosím o kontakt. {sig}',
+  subj:'Reakce na poptávku – {title}',
+  body:'Dobrý den,\n\nreaguji na Vaši poptávku „{title}“. '+INTRO+'\n\nRád si prohlédnu místo a připravím nezávaznou kalkulaci. Stačí se ozvat a domluvíme termín.\n\nS pozdravem\n{card}'}
 };
 var TPL={};
 try{TPL=JSON.parse(localStorage.getItem('ohl_tpl')||'{}')||{}}catch(e){TPL={}}
 tpFill();
 function tpl(t){var d=DEF[t]||DEF.order,u=TPL[t]||{};return{sms:u.sms!=null?u.sms:d.sms,subj:u.subj!=null?u.subj:d.subj,body:u.body!=null?u.body:d.body}}
-function fillT(str,T,sig,v){return String(str).replace(/\{назва\}/g,function(){return T}).replace(/\{підпис\}/g,function(){return sig}).replace(/\{візитка\}/g,function(){return v})}
+function fillT(str,T,sig,v){return String(str).replace(/\{(?:title|назва)\}/g,function(){return T}).replace(/\{(?:sig|підпис)\}/g,function(){return sig}).replace(/\{(?:card|візитка)\}/g,function(){return v})}
 function mk(it){
   var T=it.title,v=vizit(),nm=$('f-name').value.trim(),tel=$('f-tel').value.trim(),sig=nm+(tel?(nm?', ':'')+tel:''),t=tpl(it.t);
   return{subj:fillT(t.subj,T,sig,v),body:fillT(t.body,T,sig,v),sms:fillT(t.sms,T,sig,v)};
@@ -763,7 +767,7 @@ $('next').addEventListener('click',function(){
   items.forEach(function(it,ix){
     if(!sel[ix])return;var m=mk(it);ids.push([ix,it]);TXT[ix]=m;
     var fp=[it.firm,it.place].filter(Boolean).join(' · ');
-    h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(it.ua)+'</div><div class="m">'+esc(it.title)+'</div>'+(fp?'<div class="m">'+esc(fp)+'</div>':'')+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
+    h+='<div class="box"><span class="ch '+it.t+'">'+TL[it.t]+'</span><div class="t">'+esc(LT(it))+'</div>'+(LT(it)===it.ua?'<div class="m">'+esc(it.title)+'</div>':'')+(fp?'<div class="m">'+esc(fp)+'</div>':'')+(it.closed?'<div class="m cl">'+esc(it.closed)+'</div>':'')
      +'<div class="act">'
      +(it.phone?'<a class="ab sm" href="sms:'+esc(it.phone)+'&body='+encodeURIComponent(m.sms)+'">SMS</a>':'<button class="ab sm" type="button" data-cp="sms" data-ix="'+ix+'" data-no="Номера немає, SMS скопійовано">SMS</button>')
      +(it.email?'<a class="ab ml" href="mailto:'+esc(it.email)+'?subject='+encodeURIComponent(m.subj)+'&body='+encodeURIComponent(m.body)+'">Лист</a>':'<button class="ab ml" type="button" data-cp="body" data-ix="'+ix+'" data-no="Пошти немає, лист скопійовано">Лист</button>')
