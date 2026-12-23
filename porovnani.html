@@ -32,6 +32,7 @@ input{font:600 16px system-ui;width:90px;padding:8px;border-radius:8px;border:1p
 </head>
 <body>
 <main>
+<p><a href="app.html" style="color:var(--acc);text-decoration:none">← До додатку</a></p>
 <h1>Кадастр проти OSM</h1>
 <p>Тест не змінює додаток. Беру випадкові ділянки Праги, звіряю контур однієї й тієї самої будівлі з кадастру ČÚZK та з OpenStreetMap і рахую різницю площі та периметра. Дані нікуди не записуються.</p>
 <div class="row"><label>Пар будівель<br><input id="nt" type="number" value="1000" min="50" max="3000" inputmode="numeric"></label></div>
@@ -100,7 +101,7 @@ async function main(){var N=Math.max(50,Math.min(3000,+$('nt').value||1000)),my=
    if(RES.fail>=6&&!RES.P.length){$('st').textContent='Не вдалося отримати дані ('+e+'). Якщо це TypeError або Failed to fetch, служба кадастру не дозволяє запити з браузера (CORS).';break}}
   if(RES.P.length)show();await new Promise(function(r){setTimeout(r,250)})}
  if(run===my){$('go').disabled=false;$('stop').disabled=true;if(RES.P.length){$('cp').disabled=false;$('pb').style.width='100%';$('st').textContent='Готово: '+RES.P.length+' пар, ділянок '+RES.boxes+', збоїв '+RES.fail+'.';show()}}}
-$('go').onclick=function(){main()};
+$('go').onclick=function(){main()};if(location.search.indexOf('auto=1')>-1)setTimeout(main,300);
 $('stop').onclick=function(){run++;$('go').disabled=false;$('stop').disabled=true;if(RES&&RES.P.length){$('cp').disabled=false;show()}$('st').textContent='Зупинено.'};
 $('cp').onclick=function(){var t=summary();try{navigator.clipboard.writeText(t).then(function(){$('st').textContent='Скопійовано. Вставте в чат.'},function(){$('st').textContent=t})}catch(e){$('st').textContent=t}};
 })();
