@@ -53,10 +53,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 body.selm .xp{display:none}
 .dsw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s ease}
 .it.ex .dsw{grid-template-rows:1fr}
-.dsw>.ds{min-height:0;overflow:hidden;color:#c9d7ea;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.dsw>.ds{min-height:0;overflow:hidden;color:#c9d7ea;font-size:14px;line-height:1.4;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .2s ease}.it.ex .dsw>.ds{opacity:1}
 .it.ex .dsw>.ds{padding-top:8px}
 .ds .no{color:var(--mut);font-style:italic}
-@media(prefers-reduced-motion:reduce){.dsw,.xp svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.dsw,.dsw>.ds,.xp svg{transition:none}}
 .cl{color:#e0907c;font-weight:600}
 .m a{color:#8fb0dc}
 .x{flex:none;background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:4px 6px}
