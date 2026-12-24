@@ -234,6 +234,9 @@ body.fly #dock{display:flex!important;z-index:70}
 .lst.pg{justify-content:center;margin-top:-8px}
 #ltop,#ltail{display:none!important}
 .lst.pw>.row{position:absolute;left:0;right:0;top:0;margin:0;will-change:transform}
+/* колода: напівпрозорі картки з розмиттям, як стос сповіщень iOS (лише видимі картки) */
+.lst.pw>.row:not([data-p]){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+.lst.pw>.row:not(.sl) .it{background:rgba(27,48,80,.74);border-color:rgba(255,255,255,.2)}
 .lst.pw.nt>.row{transition:none!important}
 .lst.pw>.row[data-p]{cursor:pointer}
 .lst.pw>.row[data-p] *{pointer-events:none}
