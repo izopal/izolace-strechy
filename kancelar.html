@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="uk">
-<head><script src="lang-auto.js"></script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
+<head><script src="gate.js"></script><script src="lang-auto.js"></script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
 <meta charset="utf-8">
@@ -95,7 +95,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{padding:0;line-height:normal}
 
 /* --- плаваючі елементи (як у конструкторі) --- */
-.tabs,.bar .btn,#lockbtn{display:none!important}
+.tabs,.bar .btn{display:none!important}
 .top{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
 .pinh{position:sticky;top:var(--topH,52px);z-index:15;background:var(--bg);margin:0 -14px;padding:4px 14px 2px;box-shadow:none}.pinh h2{margin:0 0 8px}.pinh .kt,.pinh .stp{margin-bottom:6px}
 .bar{padding:6px 0}.brand img{height:42px}.brand span{font-size:20px}
@@ -244,7 +244,6 @@ input,select,textarea,#lock input{background:var(--bg);border:1px solid var(--li
 .top .brand .bw{width:54px;filter:none}
 .top .brand .bw .bm{background:#8fb0dc}
 .top .brand span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font:700 20px/1 var(--ui-font);letter-spacing:.02em;color:#8fb0dc;text-shadow:none;pointer-events:none}
-.top .bar #lockbtn{margin-left:auto}
 .top .bkb{width:30px}#main>h2:first-child,#main>.pinh>h2:first-child{display:none}.top .bkb svg{width:24px;height:34px}
 .top .brand span{white-space:nowrap;text-align:center;width:max-content}.top .brand span.hs{font-size:16px}.top .brand span.hs2{display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:15px}.top .brand span.hs2 em{display:block}.top .brand span.hs2 .dot{display:none}.top .brand span em i{font-style:normal}.top .brand span em{font-style:normal;font-weight:600;opacity:.85}
 .top .bar .hy{display:none!important}.top .bar .selb{position:absolute;right:0;top:50%;transform:translateY(-50%);width:auto!important;min-width:0;min-height:0!important;height:32px;padding:0 12px!important;gap:6px!important;border-radius:16px!important;background:rgba(255,255,255,.07)!important;box-shadow:none!important;color:#8fb0dc!important;font:700 15px/1 var(--ui-font)!important}.top .bar .selb svg{width:12px;height:12px}
@@ -258,6 +257,7 @@ input,select,textarea,#lock input{background:var(--bg);border:1px solid var(--li
 #lock .lk-brand{gap:14px;margin:0 0 14px}
 #lock .lk-brand span{line-height:1.1}
 #lock .lklinks a[hidden]{display:none}
+#lm-l,#lk-cl{display:none!important}
 #lock #lk-more{justify-self:center;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--muted);font:600 16px var(--body)}
 #lock #lk-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 #lock #lk-more[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -306,7 +306,7 @@ input,select,textarea,#lock input{background:var(--bg);border:1px solid var(--li
 </section>
 <div id="app" hidden>
  <header class="top">
-  <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a><button class="btn g s" id="lockbtn" type="button">Заблокувати</button></div>
+  <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a></div>
   <nav class="tabs" id="tabs" role="tablist"></nav>
  </header>
  <main id="main"></main>
@@ -322,7 +322,7 @@ function izoLoad(src,sri){return izoLd[src]||(izoLd[src]=new Promise(function(ok
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var enc=new TextEncoder(),dec=new TextDecoder(),IT=600000,IT0=250000,keyIt=new WeakMap();
-var IDLEL=0,KEY=null,SALT=null,DB=null,saveT=0,savePend=0,idleT=0,tab='kalk',LS='izo_vault_v1',GLS='izo_guest_v2',GUEST=false,VIEW=false,GB=0;
+var IDLEL=0,KEY=null,SALT=null,DB=null,saveT=0,savePend=0,idleT=0,tab='kalk',LS='izo_vault_v1',GATE='izo_gate',GATEMODE=/[?&]gate=1/.test(location.search),GLS='izo_guest_v2',GUEST=false,VIEW=false,GB=0;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -2370,7 +2370,11 @@ function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catc
   toast('Передано '+K.radky.filter(function(r){return r.auto}).length+' поз. у 3 етапах'+(miss?'. Увага: '+miss+' без ціни: натисніть ⇄ і виберіть позицію з ціннику.':''))}
 var HID=0;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')HID=Date.now();else if(HID&&(KEY||GUEST)&&Date.now()-HID>12e4){IDLEL=1;lock()}});
 function resetIdle(){clearTimeout(idleT);if(KEY||GUEST)idleT=setTimeout(function(){IDLEL=1;lock()},10*60*1000)}
-function lock(){document.documentElement.classList.remove('noscroll');var wasG=GUEST;KEY=null;DB=null;GUEST=false;VIEW=false;document.body.classList.remove('guest');document.body.classList.remove('view');TABS=TABS_ALL;tab='kalk';if(wasG&&window.__gd)window.__gd();closeModal();try{$('main').innerHTML=''}catch(e){}$('app').hidden=true;showLock()}
+function lock(){document.documentElement.classList.remove('noscroll');var wasG=GUEST;KEY=null;DB=null;GUEST=false;VIEW=false;document.body.classList.remove('guest');document.body.classList.remove('view');TABS=TABS_ALL;tab='kalk';if(wasG&&window.__gd)window.__gd();closeModal();try{$('main').innerHTML=''}catch(e){}$('app').hidden=true;sessClear();if(!GATEMODE){location.replace('kancelar.html?gate=1');return}showLock()}
+function idbo(){return new Promise(function(res,rej){var q=indexedDB.open('izo_s',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
+async function sessSave(){try{localStorage.setItem(GATE,'1')}catch(e){}try{var d=await idbo();await new Promise(function(res,rej){var t=d.transaction('k','readwrite');t.objectStore('k').put({key:KEY,salt:SALT},'s');t.oncomplete=res;t.onerror=function(){rej(t.error)}});return true}catch(e){return false}}
+async function sessLoad(){try{var d=await idbo();return await new Promise(function(res,rej){var q=d.transaction('k','readonly').objectStore('k').get('s');q.onsuccess=function(){res(q.result||null)};q.onerror=function(){rej(q.error)}})}catch(e){return null}}
+function sessClear(){try{localStorage.removeItem(GATE)}catch(e){}try{var q=indexedDB.open('izo_s',1);q.onsuccess=function(){try{var t=q.result.transaction('k','readwrite');t.objectStore('k').clear()}catch(e){}};q.onupgradeneeded=function(){q.result.createObjectStore('k')}}catch(e){}}
 var LKM='c',NEWACC=0;
 
 var PWC=['qwerty','password','пароль','12345678','123456789','1234567890','qwertyui','11111111','abc12345','iloveyou','admin123'];
@@ -2425,13 +2429,14 @@ async function unlock(pwOver){var typed=typeof pwOver!=='string',w=typed?failWai
         var o2=await openVault(JSON.parse(w.blob),pw);localStorage.setItem(LS,w.blob);try{localStorage.setItem(LGK,em)}catch(e){}KEY=o2.key;SALT=o2.salt;DB=o2.db;clSyS({t:w.updated_at,d:0})}}
     else{if(!$('lg').value.trim()){err.textContent='Придумайте логін.';return}if(pw.length<8){err.textContent='Пароль має бути не коротший за 8 символів.';return}if(pw!==$('pw2').value){err.textContent='Паролі не збігаються.';return}
       SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pw,SALT);DB=newDB();await save(true);try{localStorage.setItem(LGK,$('lg').value.trim())}catch(e){}}
-    NEWACC=0;$('lock').hidden=true;$('app').hidden=false;$('pw').value='';if(!IDLEL){try{var KK=DB.kalk;KK.radky=[];KK.q=null;KK.par={};KK.akce='';KK.sleva=0;KK.prirazka=0;save()}catch(e){}}IDLEL=0;buildTabs();render();checkHandoff();introOnce(false);setTimeout(function(){clPull(pw,0)},800);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    NEWACC=0;await sessSave();if(GATEMODE){var gg=function(){location.replace('app.html')};if(typeof pwOver!=='string'&&bioSupported()&&!bioRec()&&!localStorage.getItem(BIOASK)){offerBio(pw,gg);setTimeout(gg,45000)}else gg();return}
+    $('lock').hidden=true;$('app').hidden=false;$('pw').value='';if(!IDLEL){try{var KK=DB.kalk;KK.radky=[];KK.q=null;KK.par={};KK.akce='';KK.sleva=0;KK.prirazka=0;save()}catch(e){}}IDLEL=0;buildTabs();render();checkHandoff();introOnce(false);setTimeout(function(){clPull(pw,0)},800);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     if(typeof pwOver!=='string'&&bioSupported()&&!bioRec()&&!localStorage.getItem(BIOASK))offerBio(pw)}
   catch(e){if(has&&typed)failMark(0);err.textContent=has?'Невірний логін або пароль.':'Помилка: '+e.message;KEY=null;DB=null}finally{$('lk-go').disabled=false}}
-function offerBio(pw){modal('<div class="bioask"><div class="fi">'+FIDG+'</div><h2>Вхід через Face ID</h2><p class="note">Не потрібно щоразу вводити пароль. Він зберігається на телефоні зашифрованим і відкривається лише вашим Face ID.</p><div class="row"><button class="btn" id="bo-ok" type="button">Увімкнути Face ID</button><button class="btn g" id="bo-x" type="button">Не зараз</button></div><p class="err" id="bo-e"></p></div>');
-  $('bo-x').onclick=function(){try{localStorage.setItem(BIOASK,'1')}catch(e){}closeModal()};
-  $('bo-ok').onclick=async function(){try{await bioEnable(pw);closeModal();toast('Face ID увімкнено')}catch(e){$('bo-e').textContent=e.message||'Не вдалося увімкнути.'}}}
-$('lk-go').onclick=function(){unlock()};function lkWipe(m){try{[LS,GLS,LGK,SYK,CLK,BIO].forEach(function(k){localStorage.removeItem(k)});}catch(e){}KEY=null;SALT=null;DB=null;LKM=m;showLock()}
+function offerBio(pw,cb){modal('<div class="bioask"><div class="fi">'+FIDG+'</div><h2>Вхід через Face ID</h2><p class="note">Не потрібно щоразу вводити пароль. Він зберігається на телефоні зашифрованим і відкривається лише вашим Face ID.</p><div class="row"><button class="btn" id="bo-ok" type="button">Увімкнути Face ID</button><button class="btn g" id="bo-x" type="button">Не зараз</button></div><p class="err" id="bo-e"></p></div>');
+  $('bo-x').onclick=function(){try{localStorage.setItem(BIOASK,'1')}catch(e){}closeModal();if(cb)cb()};
+  $('bo-ok').onclick=async function(){try{await bioEnable(pw);closeModal();toast('Face ID увімкнено');if(cb)setTimeout(cb,700)}catch(e){$('bo-e').textContent=e.message||'Не вдалося увімкнути.'}}}
+$('lk-go').onclick=function(){unlock()};function lkWipe(m){try{[LS,GLS,LGK,SYK,CLK,BIO].forEach(function(k){localStorage.removeItem(k)});}catch(e){}KEY=null;SALT=null;DB=null;LKM=m==='l'?'c':m;sessClear();showLock()}
 $('lk-new').onclick=function(ev){ev.preventDefault();NEWACC=1;LKM='c';showLock()};$('lk-back').onclick=function(ev){ev.preventDefault();NEWACC=0;showLock()};
 $('lk-fg').onclick=async function(ev){ev.preventDefault();if(await askC('Пароль не можна скинути поштою: дані зашифровані ним, і без нього їх не прочитає ніхто, навіть сервер. Спробуйте Face ID або пароль, який ви могли записати. Якщо пароля немає, можна лише почати заново: дані на цьому телефоні та в хмарі цього акаунта стануть недоступними. Почати заново?','Почати заново',1))lkWipe('c')};
 $('pw-sg').onclick=function(ev){ev.preventDefault();var p=pwGen();$('pw').value=p;$('pw2').value=p;$('pw').type='text';$('pw2').type='text';$('pw-eye').innerHTML=EYEOFF;$('pw-cp').hidden=false;pwHint();$('lk-err').textContent=''};
@@ -2440,7 +2445,7 @@ $('lm-c').onclick=function(){lkMode('c')};$('lm-i').onclick=function(){lkMode('i
 $('pw-eye').onclick=function(){var t=$('pw').type==='password';$('pw').type=t?'text':'password';$('pw2').type=t?'text':'password';this.innerHTML=t?EYEOFF:EYE;this.setAttribute('aria-label',t?'Сховати пароль':'Показати пароль')};$('pw').onkeydown=$('pw2').onkeydown=$('lg').onkeydown=function(e){if(e.key==='Enter')unlock()};
 $('lk-rest').onchange=async function(){var f=this.files[0];if(!f)return;var tx0=await f.text();try{var gv=JSON.parse(tx0);if(gv&&gv.v===2&&Array.isArray(gv.list)&&gv.list.length<=20&&gv.list.every(function(e){return e&&['l','salt','iv','ct'].every(function(k){return typeof e[k]==='string'&&e[k].length<4e6})})){localStorage.setItem(GLS,JSON.stringify({v:2,list:gv.list.map(function(e){var o={l:e.l,salt:e.salt,iv:e.iv,ct:e.ct};if(e.r==='v')o.r='v';return o})}));showLock();$('lk-err').textContent='Файл прийнято. Увійдіть логіном і паролем гостя.';return}}catch(e){}var pw=await askP('Пароль з цієї копії:',1);if(!pw)return;try{var v=JSON.parse(tx0),o=await openVault(v,pw);if(!o.db||typeof o.db!=='object'||!Array.isArray(o.db.firmy)||!Array.isArray(o.db.faktury))throw new Error('bad');localStorage.setItem(LS,JSON.stringify({v:1,salt:String(v.salt),iv:String(v.iv),ct:String(v.ct)}));KEY=o.key;SALT=o.salt;DB=o.db;$('lock').hidden=true;$('app').hidden=false;buildTabs();render();toast('Відновлено')}catch(e){$('lk-err').textContent='Невірний пароль або файл.'}};
 document.addEventListener('change',function(e){var t=e.target;if(t.classList&&t.classList.contains('akpick')&&t.value){var i=$(t.dataset.for);i.value=t.value;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));t.value=''}});
-$('lockbtn').onclick=lock;$('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t)go(t.dataset.t)};
+$('tabs').onclick=function(e){var t=e.target.closest('[data-t]');if(t)go(t.dataset.t)};
 
 /* --- плаваючі кнопки та дуговий диск --- */
 (function(){
@@ -2510,13 +2515,17 @@ $('lk-cl').onclick=function(ev){ev.preventDefault();
     $('rc-go').disabled=true;var w;try{await clAuth('in',e,p);w=await clRow()}catch(x){er.textContent=x.message||'Помилка зв\u2019язку';$('rc-go').disabled=false;return}
     if(!w){er.textContent='У хмарі для цього акаунта ще немає копії.';$('rc-go').disabled=false;return}
     closeModal();var vp=await askP('Пароль сейфа цієї копії:',1);if(!vp){return}
-    try{var o=await openVault(JSON.parse(w.blob),vp);localStorage.setItem(LS,w.blob);try{localStorage.setItem(LGK,l)}catch(x){}KEY=o.key;SALT=o.salt;DB=o.db;$('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();toast('Відновлено з хмари');introOnce(false)}
+    try{var o=await openVault(JSON.parse(w.blob),vp);localStorage.setItem(LS,w.blob);try{localStorage.setItem(LGK,l)}catch(x){}KEY=o.key;SALT=o.salt;DB=o.db;await sessSave();if(GATEMODE){location.replace('app.html');return}$('lock').hidden=true;$('app').hidden=false;$('pw').value='';buildTabs();render();toast('Відновлено з хмари');introOnce(false)}
     catch(x){$('lk-err').textContent='Невірний пароль сейфа.'}}};
 function clRecovery(){var h=location.hash||'';if(h.indexOf('type=recovery')<0)return;var q=new URLSearchParams(h.replace(/^#/,'')),tk=q.get('access_token');try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}if(!tk)return;
   modal('<h2>Новий пароль акаунта</h2><label>Новий пароль (мінімум 8 символів, не такий, як пароль сейфа)<input id="np-p" type="password" autocomplete="new-password"></label><div class="row"><button class="btn" id="np-go" type="button">Зберегти</button><button class="btn g" id="np-x" type="button">Скасувати</button></div><p class="err" id="np-er"></p>');
   $('np-x').onclick=closeModal;$('np-go').onclick=async function(){var p=$('np-p').value,er=$('np-er');er.textContent='';if(p.length<8){er.textContent='Пароль: мінімум 8 символів.';return}$('np-go').disabled=true;
     try{await clReq('/auth/v1/user',{m:'PUT',b:{password:p}},tk);closeModal();toast('Пароль змінено. Увійдіть у хмару з новим паролем.')}catch(x){er.textContent=x.message||'Не вдалося змінити пароль';$('np-go').disabled=false}}}
-if(!window.crypto||!crypto.subtle){document.body.innerHTML='<p style="padding:20px">Для шифрування потрібне безпечне підключення (https).</p>'}else{showLock();clRecovery()}
+if(!window.crypto||!crypto.subtle){document.body.innerHTML='<p style="padding:20px">Для шифрування потрібне безпечне підключення (https).</p>'}else{if(GATEMODE){var bs=document.querySelector('.lk-brand span');if(bs)bs.textContent='Вхід';showLock();clRecovery()}
+  else if(!localStorage.getItem(GATE)){location.replace('app.html')}
+  else{(async function(){var ss=await sessLoad(),v=null;try{v=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}var ok=false;
+    if(ss&&ss.key&&v&&v.salt===b64(ss.salt)){try{var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},ss.key,unb64(v.ct));KEY=ss.key;SALT=ss.salt;DB=JSON.parse(dec.decode(pt));ok=true}catch(e){KEY=null;DB=null}}
+    if(ok){IDLEL=1;$('lock').hidden=true;$('app').hidden=false;buildTabs();render();resetIdle();checkHandoff();setTimeout(function(){clPull(null,0)},800);introOnce(false)}else showLock();clRecovery()})()}}
 })();
 /* --- без «гумового» розтягування сторінки зверху і знизу --- */
 (function(){var x0=0,y0=0;document.addEventListener('touchstart',function(e){if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
