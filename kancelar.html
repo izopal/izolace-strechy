@@ -625,20 +625,23 @@ function rKalk(m){var K=DB.kalk,L=priceList(),typy=[];DB.cenik.items.forEach(fun
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('Скопійовано')},function(){toast('Не вдалося скопіювати')})};
   $('k-cl').onclick=async function(){if(await askC('Очистити розрахунок?','Очистити',1)){K.radky=[];K.q=null;K.par={};save();rKalk(m)}}}
 function ensureQ(){var K=DB.kalk,P=K.par=K.par||{};if(!K.q){K.q={area:0,drains:0,per:0,plate:0};if(P.vys==null)P.vys=.5;if(P.eps==null)P.eps=160;['trub','hp','hu','hs','atika'].forEach(function(x){if(P[x]==null)P[x]=0})}}
-var kSR=window.SpeechRecognition||window.webkitSpeechRecognition,kRec=null,kVL=null;
-function kMic(){var mb=$('k-mic');if(!mb)return;var qh=$('k-qh'),ql=$('k-ql'),qt=$('k-qt');
+var kSR=window.SpeechRecognition||window.webkitSpeechRecognition,kRec=null,kVL=null,kStopFn=null,kVis=false;
+function kMic(){if(kStopFn)kStopFn();var mb=$('k-mic');if(!mb)return;var qh=$('k-qh'),ql=$('k-ql'),qt=$('k-qt');
   try{kVL=kVL||localStorage.getItem('izo_vl')||(lang==='cs'?'cs-CZ':'uk-UA')}catch(e){kVL=kVL||'uk-UA'}
   function lab(){ql.textContent=kVL==='cs-CZ'?'Čeština':'Українська'}lab();
   ql.onclick=function(){kVL=kVL==='cs-CZ'?'uk-UA':'cs-CZ';try{localStorage.setItem('izo_vl',kVL)}catch(e){}lab()};
-  function stop(){try{kRec&&kRec.abort()}catch(e){}kRec=null;mb.classList.remove('on')}
+  var kT1=0,kT2=0,heard=false;function stop(){clearTimeout(kT1);clearTimeout(kT2);var r0=kRec;kRec=null;mb.classList.remove('on');if(r0){r0.onend=r0.onerror=r0.onresult=null;try{r0.abort()}catch(e){}}}
+  kStopFn=stop;if(!kVis){kVis=true;document.addEventListener('visibilitychange',function(){if(document.hidden&&kStopFn)kStopFn()});window.addEventListener('pagehide',function(){if(kStopFn)kStopFn()})}
+  function fb(){stop();qh.hidden=false;qt.textContent='Натисніть мікрофон на клавіатурі телефона й скажіть назву.';try{$('k-q').focus()}catch(e){}}
   mb.onclick=function(){
     if(!kSR){$('k-q').focus();qh.hidden=false;qt.textContent='Натисніть мікрофон на клавіатурі телефона й скажіть назву.';return}
     if(kRec){stop();return}
-    var r=new kSR();kRec=r;r.lang=kVL;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;qh.hidden=false;qt.textContent='Слухаю…';mb.classList.add('on');
-    r.onresult=function(ev){var s='';for(var i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;$('k-q').value=s;V.kalkQ=s;kRes();qt.textContent='«'+s+'»';if(ev.results[ev.results.length-1].isFinal){var b=$('k-res').querySelector('.best');qt.textContent='Знайдено: '+(b?b.querySelector('span').firstChild.textContent:'нічого')}};
+    var r=new kSR();kRec=r;r.lang=kVL;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;qh.hidden=false;qt.textContent='Запускаю мікрофон…';mb.classList.add('on');heard=false;r.onaudiostart=function(){heard=true;qt.textContent='Слухаю…'};r.onspeechstart=function(){heard=true};
+    r.onresult=function(ev){heard=true;var s='';for(var i=0;i<ev.results.length;i++)s+=ev.results[i][0].transcript;$('k-q').value=s;V.kalkQ=s;kRes();qt.textContent='«'+s+'»';if(ev.results[ev.results.length-1].isFinal){var b=$('k-res').querySelector('.best');qt.textContent='Знайдено: '+(b?b.querySelector('span').firstChild.textContent:'нічого')}};
     r.onerror=function(ev){var e=ev&&ev.error;qt.textContent=e==='not-allowed'||e==='service-not-allowed'?'Немає доступу до мікрофона. Дозвольте його в налаштуваннях.':e==='no-speech'?'Нічого не почув. Спробуйте ще раз.':'Голосовий пошук недоступний. Скористайтеся мікрофоном на клавіатурі.';stop()};
-    r.onend=function(){kRec=null;mb.classList.remove('on')};
-    try{r.start()}catch(e){stop();qt.textContent='Не вдалося запустити мікрофон'}}}
+    r.onend=function(){var h=heard;stop();if(!h)fb()};
+    kT1=setTimeout(function(){if(kRec===r&&!heard)fb()},5000);kT2=setTimeout(function(){if(kRec===r){try{r.stop()}catch(e){stop()}}},15000);
+    try{r.start()}catch(e){fb()}}}
 function kNd(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0400-\u04ff]+/g,' ').trim()}
 function kStem(w){return w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w}
 function kScore(i,tk){var a=kNd(i.popis),b=kNd(i.popisUA),c=kNd((i.typ||'')+' '+(i.typUA||'')+' '+(i.kat||'')),d=kNd(i.kod),all=a+' '+b+' '+c+' '+d,s=0,hit=0;

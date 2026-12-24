@@ -1008,7 +1008,7 @@ var bar=document.createElement('div');bar.className='dkn';bar.innerHTML='<button
 o.parentNode.insertBefore(bar,o.nextSibling);var lb=bar.children[1];
 bar.children[0].onclick=function(){lmove(-1)};bar.children[2].onclick=function(){lmove(1)};
 function upd(){var on=o.classList.contains('pw')&&!o.hidden&&o.children.length>1&&o.offsetParent!==null;bar.style.display=on?'flex':'none';if(on)lb.textContent=(Math.round(T)+1)+' / '+(mxL()+1)}
-setInterval(upd,250);upd();
+setInterval(function(){if(!document.hidden)upd()},250);upd();
 document.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;if(!o.classList.contains('pw')||o.offsetParent===null)return;
  if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'){lmove(1);e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){lmove(-1);e.preventDefault()}});
 }catch(e){}})();
