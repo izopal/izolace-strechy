@@ -5,7 +5,9 @@ function s(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 function d(k){try{localStorage.removeItem(k)}catch(e){}}
 function expire(){d(G);d(A);d(H);try{var q=indexedDB.open('izo_s',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{q.result.transaction('k','readwrite').objectStore('k').clear()}catch(e){}}}catch(e){}}
 function go(){location.replace(f==='app.html'?'kancelar.html?gate=1':'app.html')}
+var cold=false;try{cold=!sessionStorage.getItem('izo_ss');sessionStorage.setItem('izo_ss','1')}catch(e){}
 var on=!!g(G);
+if(on&&cold){on=false;expire()}
 if(on){var a=+g(A)||0,h=+g(H)||0;if((a&&now-a>IDLE)||(h&&now-h>HID)){on=false;expire()}}
 if(!on){if(!K)go();return}
 d(H);s(A,now);
