@@ -2157,10 +2157,10 @@ function autoRows(q,P){var A=q.area||0,AT=q.atop||0,H=P.vys||0,vert=H>=1,at=(P.v
   function pod(e){add(e,'h'+e+'p','Подача матеріалу на дах','hod',P.hp,'205')}
   function ukl(e){add(e,'h'+e+'u','Прибирання','hod',P.hu,'202');add(e,'h'+e+'s','Спуск залишків','hod',P.hs,'206')}
   pod(1);
-  add(1,'s1.prip','Příprava a úklid, площина','m²',A+AT,'8');
-  add(1,'s1.pen','Penetrace, площина','m²',A+AT,'2');
+  add(1,'s1.prip','Підготовка та прибирання, площина','m²',A+AT,'8');
+  add(1,'s1.pen','Ґрунтування, площина','m²',A+AT,'2');
   add(1,'s1.l1','Перша верства, площина','m²',A+AT,'14');
-  add(1,'s1.penA','Penetrace, атика',atm,atq,'4');
+  add(1,'s1.penA','Ґрунтування, атика',atm,atq,'4');
   add(1,'s1.l1A','Перша верства, атика',atm,atq,vert?'30':'28');
   add(1,'s1.trub','Труби, перша верства','ks',P.trub,'85','opracování prostupu asfaltovým pásem (podkladní vrstva)');
   add(1,'s1.vp','Монтаж воронки (з першою верствою)','ks',q.drains,'44');
@@ -2174,16 +2174,16 @@ function autoRows(q,P){var A=q.area||0,AT=q.atop||0,H=P.vys||0,vert=H>=1,at=(P.v
   add(2,'s2.at2','Утеплення атики, верх','bm',at,'184');
   add(2,'s2.at3','Атикові клини','bm',at,'144');
   add(2,'s2.osb','OSB на атику','bm',osbQ,'57');
-  add(2,'s2.penO','Penetrace OSB','bm',osbQ,'7');
+  add(2,'s2.penO','Ґрунтування OSB','bm',osbQ,'7');
   add(2,'s2.samA','Самоклейний пас, атика','bm',at,'22');
   ukl(2);
   pod(3);
   add(3,'s3.f','SBS з посипом, площина','m²',A+AT,'17','natavení modifikovaného pásu s posypem, finální vrstva – plocha');
   add(3,'s3.fA','SBS з посипом, атика',atm,atq,vert?'31':'29',vert?'natavení modifikovaného pásu s posypem, finální vrstva – svislé plochy > 1 m':'natavení modifikovaného pásu s posypem, finální vrstva – atika');
   add(3,'s3.trub','Труби, фінальна верства','ks',P.trub,'83','opracování prostupu modifikovaným pásem s posypem (finální vrstva)');
-  add(3,'s3.pas','Páska + tmelení на трубах','ks',P.trub,'81');
+  add(3,'s3.pas','Стрічка + герметик на трубах','ks',P.trub,'81');
   add(3,'s3.vp','Воронки, фінальна верства','ks',q.drains,'76','opracování střešní vpusti modifikovaným pásem s posypem (finální vrstva)');
-  add(3,'s3.ok','Okapnice','bm',okQ,'169');
+  add(3,'s3.ok','Окапник','bm',okQ,'169');
   ukl(3);
   return R}
 var DISC=[0,2,3,5,7,10,12,15,20];
