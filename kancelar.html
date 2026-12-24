@@ -578,6 +578,15 @@ function closeModal(){var o=$('ov');if(o.hidden)return;o.classList.remove('on');
 
 /* --- Калькулятор --- */
 window.__kitems=function(){try{return DB&&DB.cenik&&DB.cenik.items}catch(e){return null}};
+async function loadBase(){var c=await clTok(),r=await clReq('/rest/v1/base_prices?id=eq.1&select=data',{},c.at),b=r&&r[0]&&r[0].data;
+  if(!b||!b.items||!b.items.length)throw new Error('Базовий ціник ще не завантажено на сервер');
+  var ln=(b.lists&&b.lists[0])||'Базовий',C=DB.cenik;if(C.lists.indexOf(ln)<0){C.lists.unshift(ln);C.items.forEach(function(i){if(i.ceny&&i.ceny[ln]===undefined)i.ceny[ln]=null})}
+  var by={};C.items.forEach(function(i){by[String(i.kod)]=i});var add=0;
+  b.items.forEach(function(x){var p=x.ceny&&x.ceny[ln],e=by[String(x.kod)];
+    if(e){if(e.ceny)e.ceny[ln]=p==null?null:p;return}
+    var ce={};C.lists.forEach(function(l){ce[l]=null});ce[ln]=p==null?null:p;
+    C.items.push({kod:String(x.kod),typ:x.typ,typUA:x.typUA,kat:x.kat,pod:x.pod,podUA:x.podUA,popis:x.popis,popisUA:x.popisUA,mj:x.mj,ceny:ce,poz:''});add++});
+  return {n:b.items.length,add:add}}
 function priceList(){var K=DB.kalk,f=firmaBy(K.firma);return K.cenik||(f&&f.cenik)||DB.cenik.lists[DB.cenik.lists.length-1]||''}
 function kalkSum(){var K=DB.kalk,sub=0;K.radky.forEach(function(r){r.celkem=Math.round((r.mn||0)*(r.cena||0));sub+=r.celkem});
   var sl=Math.round(sub*(K.sleva||0)/100),pr=Math.round((sub-sl)*(K.prirazka||0)/100);return {sub:sub,sl:sl,pr:pr,total:sub-sl+pr}}
@@ -1901,7 +1910,7 @@ var KATO=['Площина','Атика','Вертикальні поверхні
 function rCen(m){var pc=priceCfg(),sl0=pc.sl,Q=norm(V.cenQ),L=DB.cenik.lists,items=DB.cenik.items.filter(function(i){return !Q||norm(i.popis+' '+i.typ+' '+(i.kat||'')+' '+(i.pod||'')+' '+i.kod).indexOf(Q)>=0}),items=items.slice().sort(katCmp);var show=items.slice(0,V.cenQ?200:400);
   m.innerHTML='<h2>Ціни</h2><div class="srh2"><div class="row"><div class="sch'+(V.cenQ||V.cenOpen?' open':'')+'" id="c-sh"><button class="spill" id="c-sb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>Пошук</button><input id="c-q" type="search" enterkeyhint="search" autocomplete="off" value="'+esc(V.cenQ)+'" placeholder="назва, тип, код"></div><button class="btn g" id="c-add" type="button">+ Робота</button><button class="btn g" id="c-list" type="button">+ Ціник</button><button class="btn g" id="c-imp" type="button">Прайс</button><button class="btn" id="p-pdf" type="button">PDF</button><button class="btn" id="p-xls" type="button">Excel</button></div></div>'+
    '<div class="card tw lscr cenT"><div class="cenH"><span>Робота <button class="hb" id="c-ds" type="button">'+(sl0?'−'+sl0+' %':'Знижка')+' ▾</button></span><span>MJ</span><span class="n"><button class="hb" id="c-ls" type="button">'+esc(pc.list)+' ▾</button></span></div><table><colgroup><col><col style="width:50px"><col style="width:104px"></colgroup><tbody>'+show.map(function(i,ix){var pv=show[ix-1],hd='';if(i.kat&&(!pv||pv.kat!==i.kat))hd+='<tr class="kh"><td colspan="'+3+'">'+esc(i.kat)+'</td></tr>';if(i.kat&&(!pv||pv.kat!==i.kat||pv.pod!==i.pod))hd+='<tr class="ph"><td colspan="'+3+'">'+esc(i.pod||'')+'</td></tr>';return hd+'<tr><td>'+esc(i.popis)+'<br><span class="note">'+esc(i.kat?'':i.typ)+(i.kat?'':' · ')+esc(i.kod)+'</span></td><td>'+esc(i.mj)+'</td>'+[pc.list].map(function(l){var v=i.ceny[l],sh=(sl0&&v!=null)?dPrice({nd:noDisc(i),cena:v},sl0):v;return '<td class="n"><input data-k="'+esc(i.kod)+'" data-l="'+esc(l)+'" type="number" inputmode="decimal" step="any" value="'+(sh==null?'':sh)+'"'+(sl0?' readonly':'')+' style="width:84px;text-align:right"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+(L.length?'':'<p class="note" style="margin:10px 4px">Ціників ще немає. Натисніть «+ Ціник», потім «+ Робота».</p>');
-  $('c-ls').onclick=function(){pickDlg({title:'Ціник',val:pc.list,opts:L.map(function(l){return {v:l,t:l}}),onPick:function(v){V.pList=v;render()}})};
+  $('c-ls').onclick=function(){pickDlg({title:'Ціник',val:pc.list,opts:L.map(function(l){return {v:l,t:l}}).concat([{v:'__base',t:'Оновити базовий ціник'}]),onPick:function(v){if(v==='__base'){if(!clGet()){toast('Увійдіть у хмарний акаунт (Дані → Хмара)');return}loadBase().then(function(){save();render();toast('Базовий ціник оновлено')},function(e){toast(e.message||'Не вдалося оновити')});return}V.pList=v;render()}})};
   $('c-ds').onclick=function(){pickDlg({title:'Знижка',val:String(V.pDisc||0),opts:SLEVY.map(function(d,k){return {v:String(k),t:d[0]+(d[1]?' · −'+d[1]+' %':'')}}),onPick:function(v){V.pDisc=+v;render()}})};
   $('p-pdf').onclick=function(){outPrice('pdf',true)};$('p-xls').onclick=function(){outPrice('xlsx',true)};
   $('c-imp').onclick=function(){impDlg('price')};
@@ -2409,7 +2418,7 @@ async function unlock(pwOver){var typed=typeof pwOver!=='string',w=typed?failWai
     else if(LKM==='c'||LKM==='i'){var em=$('lg').value.trim().toLowerCase(),mc=mailChk(em);if(mc.bad){err.textContent=mc.bad;return}if(LKM==='c'&&mc.sug){$('lg').value=mc.sug;err.textContent='Схоже на помилку в пошті. Виправили на '+mc.sug+'. Перевірте й натисніть ще раз.';return}if(pw.length<8){err.textContent='Пароль має бути не коротший за 8 символів.';return}
       if(LKM==='c'){if(pw!==$('pw2').value){err.textContent='Паролі не збігаються.';return}
         var ap=await authPw(pw,em);await clAuth('up',em,ap);try{localStorage.removeItem(BIO);localStorage.removeItem(GLS)}catch(e){}clSyS({});
-        SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pw,SALT);DB=newDB();await save(true);try{localStorage.setItem(LGK,em)}catch(e){}try{await clPushRaw()}catch(e){}}
+        SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await deriveKey(pw,SALT);DB=newDB();try{await loadBase()}catch(e){}await save(true);try{localStorage.setItem(LGK,em)}catch(e){}try{await clPushRaw()}catch(e){}}
       else{var ap2=await authPw(pw,em);await clAuth('in',em,ap2);try{localStorage.removeItem(BIO);localStorage.removeItem(GLS)}catch(e){}clSyS({});var w=await clRow();if(!w){clSet(null);throw new Error('У цьому акаунті ще немає даних. Увійдіть на телефоні, де вони є, і відкрийте «Дані → Хмара».')}
         var o2=await openVault(JSON.parse(w.blob),pw);localStorage.setItem(LS,w.blob);try{localStorage.setItem(LGK,em)}catch(e){}KEY=o2.key;SALT=o2.salt;DB=o2.db;clSyS({t:w.updated_at,d:0})}}
     else{if(!$('lg').value.trim()){err.textContent='Придумайте логін.';return}if(pw.length<8){err.textContent='Пароль має бути не коротший за 8 символів.';return}if(pw!==$('pw2').value){err.textContent='Паролі не збігаються.';return}
