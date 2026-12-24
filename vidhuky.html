@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="uk">
-<head><script src="lang-auto.js"></script><style>html,body{background:#12263f}</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
+<head><script src="lang-auto.js"></script><style>html,body{background:#12263f}.dkn{display:none;align-items:center;justify-content:center;gap:14px;margin:10px 0;position:relative;z-index:7}.dkn button{width:48px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;font:700 24px/1 system-ui,sans-serif;cursor:pointer}.dkn button:hover{border-color:#e8891c;color:#e8891c}.dkn span{min-width:64px;text-align:center;font-size:14px;opacity:.8}
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
 <script src="i18n-vidhuky.js"></script>
@@ -1000,6 +1001,17 @@ if(RET){
     if(Date.now()-last>15*60000){try{localStorage.setItem('ohl_last',String(Date.now()))}catch(e){}bgGo(function(ok){if(!ok){NEEDLOGIN=true;ui();gst('Потрібен вхід Google. Натисніть «Увійти й оновити».')}})}
   }
 }
+/* Комп'ютер: кнопки ‹ › і стрілки замість прокрутки списку */
+(function(){try{if(!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=900))return;
+var o=document.getElementById('list');if(!o)return;
+var bar=document.createElement('div');bar.className='dkn';bar.innerHTML='<button type="button" aria-label="Назад">&#8249;</button><span></span><button type="button" aria-label="Далі">&#8250;</button>';
+o.parentNode.insertBefore(bar,o.nextSibling);var lb=bar.children[1];
+bar.children[0].onclick=function(){lmove(-1)};bar.children[2].onclick=function(){lmove(1)};
+function upd(){var on=o.classList.contains('pw')&&!o.hidden&&o.children.length>1&&o.offsetParent!==null;bar.style.display=on?'flex':'none';if(on)lb.textContent=(Math.round(T)+1)+' / '+(mxL()+1)}
+setInterval(upd,250);upd();
+document.addEventListener('keydown',function(e){var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;if(!o.classList.contains('pw')||o.offsetParent===null)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowRight'||e.key==='PageDown'){lmove(1);e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'||e.key==='PageUp'){lmove(-1);e.preventDefault()}});
+}catch(e){}})();
 })();
 </script>
 <script>(function(){var n=location.pathname.split('/').pop()||'app.html';function sv(){try{localStorage.setItem('izo_where',JSON.stringify({p:n,t:Date.now()}))}catch(e){}}addEventListener('pagehide',sv);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sv()})})()</script>
