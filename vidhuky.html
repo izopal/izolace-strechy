@@ -235,8 +235,9 @@ body.fly #dock{display:flex!important;z-index:70}
 #ltop,#ltail{display:none!important}
 .lst.pw>.row{position:absolute;left:0;right:0;top:0;margin:0;will-change:transform}
 /* колода: напівпрозорі картки з розмиттям, як стос сповіщень iOS (лише видимі картки) */
-.lst.pw>.row:not([data-p]){-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
-.lst.pw>.row:not(.sl) .it{background:rgba(27,48,80,.74);border-color:rgba(255,255,255,.2)}
+.lst.pw>.row.bf{-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.lst.pw>.row[data-p=b] .it>*{opacity:0}
+.lst.pw>.row.bf:not(.sl) .it{background:rgba(27,48,80,.7);border-color:rgba(255,255,255,.22)}
 .lst.pw.nt>.row{transition:none!important}
 .lst.pw>.row[data-p]{cursor:pointer}
 .lst.pw>.row[data-p] *{pointer-events:none}
@@ -431,7 +432,8 @@ function ldots(i){var n=items.length,d=$('ldots');d.hidden=n<2;if(n<2)return;var
 var LS=0,LE=0,LH=[];
 function lfull(){var o=$('list'),top=o.getBoundingClientRect().top,vh=window.innerHeight||700,dk=$('dock'),dtop=(dk&&dk.offsetParent!==null)?dk.getBoundingClientRect().top:vh-100;return selm?(vh-top-14):(dtop-top-8-0)}
 function pA(ls){return ls>0?14+6*(Math.min(4,ls)-1):0}
-function pB(r){return r>0?14+6*(Math.min(4,r)-1):0}
+function pk(m){return 14+10*(m-1)}
+function pB(r){return r>0?pk(Math.min(4,r)):0}
 function wEnd(ls){var av=lfull()-pA(ls)-32,sm=0,i,e=ls,t;for(i=ls;i<LH.length;i++){t=sm+(i>ls?10:0)+LH[i];if(t>av&&i>ls)break;sm=t;e=i+1}return e}
 function wE(ls){var n=LH.length,e=Math.min(n,ls+1);if(e<n&&24+LH[ls]+10+LH[e]+pB(n-e-1)<=lfull())e++;return e}
 var snL=-1,snT=0;function snd(k,a){var n=Date.now();if(n-snT<70)return;snT=n;try{window.fxSnd&&fxSnd(k,a)}catch(e){}}
@@ -442,7 +444,7 @@ function lyo(ls){var n=LH.length,e=wE(ls),i,y=24,ys={},ae,h,d,m,o={ty:[],sc:[],c
   for(i=ls;i<e;i++){ys[i]=y;y+=LH[i]+10}ae=y-10;
   for(i=0;i<n;i++){h=LH[i];
     if(i<ls){ty=-(h+2);sc=1;ct=0}
-    else if(i>=e){d=i-e+1;m=Math.min(4,d);ty=ae+12+6*(m-1)-h;sc=1-.04*m;ct=h-14}
+    else if(i>=e){d=i-e+1;m=Math.min(4,d);ty=ae+pk(m)-h;sc=1-.045*m;ct=h-22}
     else{ty=ys[i];sc=1;ct=0}
     o.ty.push(ty);o.sc.push(sc);o.ct.push(ct)}
   return o}
@@ -454,7 +456,7 @@ function lrender(p){var o=$('list'),rows=o.children,n=LH.length,mx=mxL(),k,t,a,b
     r.style.transformOrigin='50% 100%';r.style.transition=trOn?TR:'none';
     r.style.transform='translateY('+(a.ty[i]+(b.ty[i]-a.ty[i])*t).toFixed(1)+'px) scale('+(a.sc[i]+(b.sc[i]-a.sc[i])*t).toFixed(4)+')';
     r.style.clipPath='inset('+(a.ct[i]+(b.ct[i]-a.ct[i])*t).toFixed(1)+'px 0 0 0 round 16px)';
-    r.style.zIndex=200-i;
+    r.style.zIndex=200-i;var bf=i>=ls&&i<eR+4;if(r._bf!==bf){r._bf=bf;r.classList.toggle('bf',bf)}
     role=i<ls?'h':(i>=eR?'b':'');
     if(r._role!==role){r._role=role;if(role)r.setAttribute('data-p',role);else r.removeAttribute('data-p')}}}
 var V=0,W=6.5;
