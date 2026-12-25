@@ -296,7 +296,8 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
 #gx,.ui-ic.ui-x{min-width:var(--ui-tap)}
 .gp:not(.kid) .mf button,.gp:not(.kid) #gx{min-height:44px}
 .gdk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;align-items:center}.gdk[hidden]{display:none}.gdk button{min-width:56px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,16,.55);color:#fff;font:700 22px/1 system-ui,sans-serif;cursor:pointer;padding:0 16px;-webkit-user-select:none;user-select:none}.gdk button:hover{background:rgba(10,24,16,.75);border-color:#fff}.gdk #gds{font-size:16px;min-width:110px}
-.lk1>button:not(.lkl){display:none!important}.lk1 .lkl{min-width:54px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,8,24,.35);color:#e8891c;font:700 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}</style>
+.lk1>button:not(.lkl){display:none!important}.lk1 .lkl{min-width:54px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,8,24,.35);color:#e8891c;font:700 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}#b-tool.nudge{position:relative}#b-tool.nudge:after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247);animation:knp 1.6s ease-out infinite;pointer-events:none}@keyframes knp{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}#hl1.kgl{display:inline-block;padding:9px 16px;border-radius:14px;background:transparent;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247),inset 0 0 10px rgba(255,255,255,.18);color:#0d2a18!important;text-shadow:none!important;font-weight:700!important;font-size:16px!important}@media(prefers-reduced-motion:reduce){#b-tool.nudge:after{animation:none}}
+</style>
 
 <body>
 <div id="app">
@@ -369,7 +370,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
 (function(){
 var GW=120,GH=120,MAXR=100;
 var CRV=[],crvC=null;
-var roof=new Uint8Array(GW*GH),OFF=[],drains=[],tool='drain',lang='cz',bsz=2;
+var roof=new Uint8Array(GW*GH),OFF=[],drains=[],tool='none',lang='cz',bsz=2;
 var rsegs=[],UL=null;
 var EXP=false,maxTot=1,water=false,thk=false,parts=[],lastT=0,runsC=null,hoverRun=null,s=26,ox=0,oy=0,dirty=true,an=null,reportDirty=true,undo=[];
 var LONG=700,ROM=['I','II','III','IIII'],SL=3,RISE=30,NT=4,PLATE=120;
@@ -533,7 +534,7 @@ drumA=makeArc(actItems,{start:2});
 var dockRow=document.createElement('div');dockRow.className='dockrow';$('app').appendChild(dockRow);
 var bTool=mkItem('b-tool','drain','drain',function(){showSize();drumT.open(bTool)}),bAct=mkItem('b-act','grid','more',function(){drumA.open(bAct)});
 bAct.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-45 24 24)"><rect x="21.3" y="26" width="5.4" height="19" rx="2.7"/><rect x="22.9" y="11" width="2.2" height="16"/><path d="M22.2 11h3.6L24.6 5h-1.2z"/></g><g transform="rotate(45 24 24)"><rect x="22" y="15" width="4" height="30" rx="2"/><path d="M12 6h19a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H12z"/><path d="M12 8C8 8 6 10 5 13c2-1 4-1 7-1z"/></g></svg><span data-i="more"></span>';dockRow.appendChild(bTool);dockRow.appendChild(bAct);
-function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x)return;bTool.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M3 45V20l25 25zM9 39V30l9 9z"/><path d="M37 3l8 8-17 17-8-8z"/><path d="M18.5 22.5l7 7-11 3.5z"/><path d="M33 15l-3.5 3.5 1.4 1.4L34.4 16.4z" fill="none"/></svg>'+'<span data-i="'+x[0]+'">'+t(x[0])+'</span>'}
+function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x&&tool==='none')x=['none'];if(!x)return;bTool.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M3 45V20l25 25zM9 39V30l9 9z"/><path d="M37 3l8 8-17 17-8-8z"/><path d="M18.5 22.5l7 7-11 3.5z"/><path d="M33 15l-3.5 3.5 1.4 1.4L34.4 16.4z" fill="none"/></svg>'+'<span'+(x[0]==='none'?'':' data-i="'+x[0]+'"')+'>'+(x[0]==='none'?Lg('Nástroj','Інструмент','Tool'):t(x[0]))+'</span>'}
 function sizeDrums(){drumT.size();drumA.size()}
 $('zi').innerHTML=ic('zin');$('zo').innerHTML=ic('zout');
 
@@ -574,7 +575,7 @@ function bridgeGaps(){
     if(!fill.length)break;
     var added=0;fill.forEach(function(f){if(roof[f]!==1){roof[f]=1;added++}});total+=added;if(!added)break}
   return total}
-function touch(){for(var eq=0;eq<ERA.length;eq++)if(ERA[eq]&&roof[eq])ERA[eq]=0;var bg=bridgeGaps();if(bg&&typeof toast==='function')toast(Lg('Mezera do 3 m mezi částmi střechy vyplněna ('+bg+' '+UM2()+').','Проміжок до 3 м між частинами даху заповнено ('+bg+' м²).','Gap of up to 3 m between roof parts filled ('+bg+' '+UM2()+').'));crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
+function touch(){if(tool==='none'&&roof.some(function(v){return v})){setTool.quiet=1;setTool('drain');setTool.quiet=0}for(var eq=0;eq<ERA.length;eq++)if(ERA[eq]&&roof[eq])ERA[eq]=0;var bg=bridgeGaps();if(bg&&typeof toast==='function')toast(Lg('Mezera do 3 m mezi částmi střechy vyplněna ('+bg+' '+UM2()+').','Проміжок до 3 м між частинами даху заповнено ('+bg+' м²).','Gap of up to 3 m between roof parts filled ('+bg+' '+UM2()+').'));crvC=null;runsC=null;cleanOff();if(tool!=='drain'&&!drains.length&&bbox())autoDrains();runsC=null;an=null;dirty=true;reportDirty=true}
 function bbox(){var a=1e9,b=1e9,c=-1,d=-1;for(var j=0;j<GH;j++)for(var i=0;i<GW;i++)if(roof[ix(i,j)]){if(i<a)a=i;if(i>c)c=i;if(j<b)b=j;if(j>d)d=j}return c<0?null:{i0:a,j0:b,i1:c,j1:d}}
 var NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 function canMove(ci,cj,dx,dy){var ni=ci+dx,nj=cj+dy;if(!inRoof(ni,nj))return false;return dx===0||dy===0||(inRoof(ci+dx,cj)&&inRoof(ci,cj+dy))}
@@ -1244,7 +1245,7 @@ function updHello(empty){var h=$('hello');if(!h){h=document.createElement('div')
   h.innerHTML='<div id="hl1" style="font:700 20px/1.25 system-ui;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)"></div><button class="ghost" id="hb1" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button><button class="ghost" id="hb2" type="button" style="pointer-events:auto;width:auto;padding:12px 22px;font-size:16px"></button>';
   $('app').appendChild(h);$('hb1').onclick=function(){setTool('rect');lastRect=null;dimsUpd();$('dims').hidden=false;toastPos()};$('hb2').onclick=function(){$('pfile').click()};
   document.addEventListener('pointerdown',function(){helloGone=true;hideHello()},true)}
-  $('hl1').textContent=Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');
+  $('hl1').textContent=tool==='none'?Lg('Vyberte nástroj dole a nakreslete střechu','Виберіть інструмент унизу й намалюйте дах','Pick a tool below and draw the roof'):Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');$('hl1').className=tool==='none'?'kgl':'';$('hb1').textContent=Lg('Zadat rozměry obdélníku','Ввести розміри прямокутника');$('hb2').textContent=Lg('Nahrát výkres PDF / foto','Завантажити креслення PDF / фото');
   if(!empty){helloGone=false;clearTimeout(helloT);helloT=0;h.style.display='none';return}
   if(helloGone){h.style.display='none';return}
   if(h.style.display!=='flex'){h.style.display='flex';h.style.opacity='1';clearTimeout(helloT);helloT=setTimeout(function(){helloGone=true;hideHello()},8000)}}
@@ -1668,7 +1669,7 @@ var lastRect=null;
 function rectOk(){if(!lastRect)return false;for(var j=0;j<lastRect.l;j++)for(var i=0;i<lastRect.w;i++){if(!roof[ix(lastRect.i+i,lastRect.j+j)])return false}return true}
 function dimsUpd(){if(!rectOk())lastRect=null;if(lastRect){$('w').value=lastRect.w;$('l').value=lastRect.l}$('mk').textContent=lastRect?Lg('Změnit rozměry','Змінити розміри'):Lg('Vytvořit obdélník','Створити прямокутник')}
 function setTool(n){var wasSame=(n===tool);$('dims').hidden=true;tool=n;hoverRun=null;sizeLbl();updToolBtn();if(drumT){var ti=TUI.map(function(x){return x[0]}).indexOf(n);if(ti>=0&&drumT.index()!==ti)drumT.to(ti,true)}TUI.forEach(function(x){$('t-'+x[0]).setAttribute('aria-pressed',String(x[0]===n))});
-  showSize();if(!setTool.quiet)toast(t('h_'+n));dirty=true}
+  showSize();bTool.classList.toggle('nudge',n==='none');var h1=$('hl1');if(h1){h1.textContent=n==='none'?Lg('Vyberte nástroj dole a nakreslete střechu','Виберіть інструмент унизу й намалюйте дах','Pick a tool below and draw the roof'):Lg('Nakreslete střechu prstem nebo nahrajte výkres','Намалюйте дах пальцем або завантажте креслення');h1.className=n==='none'?'kgl':''}if(!setTool.quiet&&n!=='none')toast(t('h_'+n));dirty=true}
 function bz(){return tool==='erase'?1:bsz}
 var ERA=new Uint8Array(GW*GH); /* buňky smazané gumou: automatické zalepování mezer je nesmí vrátit */
 function stamp(i,j,v){var n=bz(),o=Math.floor((n-1)/2);
@@ -1689,6 +1690,7 @@ cv.addEventListener('pointerdown',function(e){edgeClose();$('toast').classList.r
   var ulp=document.getElementById('ulp');if(ulp&&!ulp.hidden&&e.button<=0){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button===1||(e.button===2&&tool!=='drain')){act={type:'pan',lx:p.x,ly:p.y};return}
   if(e.button>0)return;
+  if(tool==='none'){act={type:'pan',lx:p.x,ly:p.y};return}
   if(tool==='drain'&&!roof.some(function(v){return v}))setTool('rect');
   if(tool==='pan'){act={type:'pan',lx:p.x,ly:p.y}}
   else if(tool==='brush'||tool==='erase'){pushUndo();act={type:'paint',v:tool==='brush',last:clampC(c),base:roof.slice(),path:[clampC(c)]};stamp(act.last.i,act.last.j,act.v);touch()}
@@ -1735,6 +1737,7 @@ function up(e){
     else{OFF=OFF.filter(function(f){return !(f.o===r0.o&&f.line===r0.line&&f.n===r0.n&&Math.min(r0.b,f.b)>=Math.max(r0.a,f.a))});
       if(a.d!==0)fitOff(a.base);
       if(a.f>0)OFF.push({o:r0.o,line:r0.line+a.d*r0.n,n:r0.n,a:r0.a,b:r0.b,f:a.f});touch();reportDirty=true}}
+  if((a.type==='rect'||a.type==='curve')&&roof.some(function(v){return v}))setTool('drain');
   dirty=true}
 cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',function(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;cancelAct()});
@@ -2955,7 +2958,7 @@ function has(){for(var i=0;i<roof.length;i++)if(roof[i])return true;return false
 function put(){try{if(!has()){localStorage.removeItem(K);return}var rr=[],i;for(i=0;i<roof.length;i++)if(roof[i])rr.push(i);localStorage.setItem(K,JSON.stringify({t:Date.now(),gw:GW,gh:GH,r:rr,d:drains,o:OFF,c:CRV,e:EDG}))}catch(e){}}
 touch=function(){t0.apply(this,arguments);clearTimeout(T);T=setTimeout(put,600)};
 addEventListener('pagehide',put);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')put()});
-if(/[?&]dbg=1(&|$)/.test(location.search))window.__kd={fill:function(){for(var j=40;j<60;j++)for(var i=40;i<70;i++)roof[ix(i,j)]=1;drains=[{i:55,j:50}];touch()},cnt:function(){var n=0;for(var i=0;i<roof.length;i++)n+=roof[i];return [n,drains.length]}};
+if(/[?&]dbg=1(&|$)/.test(location.search))window.__kd={tool:function(n){if(n)setTool(n);return tool},fill:function(){for(var j=40;j<60;j++)for(var i=40;i<70;i++)roof[ix(i,j)]=1;drains=[{i:55,j:50}];touch()},cnt:function(){var n=0;for(var i=0;i<roof.length;i++)n+=roof[i];return [n,drains.length]}};
 try{var raw=localStorage.getItem(K);if(raw&&!has()){var d=JSON.parse(raw);if(d&&d.gw===GW&&d.gh===GH&&d.r&&d.r.length&&Date.now()-d.t<6048e5){d.r.forEach(function(x){roof[x]=1});drains=d.d||[];OFF=d.o||[];CRV=d.c||[];EDG=d.e||{};t0();dirty=true}}}catch(e){}
 })();
 $('cp').onclick=function(){var b=$('cp'),ok=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o},1400)};try{navigator.clipboard.writeText(lastText).then(ok,function(){})}catch(_){}};
@@ -2985,7 +2988,7 @@ $('bcz').onclick=function(){lang='cz';saveLang();applyLang()};$('bua').onclick=f
 /* ---------- start: ukázková střecha ve tvaru L ---------- */
 
 /* start: čisté pole bez ukázkové střechy */
-applyLang();resize();autoDrains();sizeDrums();setTool.quiet=1;setTool('drain');setTool.quiet=0;fitView();touch();
+applyLang();resize();autoDrains();sizeDrums();setTool.quiet=1;setTool('none');setTool.quiet=0;fitView();touch();
 window.addEventListener('resize',function(){resize();fitView();sizeDrums()});
 if(window.ResizeObserver)new ResizeObserver(function(){resize()}).observe(cv);
 loop();
