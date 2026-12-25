@@ -92,4 +92,27 @@ window.fxToast=function(el){var on=el.classList.contains('on');watch(el,function
 window.fxModal=function(el,box){var h=el.hidden;watch(el,function(){if(h&&!el.hidden){window.fxSnd('pop');try{el.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});var bx=typeof box==='string'?el.querySelector(box):box;if(bx)bx.animate([{opacity:0,translate:'0 26px',scale:.95},{opacity:1,translate:'0 0',scale:1}],{duration:400,easing:'cubic-bezier(.3,1.2,.5,1)'})}catch(x){}}h=el.hidden})};
 window.fxReveal=function(list){if(!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;io.unobserve(en.target);try{en.target.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:400,easing:EASE,fill:'backwards'})}catch(x){}})},{rootMargin:'0px 0px -6% 0px'});
 [].forEach.call(list,function(el){var b=el.getBoundingClientRect();if(b.top>innerHeight)io.observe(el)})};
+/* спільний вихід елемента в кошик/смітник: картка стискається й летить у ціль, сусідні плавно піднімаються; у Відгуках і Офісі один код */
+window.fxFlyTrash=function(w,targetSel,done){
+  var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  if(window._fxFlying||rm||!w||!w.animate||!w.isConnected){done();return}
+  window._fxFlying=1;
+  var r=w.getBoundingClientRect(),bt=targetSel&&document.querySelector(targetSel),tx,ty,br=bt?bt.getBoundingClientRect():null;
+  if(br&&br.width>0){tx=br.left+br.width/2;ty=br.top+br.height/2}else{tx=innerWidth/2;ty=innerHeight-60}
+  var c=w.cloneNode(true);c.removeAttribute('id');[].forEach.call(c.querySelectorAll('[style*="transform"]'),function(e){e.style.transform='none';e.style.transition='none'});
+  c.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:300;pointer-events:none;overflow:hidden;border-radius:18px;transform:none';
+  document.body.appendChild(c);
+  var dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);
+  c.animate([
+    {transform:'translate(0,0) scale(1)',opacity:1,borderRadius:'18px'},
+    {offset:.3,transform:'translate('+(dx*.06)+'px,'+(dy*.06)+'px) scale(.94,.8)',opacity:1,borderRadius:'26px'},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(.05)',opacity:0,borderRadius:'60px'}
+  ],{duration:760,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'forwards'}).onfinish=function(){c.remove()};
+  try{w.style.overflow='hidden';w.animate([
+    {height:r.height+'px',opacity:1,marginBottom:getComputedStyle(w).marginBottom},
+    {height:'0px',opacity:0,marginBottom:'0px'}
+  ],{duration:360,delay:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})}catch(e){}
+  try{window.fxSnd&&fxSnd('del')}catch(e){}
+  setTimeout(function(){window._fxFlying=0;done()},820);
+};
 })();

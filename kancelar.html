@@ -311,7 +311,7 @@ label.chk input[type=checkbox]{width:22px;height:22px;min-width:22px;flex:none;m
  <button type="button" id="lk-more" aria-expanded="false"><span>Ще</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
  <p class="note lklinks" id="lk-pn" hidden><a href="#" id="lk-new" style="color:var(--muted)">Новий акаунт</a><a href="#" id="lk-back" style="color:var(--muted)" hidden>← До входу</a><a href="#" id="lk-cl" style="color:var(--muted)">Відновити з хмари</a></p>
 </section>
-<p id="lk-ver" data-v="26-12.458"><span>Версія</span> 26-12.457 · <span>розроблено</span> MSakal</p>
+<p id="lk-ver" data-v="26-12.459"><span>Версія</span> 26-12.459 · <span>розроблено</span> MSakal</p>
 <div id="app" hidden>
  <header class="top">
   <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a></div>
@@ -1847,7 +1847,7 @@ function zkSwipeBind(m){var openW=null,BW=96;
     function end(){if(!dr)return;dr=0;if(!lk)return;c._sw=Date.now();if(x<-w.offsetWidth*.62){set(c,-w.offsetWidth,1);w._del(true)}else if(x<-BW/2){set(c,-BW,1);w._o=1;openW=w}else{set(c,0,1);w._o=0;if(openW===w)openW=null}}
     w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
     c.addEventListener('click',function(e){if((c._sw&&Date.now()-c._sw<400)||w._o){e.stopImmediatePropagation();e.preventDefault();if(w._o&&!(c._sw&&Date.now()-c._sw<400))shut()}},true);
-    w._del=function(full){var z=zkBy(w.dataset.zw);if(!z)return;if(full){zkTrashPut(z);rZak(m);return}askC('Перемістити проєкт «'+z.nazev+'» у смітник?','У смітник',1).then(function(ok){if(ok){zkTrashPut(z);rZak(m)}else{set(w.querySelector('.zkc'),0,1);w._o=0;if(openW===w)openW=null}})}})}
+    w._del=function(full){var z=zkBy(w.dataset.zw);if(!z)return;if(full){fxFlyTrash(w,'#zk-trash',function(){zkTrashPut(z);rZak(m)});return}askC('Перемістити проєкт «'+z.nazev+'» у смітник?','У смітник',1).then(function(ok){if(ok){fxFlyTrash(w,'#zk-trash',function(){zkTrashPut(z);rZak(m)})}else{set(w.querySelector('.zkc'),0,1);w._o=0;if(openW===w)openW=null}})}})}
 function zkSeg(){var A=V.arch,TN=trAll().length;return '<div class="kt" id="a-mode"><button type="button" data-am="f"'+(A.mode!=='z'?' class="on"':'')+'>Фактури</button><button type="button" data-am="z"'+(A.mode==='z'?' class="on"':'')+'>Проєкти</button></div>'+(TN?'<button type="button" class="btn g" id="zk-trash" style="width:100%;margin:6px 0 10px">Смітник ('+TN+')</button>':'')}
 function zkSegBind(m){m.querySelectorAll('[data-am]').forEach(function(b){b.onclick=function(){V.arch.mode=b.dataset.am;V.arch.zk='';render()}});var tr=m.querySelector('#zk-trash');if(tr)tr.onclick=function(){trDlg(m)}}
 function rZakOne(m,z){zkEtMig(z);var A=V.arch,T=zkTot(z),B=zkBilled(z),fo=firmaBy(z.firma),n=z.radky.length,dv=0,bv=0,nd=0;

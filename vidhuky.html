@@ -328,7 +328,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 <div class="w" id="P" hidden>
   <button class="bk br" id="pback" type="button" aria-label="Назад"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></button>
   <h1>Вставити повідомлення</h1>
-  <p class="n">Вставте сюди текст повідомлення, яке ви отримали.</p>
+  <p class="n">Вставте сюди повний текст повідомлення: від рядка @@OHLASY до рядка @@KONEC.</p>
   <textarea id="pt" style="min-height:220px" placeholder="Текст повідомлення"></textarea>
   <div class="rw"><button class="go" id="pok" type="button">Додати</button><button class="g2" id="pdemo" type="button">Завантажити приклад</button><span class="ok" id="pmsg"></span></div>
 </div>
@@ -806,11 +806,13 @@ $('done').addEventListener('click',function(){
   var nd=0,rm=[];items=items.filter(function(x,ix){if(sel[ix]){nd++;rm.push(x);return false}return true});toTrash(rm);sel={};save();render();show('L');gst(nd?('У кошик: '+nd+' (Дії → Кошик)'):'Позначених оголошень немає');
 });
 $('pback').addEventListener('click',function(){show('L')});
-function afterAdd(n){var sk=selKeys();LS=0;fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel=selFrom(sk);render();show('L');window.fxIn&&fxIn(document.querySelectorAll('#list .row'),{max:6})}
+function afterAdd(n){var sk=selKeys();LS=0;fresh={};items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();sel=selFrom(sk);render();show('L');gst(n?('Додано нових: '+n):'Нових немає, усе вже у списку');window.fxIn&&fxIn(document.querySelectorAll('#list .row'),{max:6})}
+function pmErr(t){var e=$('pmsg');e.textContent=t;e.style.color='#ff8a80'}
+function pmOk(t){var e=$('pmsg');e.textContent=t||'';e.style.color=''}
 $('pok').addEventListener('click',function(){
   var a=parse($('pt').value);
-  if(!a){$('pmsg').textContent='Не вдалось прочитати. Скопіюйте блок повністю.';return}
-  var n=addAll(a);$('pt').value='';afterAdd(n);
+  if(!a){pmErr('Не вдалося прочитати. Скопіюйте блок повністю: від @@OHLASY до @@KONEC.');return}
+  pmOk('');var n=addAll(a);$('pt').value='';afterAdd(n);
 });
 $('pdemo').addEventListener('click',function(){var n=addAll(JSON.parse(JSON.stringify(EXMP)));afterAdd(n)});
 $('bClr').addEventListener('click',function(){
@@ -826,9 +828,9 @@ function importArr(a,src){
 function doClip(){
   if(!navigator.clipboard||!navigator.clipboard.readText){$('pmsg').textContent='';show('P');return}
   navigator.clipboard.readText().then(function(t){
-    var a=parse(t);if(!a){gst('У буфері немає тексту повідомлення. Скопіюйте його й спробуйте ще раз.');return}
+    var a=parse(t);if(!a){pmOk('');show('P');pmErr('У буфері немає тексту повідомлення. Вставте його сюди вручну.');return}
     importArr(a,'З буфера. ');
-  },function(){$('pmsg').textContent='';show('P')});
+  },function(){pmOk('');show('P')});
 }
 
 /* Gmail: вхід Google (redirect). Рахуємо нові чернетки/листи з темою «Zakazky a vakance» і забираємо їх одним тапом */
@@ -872,7 +874,7 @@ function listNew(tok){
 function checkNew(tok){
   return listNew(tok).then(function(l){setPend(l.length);NEEDLOGIN=false;ui();
     gst(l.length?('Нових чернеток у пошті: '+l.length+'. «Дії» → «Оновити».'):'Нових чернеток немає.')})
-   .catch(function(e){gst('Не вдалось перевірити пошту: '+(e&&e.message||e))});
+   .catch(function(e){gst('Не вдалося перевірити пошту: '+(e&&e.message||e))});
 }
 function pullNew(tok){
   gst('Читаю пошту…');
@@ -887,7 +889,7 @@ function pullNew(tok){
       if(!found){gst('Листи прочитано ('+l.length+'), нових оголошень у них немає.');return}
       importArr(all,'Оновлено з '+found+' чернеток. ');
     });
-  }).catch(function(e){gst('Не вдалось прочитати пошту: '+(e&&e.message||e)+'. Спробуйте ще раз.')});
+  }).catch(function(e){gst('Не вдалося прочитати пошту: '+(e&&e.message||e)+'. Спробуйте ще раз.')});
 }
 var BGF=null;
 function bgGo(cb){
