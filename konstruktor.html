@@ -82,14 +82,14 @@ canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height
 .gp .gsafe{position:absolute;inset:0;z-index:9;background:rgba(8,34,24,.97);place-items:center;align-content:center;gap:28px;padding:24px}.gp .gsr{display:flex;gap:20px}.gp .gsc{width:148px;height:148px;border-radius:24px;background:#fff;position:relative;display:grid;place-items:center}.gp .gsc svg.bg{width:100px;height:100px}.gp .gsc b{position:absolute;right:-10px;top:-10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}.gp .gsc b svg{width:26px;height:26px}.gp .gsc.no b{background:#e53935}.gp .gsc.ok b{background:#2fd07a}.gp .gsafe button{width:92px;height:92px;border-radius:50%;background:#ffb84d;color:#1b2a20;border:5px solid #fff;padding:0;display:grid;place-items:center;flex:none}.gp .gsafe button svg{width:46px;height:46px}
 .wk{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(14px,env(safe-area-inset-bottom,0px));font:600 15px/1.3 system-ui,sans-serif;color:#fff}.wk[hidden]{display:none}
 .wk .wt{align-self:center;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:12px;text-align:center;max-width:94%}.wk .wb{display:flex;gap:8px;pointer-events:auto}.wk .wb button[hidden]{display:none}.wk .wc{pointer-events:auto;align-self:center;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px}.wk .wc[hidden]{display:none}.wk .wc input{width:80px;height:40px;border-radius:8px;border:0;font:600 16px system-ui,sans-serif;padding:0 8px}.wk button{flex:1;height:54px;border-radius:14px;border:0;background:rgba(0,0,0,.65);color:#fff;font:700 16px system-ui,sans-serif}.wk button.go{background:#e8891c;color:#1b1b1b}
-.toast{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 86px + 76px);transform:translateX(-50%);z-index:6;max-width:min(92%,520px);padding:9px 14px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.4);font:600 14px/1.35 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{width:max-content;position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom,0px) + 8px) + 86px + 76px);transform:translateX(-50%);z-index:6;max-width:min(92%,520px);padding:9px 14px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.4);font:600 14px/1.35 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 body:has(#dims:not([hidden])) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 228px)}
 .toast b{color:var(--amber)}
 .card#dims[hidden]{display:none}
 .exbtn[hidden],#steps[hidden]{display:none!important}
 .card#dims{left:10px;right:10px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:none;width:auto;display:grid;grid-template-columns:minmax(52px,1fr) auto minmax(52px,1fr) auto auto;align-items:center;gap:6px;padding:10px}
-.card#dims input{min-width:0;text-align:center;font-weight:700;padding-left:2px;padding-right:2px}.card#dims .dx{color:var(--muted);font-weight:700}.card#dims .go{padding:0 10px;min-height:46px;white-space:nowrap;font-size:14px}.dxb{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;color:#c9d6e8;cursor:pointer}
+.card#dims input{min-width:0;width:100%;text-align:center;font-weight:700;padding-left:2px;padding-right:16px}.card#dims .uw{position:relative;display:block;min-width:0}.card#dims .uw i{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;font-size:13px;color:var(--muted);pointer-events:none}.card#dims .dx{color:var(--muted);font-weight:700}.card#dims .go{padding:0 10px;min-height:46px;white-space:nowrap;font-size:14px}@media(max-width:360px){.card#dims{grid-template-columns:minmax(40px,1fr) auto minmax(40px,1fr) minmax(0,auto) auto;gap:4px;padding:8px}.card#dims .go{white-space:normal;font-size:12.5px;line-height:1.15;padding:0 6px}.dxb{width:32px}}.dxb{width:40px;height:40px;display:grid;place-items:center;background:transparent;border:0;color:#c9d6e8;cursor:pointer}
 .card{position:absolute;z-index:7;right:calc(max(6px,env(safe-area-inset-right,0px)) + var(--btn) + 22px);top:50%;transform:translateY(-50%);width:min(250px,calc(100% - 160px));padding:14px;border-radius:14px;background:var(--panel);box-shadow:var(--shadow);display:grid;gap:10px}
 .card[hidden],.drawer[hidden]{display:none}
 .card label,.drawer label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
@@ -147,7 +147,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .dockrow .tb{width:auto;min-width:120px;height:56px;min-height:0;border-radius:16px;padding:6px 16px;font:600 18px/1 var(--ui-font);letter-spacing:.01em;gap:0;white-space:nowrap;color:#33b063;-webkit-text-stroke:0;background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;text-shadow:-1px -1px 0 rgba(255,255,255,.6),1.5px 2px 1.2px rgba(0,55,25,.65)}
 .dockrow .tb svg:not(.emb){display:none}
 .dockrow #b-tool,.dockrow #b-act{height:82px;min-width:124px;padding:4px 14px 6px;gap:7px}
-.dockrow svg.emb{display:block;width:40px;height:40px;fill:currentColor;stroke:none;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.6)) drop-shadow(1.5px 2px 1.2px rgba(0,55,25,.65))}
+.dockrow svg.emb{display:block;width:40px;height:40px;fill:currentColor;stroke:none;filter:drop-shadow(-1px -1px 0 rgba(255,255,255,.6)) drop-shadow(1.5px 2px 1.2px rgba(0,55,25,.65))}.dockrow svg.emb.emb2{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .dockrow #b-tool span,.dockrow #b-act span{font-size:20px;letter-spacing:.07em}
 .dockrow .tb[aria-expanded="true"],.dockrow .tb:active{color:#1f8a47;background:rgba(0,60,25,.16);box-shadow:inset 2px 3px 6px rgba(0,45,20,.55),inset -1px -1px 2px rgba(255,255,255,.35);text-shadow:1px 1px 0 rgba(255,255,255,.5),-1px -1px 1.2px rgba(0,55,25,.7)}
 .dockrow .tb[aria-expanded="true"] svg.emb,.dockrow .tb:active svg.emb{filter:drop-shadow(1px 1px 0 rgba(255,255,255,.5)) drop-shadow(-1px -1px 1.2px rgba(0,55,25,.7))}
@@ -157,7 +157,7 @@ ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px}
 .arc{position:absolute;left:0;right:0;bottom:0;height:calc(190px + env(safe-area-inset-bottom,0px));z-index:8;transform:translateY(108%);transition:transform .4s cubic-bezier(.5,0,.3,1);background:linear-gradient(180deg,rgba(8,48,28,0) 0%,rgba(8,48,28,.55) 38%,rgb(15,70,40) 100%);touch-action:none;overflow:hidden}
 .arc.open{transform:none;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .arc .mark{position:absolute;top:46px;left:50%;margin-left:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--amber);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-.arc .tb{position:absolute;left:50%;top:76px;margin-left:calc(var(--btn) / -2);height:var(--ih);min-height:0;border-radius:14px;padding:4px 1px;font-size:10px;will-change:transform,opacity}
+.arc .tb{position:absolute;left:50%;top:76px;width:66px;margin-left:-33px;height:var(--ih);min-height:0;border-radius:14px;padding:4px 1px;font-size:9px;letter-spacing:-.01em;white-space:nowrap;will-change:transform,opacity}
 .arc .tb.cen{color:var(--amber);box-shadow:var(--shadow-in)}
 .arc .tb[aria-pressed="true"]:not(.cen){color:var(--ink);box-shadow:var(--shadow)} /* v барабані svítí jen střední nástroj */
 .zoom{display:none!important}
@@ -296,7 +296,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
 #gx,.ui-ic.ui-x{min-width:var(--ui-tap)}
 .gp:not(.kid) .mf button,.gp:not(.kid) #gx{min-height:44px}
 .gdk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;align-items:center}.gdk[hidden]{display:none}.gdk button{min-width:56px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,16,.55);color:#fff;font:700 22px/1 system-ui,sans-serif;cursor:pointer;padding:0 16px;-webkit-user-select:none;user-select:none}.gdk button:hover{background:rgba(10,24,16,.75);border-color:#fff}.gdk #gds{font-size:16px;min-width:110px}
-.lk1>button:not(.lkl){display:none!important}.lk1 .lkl{min-width:54px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,8,24,.35);color:#e8891c;font:700 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}#b-tool.nudge{position:relative}#b-tool.nudge:after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247);animation:knp 1.6s ease-out infinite;pointer-events:none}@keyframes knp{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}#hl1.kgl{display:inline-block;padding:9px 16px;border-radius:14px;background:transparent;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247),inset 0 0 10px rgba(255,255,255,.18);color:#0d2a18!important;text-shadow:none!important;font-weight:700!important;font-size:16px!important}@media(prefers-reduced-motion:reduce){#b-tool.nudge:after{animation:none}}
+.lk1>button:not(.lkl){display:none!important}.lk1 .lkl{min-width:54px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,8,24,.35);color:#e8891c;font:700 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}#b-tool.nudge{position:relative}#b-tool.nudge:after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247);animation:knp 1.6s ease-out infinite;pointer-events:none}@keyframes knp{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}#hl1.kgl{text-wrap:balance;display:block;padding:0;border:0;background:none;box-shadow:none;color:#0d2a18!important;text-shadow:none!important;font-weight:600!important;font-size:17px!important}@media(prefers-reduced-motion:reduce){#b-tool.nudge:after{animation:none}}
 </style>
 
 <body>
@@ -327,9 +327,9 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
   <div class="toast" id="toast" role="status"></div>
 
   <div class="card" id="dims" hidden>
-    <input id="w" type="number" inputmode="decimal" min="2" max="100" step="1" value="22" aria-label="Šířka">
+    <span class="uw"><input id="w" type="number" inputmode="decimal" min="2" max="100" step="1" value="22" aria-label="Šířka"><i data-i="m"></i></span>
     <span class="dx">×</span>
-    <input id="l" type="number" inputmode="decimal" min="2" max="100" step="1" value="16" aria-label="Délka">
+    <span class="uw"><input id="l" type="number" inputmode="decimal" min="2" max="100" step="1" value="16" aria-label="Délka"><i data-i="m"></i></span>
     <button class="go" id="mk" type="button"></button>
     <button class="dxb" id="dx" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div hidden><div class="note" id="slt2"></div><div class="seg slsel" id="sl2"></div></div>
@@ -338,6 +338,11 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
   <aside class="drawer" id="drawer" hidden aria-label="Souhrn">
     <div class="dh"><h2 data-i="sum"></h2><button class="cx" id="dc" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="kpis" id="kp"></div>
+    <button class="ghost" id="tokan" type="button" style="border-color:#e8891c" data-i="tokn"></button>
+    <div class="legend">
+      <span><i style="background:#f8e6c6"></i>I 20/50</span><span><i style="background:#f2c987"></i>II 50/80</span><span><i style="background:#e9a645"></i>III 80/110</span><span><i style="background:#d08020"></i>IIII 110/140</span>
+      <span><em style="border-color:#1f4fd8"></em><span data-i="valley"></span></span><span><em style="border-color:#d11fa0"></em><span data-i="ridge"></span></span>
+    </div>
     <div><div class="note" id="slt" style="margin-bottom:6px"></div><div class="seg slsel" id="sl1"></div></div>
     <div class="two"><label><span data-i="maxd2"></span><input id="R" type="number" inputmode="decimal" min="50" max="400" step="10" value="150"></label><label><span data-i="flat2"></span><input id="fl" type="number" inputmode="decimal" min="0" max="400" step="10" value="160"></label></div>
     <div class="two"><label><span data-i="aw"></span><input id="aw" type="number" inputmode="decimal" min="0" max="100" step="1" value="0"></label></div>
@@ -349,7 +354,6 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
     </table></div>
     <p class="note" data-i="note"></p>
     <button class="ghost" id="cp" type="button" data-i="copy" hidden></button>
-    <button class="ghost" id="tokan" type="button" style="border-color:#e8891c" data-i="tokn"></button>
     <label><span data-i="f_obj"></span><input id="f_obj" type="text" autocomplete="off" maxlength="80" data-ph="f_objp"></label>
     <label><span data-i="f_who"></span><input id="f_who" type="text" autocomplete="off" maxlength="80" data-ph="f_whop"></label>
     <label><span data-i="f_note"></span><textarea id="f_note" rows="2" maxlength="240"></textarea></label>
@@ -357,10 +361,6 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
     <button class="ghost" id="ropen" type="button" hidden>Skutečný tvar a rozměry / Реальна форма і розміри</button>
     <button class="ghost" id="laytg" type="button" aria-expanded="false"><span data-i="lay"></span> ▾</button>
     <ol id="steps" hidden></ol>
-    <div class="legend">
-      <span><i style="background:#f8e6c6"></i>I 20/50</span><span><i style="background:#f2c987"></i>II 50/80</span><span><i style="background:#e9a645"></i>III 80/110</span><span><i style="background:#d08020"></i>IIII 110/140</span>
-      <span><em style="border-color:#1f4fd8"></em><span data-i="valley"></span></span><span><em style="border-color:#d11fa0"></em><span data-i="ridge"></span></span>
-    </div>
   </aside>
 </div>
 
@@ -373,7 +373,7 @@ var CRV=[],crvC=null;
 var roof=new Uint8Array(GW*GH),OFF=[],drains=[],tool='none',lang='cz',bsz=2;
 var rsegs=[],UL=null;
 var EXP=false,maxTot=1,water=false,thk=false,parts=[],lastT=0,runsC=null,hoverRun=null,s=26,ox=0,oy=0,dirty=true,an=null,reportDirty=true,undo=[];
-var LONG=700,ROM=['I','II','III','IIII'],SL=3,RISE=30,NT=4,PLATE=120;
+var LONG=700,ROM=['I','II','III','IV'],SL=3,RISE=30,NT=4,PLATE=120;
 /* гребені: прибрати дрібні «відскоки» й хвостики сітки, щоб рівна лінія лишалась рівною */
 function rStraight(Q){try{
   var tol=Math.max(.8,s*.03),B={},nx=[],ny=[],adj=[];
@@ -437,18 +437,18 @@ function $(id){return document.getElementById(id)}
 var T={
  cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat PDF',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na kontakt uvedený v PDF.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',map:'Z mapy',game:'Hra',walk:'Obejít',
   brush:'Štětec',rect:'Obdélník',curve:'Oblouk',h_curve:'<b>Nakreslete obrys jedním tahem prstu</b>. Stránka ho uzavře, zaoblí a vyplní střechu. Okrajová pole se ořežou podle křivky.',sides:'Strany',erase:'Guma',drain:'Vpust',pan:'Posun',undo:'Zpět',more:'Akce',
-  real:'Skutečné míry',proj:'Projekty',acopen:'Otevřít',tokn:'Do Kanceláře: kalkulace',acsave:'Uložit',svh:'Uložit',svpdf:'PDF do souboru',svprj:'Projekt do telefonu',under:'Podklad',auto:'Auto vpusti',water:'Voda',thk:'Tloušťka',wok:'Odtok v pořádku · nejmenší sklon {s} %',wbad:'{n} polí, kde voda stojí',wtoast:'Modré kapky ukazují, kudy poteče voda po klínech.',dims:'Rozměry',sumb:'Souhrn',clr:'Smazat vše',fit:'Střed',
+  real:'Skutečné míry',proj:'Projekty',acopen:'Otevřít',tokn:'Do Kalkulátoru',acsave:'Uložit',svh:'Uložit',svpdf:'PDF do souboru',svprj:'Projekt do telefonu',under:'Podklad',auto:'Auto vpusti',water:'Voda',thk:'Tloušťka',wok:'Odtok v pořádku · nejmenší sklon {s} %',wbad:'{n} polí, kde voda stojí',wtoast:'Modré kapky ukazují, kudy poteče voda po klínech.',dims:'Rozměry',sumb:'Souhrn',clr:'Smazat vše',fit:'Střed',
   width:'Šířka (m)',length:'Délka (m)',mk:'Vytvořit obdélník',bsize:'Štětec',segw:'Šířka úseku',autot:'Vyplnit a vyrovnat tvar',filled:'Tvar uzavřen, vyplněn a vyrovnán',
   h_brush:'<b>Nakreslete obrys přibližně</b>. Stránka ho uzavře, vyplní a vyrovná do rovných stran. Jen čáru nebo ruční malování: vypněte volbu dole.',
   h_rect:'<b>Táhněte</b> a vznikne obdélník. Při tahu vidíte jeho rozměry.',
   h_sides:'<b>Oranžová úchytka</b> posune celou stranu. <b>Tah za jiné místo strany</b> vysune jen úsek (šířku nastavíte dole), tak vznikne nová strana nebo výřez.',
   h_erase:'<b>Táhněte</b> a mažte plochu (komín, světlík, výřez).',
-  h_drain:'<b>Klepnutí</b> přidá vpust · <b>tah</b> ji přesune a ukáže vzdálenosti k okrajům · <b>podržení</b> ji smaže',
+  h_drain:'<b>Klepnutí</b> přidá vpust · <b>tah</b> ji přesune · <b>podržení</b> ji smaže. Modrá čára: úžlabí, růžová: rozvodí.',
   h_pan:'<b>Tažením</b> posouváte plán. Dvěma prsty plán přibližujete.',
   sum:'Souhrn',mat:'Materiál',c1:'Klín',c2:'Rozměr (mm)',c3:'dílů 1×1 m',set:'Nastavení',lay:'Pokládka',
-  maxd:'Plocha na jednu vpust (m²)',maxd2:'m² na vpust',flat2:'EPS celoplošně, mm',aw:'Šířka atiky, cm (0 = bez korekce)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
+  maxd:'Plocha na jednu vpust (m²)',maxd2:'m² na vpust',flat2:'EPS celoplošně, mm',aw:'Šířka atiky, cm (0 = neodečítat od plochy)',flat:'Celoplošná izolace EPS (mm)',valley:'úžlabí',ridge:'rozvodí',
   note:'Počty dílů jsou plocha zaokrouhlená nahoru (bez rezervy, zbytky se použijí jinde). Orientační výpočet, před objednávkou ho potvrdí projekt nebo zaměření.',
-  copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka',maxk:'Nejdelší spád',
+  copy:'Kopírovat souhrn',pdf:'Uložit PDF',copied:'Zkopírováno',area:'Plocha střechy',nd:'Vpustí',maxt:'Největší tloušťka (EPS + klíny)',maxk:'Nejdelší spád',
   m:'m',noDrain:'Přidejte alespoň jednu vpust.',empty:'Namalujte střechu štětcem nebo obdélníkem.',
   tot:'Klíny k objednání celkem',sav:'Odřezky využité jinde ušetří {n} ks.',r_flat:'Podkladní deska 120 mm',r_full:'Celoplošně EPS',r_wedge:'Klín',r_drain:'Deska pod vpust',
   warnT:'Nejtlustější místo má {t} mm. Přidejte vpust nebo zmenšete vzdálenost od vpusti.',
@@ -459,18 +459,18 @@ var T={
   s5:'Úžlabí (modře) vedou šikmo od vpusti do rohů. Klíny se tam stýkají v pokosu.',s6:'Na rozvodí (růžově) se stýkají sousední vpusti. Tam jsou klíny nejtlustší.'},
  ua:{back:'Ваш дах',exp:'PDF і надсилання',f_obj:'Адреса',f_objp:'напр. Прага 10, котельня',f_who:'Ім\'я та контакт',f_whop:'ім\'я, телефон або e-mail',f_note:'Примітка',pdfb:'Завантажити PDF',sndb:'Надіслати PDF',pdf:'PDF',send:'Надіслати PDF',sendnote:'«Надіслати» відкриває меню телефона (повідомлення, WhatsApp, Telegram, пошта). На комп\'ютері PDF завантажується. Запит можна надіслати на контакт, указаний у PDF.',pdfwait:'Готую PDF…',pdfok:'PDF готовий',pdfagain:'Файл готовий. Натисніть «Надіслати» ще раз.',pdfdl:'PDF завантажено. Додайте його до листа чи повідомлення.',pdferr:'Не вдалося створити PDF.',p_sub:'Клини для створення схилу · орієнтовний план укладання',p_plan:'План укладання клинів',p_thk:'Товщина ізоляції в кожній клітинці (мм)',p_mat:'Матеріал',p_steps:'Порядок укладання',p_obj:'Об\'єкт',p_who:'Контакт',p_note:'Примітка',p_date:'Дата',p_disc:'Орієнтовний розрахунок на квадратній сітці 1×1 м. Це не проєкт. Перед замовленням його підтверджує замір або проєктна документація.',p_page:'сторінка',p_slope:'схил',p_grid:'Клітинки 1×1 м. Стрілки показують напрям схилу, риски — тип клина.',title:'Конструктор даху',map:'З карти',game:'Гра',walk:'Пройти',
   brush:'Пензель',rect:'Прямокутник',curve:'Крива',h_curve:'<b>Намалюйте контур одним рухом пальця</b>. Сторінка замкне його, заокруглить і заповнить дах. Крайні клітинки обрізаються по кривій.',sides:'Сторони',erase:'Гумка',drain:'Воронка',pan:'Пересув',undo:'Назад',more:'Дії',
-  real:'Точні розміри',proj:'Проєкти',acopen:'Відкрити',tokn:'В Офіс: калькуляція',acsave:'Зберегти',svh:'Зберегти',svpdf:'PDF у файл',svprj:'Проєкт у телефон',under:'Підкладка',auto:'Авто воронки',water:'Вода',thk:'Товщина',wok:'Стік у нормі · мін. схил {s} %',wbad:'{n} клітинок, де вода стоїть',wtoast:'Сині краплі показують, куди потече вода по клинах.',dims:'Розміри',sumb:'Підсумок',clr:'Стерти все',fit:'По центру',
+  real:'Точні розміри',proj:'Проєкти',acopen:'Відкрити',tokn:'У Калькулятор',acsave:'Зберегти',svh:'Зберегти',svpdf:'PDF у файл',svprj:'Проєкт у телефон',under:'Підкладка',auto:'Авто воронки',water:'Вода',thk:'Товщина',wok:'Стік у нормі · мін. схил {s} %',wbad:'{n} клітинок, де вода стоїть',wtoast:'Сині краплі показують, куди потече вода по клинах.',dims:'Розміри',sumb:'Підсумок',clr:'Стерти все',fit:'По центру',
   width:'Ширина (м)',length:'Довжина (м)',mk:'Створити прямокутник',bsize:'Пензель',segw:'Ширина ділянки',autot:'Заповнити і вирівняти форму',filled:'Форму замкнено, заповнено і вирівняно',
   h_brush:'<b>Намалюйте контур приблизно</b>. Сторінка замкне його, заповнить і вирівняє до рівних сторін. Лише лінія чи ручне малювання: вимкніть опцію внизу.',
   h_rect:'<b>Потягніть</b>, і з\'явиться прямокутник. Під час руху видно його розміри.',
   h_sides:'<b>Помаранчева ручка</b> зсуває всю сторону. <b>Тяг за інше місце сторони</b> висуває лише ділянку (ширина — внизу), так з\'являється нова сторона або виріз.',
   h_erase:'<b>Проведіть</b>, щоб стирати площу (димар, ліхтар, виріз).',
-  h_drain:'<b>Дотик</b> додає воронку · <b>перетягування</b> переміщає її й показує відстані до країв · <b>утримання</b> видаляє',
+  h_drain:'<b>Дотик</b> додає воронку · <b>перетягування</b> переміщає · <b>утримання</b> видаляє. Синя лінія: ендова, рожева: водорозділ.',
   h_pan:'<b>Тягніть</b>, щоб пересувати план. Двома пальцями план наближається.',
   sum:'Підсумок',mat:'Матеріал',c1:'Клин',c2:'Розмір (мм)',c3:'шт. 1×1 м',set:'Налаштування',lay:'Укладання',
-  maxd:'Площа на одну воронку (м²)',maxd2:'м² на воронку',flat2:'EPS суцільно, мм',aw:'Ширина парапета, см (0 = без поправки)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
+  maxd:'Площа на одну воронку (м²)',maxd2:'м² на воронку',flat2:'EPS суцільно, мм',aw:'Ширина парапета, см (0 = не віднімати від площі)',flat:'Суцільна ізоляція EPS (мм)',valley:'ендова (жолоб)',ridge:'водорозділ',
   note:'Кількість — площа, округлена вгору (без запасу; обрізки використовуються в інших місцях). Орієнтовний розрахунок, перед замовленням його підтверджує проєкт або замір.',
-  copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина',maxk:'Найдовший схил',
+  copy:'Копіювати підсумок',pdf:'Зберегти PDF',copied:'Скопійовано',area:'Площа даху',nd:'Воронок',maxt:'Найбільша товщина (EPS + клини)',maxk:'Найдовший схил',
   m:'м',noDrain:'Додайте хоча б одну воронку.',empty:'Намалюйте дах пензлем або прямокутником.',
   tot:'Клини до замовлення разом',sav:'Обрізки, використані в інших місцях, економлять {n} шт.',r_flat:'Підкладна плита 120 мм',r_full:'Суцільно EPS',r_wedge:'Клин',r_drain:'Плита під воронку',
   warnT:'Найтовстіше місце має {t} мм. Додайте воронку або зменште відстань до воронки.',
@@ -532,9 +532,9 @@ var actItems=ACTS.map(function(x){return mkItem('a-'+x[0],x[1],x[0]==='sumb'?'su
 drumT=makeArc(toolItems,{start:TUI.map(function(x){return x[0]}).indexOf('drain'),onSettle:function(i){if(TUI[i][0]!==tool)setTool(TUI[i][0])}});
 drumA=makeArc(actItems,{start:2});
 var dockRow=document.createElement('div');dockRow.className='dockrow';$('app').appendChild(dockRow);
-var bTool=mkItem('b-tool','drain','drain',function(){showSize();drumT.open(bTool)}),bAct=mkItem('b-act','grid','more',function(){drumA.open(bAct)});
+var bTool=mkItem('b-tool','drain','drain',function(){showSize();if(tool==='none'){var ri=TUI.map(function(x){return x[0]}).indexOf('rect');if(ri>=0)drumT.to(ri,true)}drumT.open(bTool)}),bAct=mkItem('b-act','grid','more',function(){drumA.open(bAct)});
 bAct.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-45 24 24)"><rect x="21.3" y="26" width="5.4" height="19" rx="2.7"/><rect x="22.9" y="11" width="2.2" height="16"/><path d="M22.2 11h3.6L24.6 5h-1.2z"/></g><g transform="rotate(45 24 24)"><rect x="22" y="15" width="4" height="30" rx="2"/><path d="M12 6h19a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H12z"/><path d="M12 8C8 8 6 10 5 13c2-1 4-1 7-1z"/></g></svg><span data-i="more"></span>';dockRow.appendChild(bTool);dockRow.appendChild(bAct);
-function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x&&tool==='none')x=['none'];if(!x)return;bTool.innerHTML='<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M3 45V20l25 25zM9 39V30l9 9z"/><path d="M37 3l8 8-17 17-8-8z"/><path d="M18.5 22.5l7 7-11 3.5z"/><path d="M33 15l-3.5 3.5 1.4 1.4L34.4 16.4z" fill="none"/></svg>'+'<span'+(x[0]==='none'?'':' data-i="'+x[0]+'"')+'>'+(x[0]==='none'?Lg('Nástroj','Інструмент','Tool'):t(x[0]))+'</span>'}
+function updToolBtn(){var x=TOOLS.filter(function(q){return q[0]===tool})[0];if(!x&&tool==='none')x=['none'];if(!x)return;bTool.innerHTML=(x[0]==='none'?'<svg class="emb" viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="M3 45V20l25 25zM9 39V30l9 9z"/><path d="M37 3l8 8-17 17-8-8z"/><path d="M18.5 22.5l7 7-11 3.5z"/><path d="M33 15l-3.5 3.5 1.4 1.4L34.4 16.4z" fill="none"/></svg>':'<svg class="emb emb2" viewBox="0 0 24 24" aria-hidden="true">'+P[x[1]]+'</svg>')+'<span'+(x[0]==='none'?'':' data-i="'+x[0]+'"')+'>'+(x[0]==='none'?Lg('Nástroj','Інструмент','Tool'):t(x[0]))+'</span>'}
 function sizeDrums(){drumT.size();drumA.size()}
 $('zi').innerHTML=ic('zin');$('zo').innerHTML=ic('zout');
 
@@ -857,6 +857,22 @@ function drawSides(){
         var ax=vert?nb:px0,ay=vert?py0:nb,bx=vert?fa:px0,by=vert?py0:fa;
         dimLine(ax,ay,bx,by,vert?0:1,vert?1:0,0,fmt(cnt+ff/10)+' '+t('m'),'#ffd28a',true)}}
     ctx.restore()}}
+/* délky stran hotového obrysu: malé popisky zvenku, jen delší strany */
+function drawSideDims(){
+  var R=getRuns();if(!R.length)return;
+  var L=R.filter(function(r){return r.b-r.a+1>=2}).sort(function(p,q){return (q.b-q.a)-(p.b-p.a)});
+  if(R.length>16)L=L.filter(function(r){return r.b-r.a+1>=4});
+  L=L.slice(0,14);if(!L.length)return;
+  ctx.save();ctx.font='600 12px system-ui,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  var put=[];
+  L.forEach(function(r){var g=runSeg(r),len=r.b-r.a+1,txt=len+' '+t('m'),w=ctx.measureText(txt).width,vert=r.o==='v',nn=r.n>0?1:-1;
+    if(len*s<(vert?16:w+6))return;
+    var mx=(g[0]+g[2])/2,my=(g[1]+g[3])/2,px=vert?mx+nn*(w/2+8):mx,py=vert?my:my+nn*12;
+    if(px-w/2<4||px+w/2>VW-4||py<104||py>VH-112)return;
+    for(var k=0;k<put.length;k++)if(Math.abs(put[k][0]-px)<(put[k][2]+w)/2+4&&Math.abs(put[k][1]-py)<15)return;
+    put.push([px,py,w]);
+    ctx.lineWidth=3.5;ctx.strokeStyle='rgba(8,40,24,.85)';ctx.fillStyle='#fff';ctx.strokeText(txt,px,py);ctx.fillText(txt,px,py)});
+  ctx.restore()}
 function dimLine(x1,y1,x2,y2,nx,ny,off,txt,col,noext){
   var ax=x1+nx*off,ay=y1+ny*off,bx=x2+nx*off,by=y2+ny*off;
   ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.4;ctx.setLineDash([]);ctx.lineCap='round';
@@ -1149,7 +1165,7 @@ function draw(){
   // vodítka při přetahování vpusti
   if(act&&act.type==='drag'&&act.moved)guides(act.d);
   if(act&&act.type==='drag'&&!act.moved&&act.t0)ring(act);
-  if(tool==='sides')drawSides();
+  if(tool==='sides')drawSides();else if(!act&&!EXP)drawSideDims();
   // kurzor štětce
   if(hover&&(tool==='brush'||tool==='erase')&&!act){ctx.strokeStyle='#ffb84d';ctx.lineWidth=2;var o2=Math.floor((bz()-1)/2);ctx.strokeRect(ox+(hover.i-o2)*s,oy+(hover.j-o2)*s,bz()*s,bz()*s)}
 }
