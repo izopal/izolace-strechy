@@ -976,7 +976,7 @@ function makeArc(items,opt){
 var SEC=[['list','Список'],['zk','Замовлення'],['vz','Візитка'],['tp','Тексти']];
 var secTiles=SEC.map(function(x){return mkTile('s-'+x[0],x[0],x[1])});
 var allTiles=secTiles;
-var actTiles=[mkTile('a-up','up','Оновити'),mkTile('a-gm','gm','Опції'),mkTile('a-tr','tr','Кошик')];
+var actTiles=[mkTile('a-up','up','З пошти'),mkTile('a-gm','gm','Опції'),mkTile('a-tr','tr','Кошик')];
 function tileId(i){return allTiles[i].id}
 var arcS=makeArc(allTiles,{start:0,onSettle:function(i){var id=tileId(i);if(id.indexOf('s-')===0)tab(id.slice(2))},onTap:function(i){var id=tileId(i);if(id.indexOf('s-')===0){tab(id.slice(2));return}}});
 var arcA=makeArc(actTiles,{start:0,onTap:function(i){if(actTiles[i].id==='a-up'){tab('list');$('bUpd').click()}else if(actTiles[i].id==='a-tr')tab('tr');else tab('gm')}});
