@@ -310,7 +310,7 @@ label.chk input[type=checkbox]{width:22px;height:22px;min-width:22px;flex:none;m
  <button type="button" id="lk-more" aria-expanded="false"><span>Ще</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
  <p class="note lklinks" id="lk-pn" hidden><label style="cursor:pointer;text-decoration:underline;color:var(--muted)">Відновити з копії<input id="lk-rest" type="file" accept=".json,application/json" hidden></label><a href="#" id="lm-l" style="color:var(--muted)" hidden>Без акаунта</a><a href="#" id="lk-new" style="color:var(--muted)">Новий акаунт</a><a href="#" id="lk-back" style="color:var(--muted)" hidden>← До входу</a><a href="#" id="lk-fg" style="color:var(--muted)">Забули пароль?</a><a href="#" id="lk-cl" style="color:var(--muted)">Відновити з хмари</a></p>
 </section>
-<p id="lk-ver" data-v="26-12.448"><span>Версія</span> 26-12.448 · <span>розроблено</span> MSakal</p>
+<p id="lk-ver" data-v="26-12.449"><span>Версія</span> 26-12.449 · <span>розроблено</span> MSakal</p>
 <div id="app" hidden>
  <header class="top">
   <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a></div>
@@ -520,6 +520,28 @@ function pick(o){if(document.querySelector('.wh-bg'))return;
   l.onclick=function(e){var b=e.target.closest('.pk-o');if(!b||b.disabled)return;var x=o.opts[+b.dataset.i];close();o.onPick(x.v,x.t)};
   bg.querySelector('.ctl-x').onclick=close;if(o.add)bg.querySelector('.wh-ed').onclick=function(){close();dlg({text:o.add.text,input:1,ok:'Додати'}).then(function(v){v=v&&String(v).trim();if(v)o.add.fn(v)})};
   ovFocus(sh,bg);bg.show();requestAnimationFrame(function(){var sl=l.querySelector('.sel');if(sl)l.scrollTop=Math.max(0,sl.offsetTop-l.clientHeight/2+sl.offsetHeight/2)})}
+/* Хрестик закриття: натискання не знімає фокус з поля, тож клавіатура не закривається посередині і клік не губиться (iOS) */
+document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.ctl-x'))e.preventDefault()},true);
+function setFieldVal(el,v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+/* Спільний вибір значення для полів з готовим списком: відкриває шторку зі списком, пункт «Інше…» дає ввести своє */
+function valPick(inp,opts,title,unit,ownText){
+  inp.setAttribute('readonly','');inp.setAttribute('inputmode','none');inp.classList.add('vp');
+  inp.addEventListener('click',function(){
+    var list=opts.map(function(v){return {v:String(v),t:String(v)+(unit||'')}});
+    list.push({v:'__own',t:'Інше…'});
+    pick({title:title,opts:list,val:String(inp.value||''),onPick:function(v){
+      if(v!=='__own'){setFieldVal(inp,v);return}
+      dlg({text:ownText||title,input:1,ok:'Зберегти'}).then(function(r){if(r!=null&&String(r).trim()!=='')setFieldVal(inp,String(r).trim().replace(',','.'))})}});
+  });
+}
+/* Знижка і націнка: готові відсотки + «Інше…» */
+function zkPickers(z){
+  var n=$('ze-n'),s=$('ze-s'),p=$('ze-p'),names=[];
+  (DB.zak||[]).forEach(function(x){if(x!==z&&x.nazev&&names.indexOf(x.nazev)<0)names.push(x.nazev)});
+  if(n)valPick(n,names,'Назва проєкту','','Нова назва проєкту');
+  if(s)valPick(s,[0,3,5,10,15,20],'Знижка','%','Знижка, %');
+  if(p)valPick(p,[0,5,10,15,20],'Націнка','%','Націнка, %');
+}
 function selTitle(s){var l=s.closest('label');if(l){var t='';[].forEach.call(l.childNodes,function(n){if(n.nodeType===3)t+=n.nodeValue});t=t.trim();if(t)return t}return s.getAttribute('aria-label')||'Вибір'}
 function enhSel(s){if(s._e||s.multiple||s.hasAttribute('data-noenh'))return;s._e=1;
   var b=document.createElement('button');b.type='button';b.className='selb';if(s.id)b.id=s.id+'-pk';b.style.cssText=s.style.cssText;
@@ -594,7 +616,8 @@ var MT;function modal(html){var o=$('ov');clearTimeout(MT);o.classList.remove('e
 function iconBtns(box){if(!box)return;var SV={ok:['✓','Зберегти'],x:['','Закрити']},ids={'m-ok':1,'c-ok':1,'fm-ok':1,'f-sv':1,'ed-ok':1,'np-go':1,'y-ok':0},n=0,ob=box.querySelectorAll('button');
   ob.forEach(function(b){if(b.closest('.ixk')||b.id==='y-ok')return;var t=b.textContent.trim(),k=(t==='Скасувати'||t==='Закрити')?'x':(ids[b.id]?'ok':'');if(!k)return;b.classList.add('ix','ix'+k);b.classList.add(k==='x'?'ctl-x':'ctl-ok');b.setAttribute('aria-label',SV[k][1]);if(k==='x')b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';else b.textContent=SV[k][0];n++;box.appendChild(b)});
   var ok=box.querySelector('.ixok'),xs=box.querySelectorAll('.ixx');if(xs.length>1)for(var i=1;i<xs.length;i++)xs[i].style.display='none';
-  var mo=0;if(ok&&xs.length&&box.querySelector('input:not([type=hidden]):not([type=file]),textarea,select')){mo=1;var xb=xs[0],dr=0,fo=0,armed=0,upd=function(){var on=dr||fo;xb.classList.toggle('ixd',!!on);xb.setAttribute('aria-label',on?'Зберегти':'Закрити')},set=function(){dr=1;upd()},isF=function(n){return n&&n.matches&&n.matches('input:not([type=hidden]):not([type=file]),textarea,select')};ok.classList.add('ixm');xb.classList.add('ixm');['input','change'].forEach(function(ev){box.addEventListener(ev,set)});box.addEventListener('focusin',function(e){if(isF(e.target)){fo=1;upd()}});box.addEventListener('focusout',function(){setTimeout(function(){fo=isF(document.activeElement)&&box.contains(document.activeElement)?1:0;upd()},60)});box.addEventListener('click',function(e){var t=e.target;if(!t.closest||t.closest('.ix'))return;if(t.closest('button,label,[data-ps],.sw,.chip'))set()});xb.addEventListener('pointerdown',function(e){armed=xb.classList.contains('ixd');if(armed)e.preventDefault()},true);xb.addEventListener('click',function(e){var sv=armed||xb.classList.contains('ixd');armed=0;if(sv){e.stopImmediatePropagation();e.preventDefault();ok.click()}},true)}
+  /* Логіка форми: Зберегти — явна кнопка у формі. Хрестик завжди закриває. Якщо є незбережені зміни, спершу питаємо */
+  var mo=0;if(ok&&xs.length&&box.querySelector('input:not([type=hidden]):not([type=file]),textarea,select')){mo=1;var xb=xs[0],dr=0;ok.classList.add('ixm');xb.classList.add('ixm');var setD=function(){dr=1};['input','change'].forEach(function(ev){box.addEventListener(ev,setD)});box.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.sw,.chip,[data-ps],.wr,.ai'))dr=1});xb.addEventListener('click',function(e){if(!dr)return;e.stopImmediatePropagation();e.preventDefault();dlg({text:'Зберегти зміни?',ok:'Зберегти',no:'Не зберігати'}).then(function(r){if(r===true){ok.click()}else if(r===false){dr=0;closeModal()}})},true)}
   box.querySelectorAll('.row').forEach(function(r){var vis=[].filter.call(r.children,function(c){return !c.classList.contains('ix')&&c.style.display!=='none'});if(!vis.length)r.style.display='none'});
   if(n){var h=box.querySelector('h2');if(h)h.style.paddingRight=(ok&&!mo?100:52)+'px';else box.style.paddingTop='60px'}}
 function closeModal(){var o=$('ov');if(o.hidden)return;o.classList.remove('on');clearTimeout(MT);MT=setTimeout(function(){o.hidden=true;o.innerHTML='';var r=o._ret;o._ret=null;if(r&&r.isConnected&&r!==document.body&&r.focus&&document.activeElement===document.body)try{r.focus({preventScroll:true})}catch(x){}},480)}
@@ -1898,7 +1921,7 @@ function zkRowDlg(z,r,m){modal('<h2 class="dayh" style="font-size:18px!important
   try{$('zr-q').focus({preventScroll:true});$('zr-q').select()}catch(e){}
   $('zr-ok').onclick=function(){var q=parseFloat(String($('zr-q').value).replace(',','.')),p=parseFloat(String($('zr-p').value).replace(',','.'));if(!(q>=0)||!(p>=0)){toast('Перевірте кількість і ціну');return}r.mn=q;r.cena=p;r.celkem=rnd(q*p);save();closeModal();rZakOne(m,z)};
   $('zr-del').onclick=async function(){closeModal();if(!await askC('Видалити позицію «'+r.popis.slice(0,40)+'»?','Видалити',1))return;z.radky=z.radky.filter(function(x){return x.id!==r.id});zkEtClean(z);save();rZakOne(m,z)}}
-function zkEdDlg(z,m){var fl=odberatele().map(function(f){return [f.id,f.ozn]});modal('<h2 class="dayh" style="font-size:18px!important">Проєкт</h2><label>Назва<input id="ze-n" value="'+esc(z.nazev)+'"></label><label>Замовник<select id="ze-f">'+opts(fl,z.firma,'— не вибрано —')+'</select></label><div class="g2"><label>Знижка, %<input id="ze-s" type="number" inputmode="decimal" step="any" value="'+esc(z.sleva||0)+'"></label><label>Націнка, %<input id="ze-p" type="number" inputmode="decimal" step="any" value="'+esc(z.prirazka||0)+'"></label></div><div class="row" style="margin-top:12px"><button class="btn" id="ze-ok" type="button">Зберегти</button></div>');
+function zkEdDlg(z,m){var fl=odberatele().map(function(f){return [f.id,f.ozn]});modal('<h2 class="dayh" style="font-size:18px!important">Проєкт</h2><label>Назва<input id="ze-n" value="'+esc(z.nazev)+'"></label><label>Замовник<select id="ze-f">'+opts(fl,z.firma,'— не вибрано —')+'</select></label><div class="g2"><label>Знижка, %<input id="ze-s" type="number" inputmode="decimal" step="any" value="'+esc(z.sleva||0)+'"></label><label>Націнка, %<input id="ze-p" type="number" inputmode="decimal" step="any" value="'+esc(z.prirazka||0)+'"></label></div><div class="row" style="margin-top:12px"><button class="btn" id="ze-ok" type="button">Зберегти</button></div>');zkPickers(z);
   $('ze-ok').onclick=function(){var n=$('ze-n').value.trim();if(!n){toast('Введіть назву');return}z.nazev=n;z.firma=$('ze-f').value||'';z.sleva=Math.max(0,parseFloat($('ze-s').value)||0);z.prirazka=Math.max(0,parseFloat($('ze-p').value)||0);save();closeModal();rZakOne(m,z)}}
 function zkFaDlg(z,m){var B=zkBilled(z),T=zkTot(z),done=z.radky.filter(function(r){return r.done&&!B[r.id]}),rest=z.radky.filter(function(r){return !B[r.id]}),adv=zkAdv(z),advS=adv.reduce(function(a,f){return a+(f.castka||0)},0),sel='',
     sumOf=function(a){return zkLines(z,a).reduce(function(s,x){return s+x.celkem},0)};
@@ -2603,6 +2626,10 @@ function rebuild(){secLabel();var idx=curIdx();var aln=trhAlerts().filter(functi
     try{var a=AI[id];if(id==='zk-un'){var tx=b.textContent.trim();a=[tx||a[0],/Змінити/.test(tx)?'unlock':'lock']}var tb0=mkTb(a[0],b.classList.contains('g')?'':'pri',function(){b.click()},a[1]);tb0._pid=id;items.push(tb0)}catch(e){console.error(id,e)}});
   if(tab==='dat'&&window.__setLang){IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.700 5.600 3.700 9s-1.200 6.400-3.700 9c-2.500-2.600-3.700-5.600-3.700-9S9.500 5.600 12 3z"/>';items.push(mkTb('Мова','',function(){pickDlg({title:'Мова',val:window.__lang(),opts:[{v:'uk',t:'Українська'},{v:'cs',t:'Čeština'},{v:'en',t:'English'}],onPick:function(v){window.__setLang(v)}})},'globe'))}
   if(!GUEST&&$('main').querySelector('.tw input'))items.unshift(mkTb(EDITALL?'Готово':'Змінити',EDITALL?'pri':'',edToggle,EDITALL?'unlock':'lock'));
+  /* Дії розділу: найважливіші видно одразу (до 4), решта — в одній кнопці «Ще» зі списком */
+  var PRI=['edit','zk-ad','k-zk','c-add','zk-pdf','p-pdf','zk-cal','f-sv'],DOCK_MAX=4,pk_=function(x){return x._pid||(/^(Змінити|Готово)$/.test(x.textContent.trim())?'edit':'')};
+  items.sort(function(x,y){var i=PRI.indexOf(pk_(x)),j=PRI.indexOf(pk_(y));i=i<0?99:i;j=j<0?99:j;return i-j});
+  if(items.length>DOCK_MAX){var rest=items.slice(DOCK_MAX-1);items=items.slice(0,DOCK_MAX-1);items.push(mkTb('Ще','',function(){pickDlg({title:'Ще дії',val:'',opts:rest.map(function(b,n){return {v:n,t:b.textContent.trim()||'—'}}),onPick:function(v){rest[+v]._fn()}})},'sliders'))}
   if(actArc){if(arcOpen&&arcOpen.panel===actArc.panel)closeArc();actArc.panel.remove()}var st0=0;if(tab==='fakt'&&$('f-sv'))items.forEach(function(e,i){if(e._pid==='f-sv')st0=i});actArc=makeArc(items,st0);bAct.style.display=items.length?'':'none';if(tab==='kalk'){var zi=-1;items.forEach(function(b,q){if(b.textContent==='У проєкт')zi=q});if(zi>0)actArc.go(zi,1)}}
 secArc.open0=function(){secArc.go(Math.max(0,curIdx()),1);secArc.open(bSec)};
 bSec.onclick=function(){secArc.go(Math.max(0,curIdx()),1);secArc.open(bSec)};bAct.onclick=function(){actArc.open(bAct)};
