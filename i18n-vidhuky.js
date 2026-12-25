@@ -98,7 +98,7 @@ window.I18N_V={
 "Приватна особа шукає майстра: наплавлення двох шарів SBS на плоский дах гаража.": "Soukromá osoba hledá řemeslníka: natavení dvou vrstev SBS na plochou střechu garáže.",
 "Маляр гідроізоляції (приклад)": "Natěrač hydroizolací (ukázka)",
 "Нанесення гідроізоляційних мас на тераси та балкони житлових будинків.": "Nanášení hydroizolačních hmot na terasy a balkony bytových domů.",
-"Підготовка основи, подача матеріалу та допомога при наплавленні бітумних поясів.": "Příprava podkladu, podávání materiálu a pomoc při natavování asfaltových pásů.",
+"Підготовка основи, подавання матеріалу та допомога при наплавленні бітумних поясів.": "Příprava podkladu, podávání materiálu a pomoc při natavování asfaltových pásů.",
 "Ізолювальник ПВХ-плівок (приклад)": "Izolatér PVC fólií (ukázka)",
 "Монтаж мембран з ПВХ на плоскі дахи промислових будівель.": "Montáž PVC fólií na ploché střechy průmyslových budov.",
 "Майстер з ізоляції (приклад)": "Mistr izolací (ukázka)",
@@ -150,12 +150,13 @@ window.I18N_V={
 "Оберіть": "Vyberte",
 "Кошик": "Koš",
 "Відновити (": "Obnovit (",
-"Точно? (": "Opravdu? (",
+"Справді? (": "Opravdu? (",
 "Стерти (": "Smazat (",
 "Стерти": "Smazat",
 "Зняти всі": "Zrušit všechna označení",
 "Далі (": "Další (",
 "Скинуто": "Obnoveno",
+"Не вдалося зберегти: у браузері закінчилось місце. Видаліть зайве.": "Nepodařilo se uložit: v prohlížeči došlo místo. Smažte nepotřebné.",
 "Опції": "Možnosti",
 "Номера немає, SMS скопійовано": "Číslo chybí, SMS zkopírována",
 "Пошти немає, лист скопійовано": "E-mail chybí, zpráva zkopírována",
@@ -167,7 +168,7 @@ window.I18N_V={
 "(Дії → Кошик)": "(Akce → Koš)",
 "Позначених оголошень немає": "Žádné označené inzeráty",
 "Не вдалось прочитати. Скопіюйте блок повністю.": "Nepodařilo se načíst. Zkopírujte blok celý.",
-"Точно очистити?": "Opravdu vymazat?",
+"Справді очистити?": "Opravdu vymazat?",
 "Додано нових:": "Přidáno nových:",
 "Нових немає, усе вже у списку": "Žádné nové, vše už je v seznamu",
 "У буфері немає блоку «@@OHLASY … @@KONEC». Скопіюйте його зі звіту.": "Ve schránce není blok „@@OHLASY … @@KONEC“. Zkopírujte jej ze zprávy.",
@@ -288,7 +289,7 @@ window.I18N_V={
 "Приватна особа шукає майстра: наплавлення двох шарів SBS на плоский дах гаража.": "A private individual is looking for a tradesman: two layers of SBS torch-applied on a garage flat roof.",
 "Маляр гідроізоляції (приклад)": "Waterproofing coater (sample)",
 "Нанесення гідроізоляційних мас на тераси та балкони житлових будинків.": "Applying waterproofing compounds on terraces and balconies of residential buildings.",
-"Підготовка основи, подача матеріалу та допомога при наплавленні бітумних поясів.": "Substrate preparation, supplying materials and helping with torch-applied bitumen membranes.",
+"Підготовка основи, подавання матеріалу та допомога при наплавленні бітумних поясів.": "Substrate preparation, supplying materials and helping with torch-applied bitumen membranes.",
 "Ізолювальник ПВХ-плівок (приклад)": "PVC membrane installer (sample)",
 "Монтаж мембран з ПВХ на плоскі дахи промислових будівель.": "Installing PVC membranes on flat roofs of industrial buildings.",
 "Майстер з ізоляції (приклад)": "Insulation foreman (sample)",
@@ -340,12 +341,13 @@ window.I18N_V={
 "Оберіть": "Select",
 "Кошик": "Bin",
 "Відновити (": "Restore (",
-"Точно? (": "Sure? (",
+"Справді? (": "Sure? (",
 "Стерти (": "Erase (",
 "Стерти": "Erase",
 "Зняти всі": "Unmark all",
 "Далі (": "Next (",
 "Скинуто": "Reset",
+"Не вдалося зберегти: у браузері закінчилось місце. Видаліть зайве.": "Could not save: browser storage is full. Delete something.",
 "Опції": "Options",
 "Номера немає, SMS скопійовано": "No number, SMS copied",
 "Пошти немає, лист скопійовано": "No e-mail address, message copied",
@@ -357,7 +359,7 @@ window.I18N_V={
 "(Дії → Кошик)": "(Actions → Bin)",
 "Позначених оголошень немає": "No marked listings",
 "Не вдалось прочитати. Скопіюйте блок повністю.": "Could not read it. Copy the whole block.",
-"Точно очистити?": "Really clear?",
+"Справді очистити?": "Really clear?",
 "Додано нових:": "New added:",
 "Нових немає, усе вже у списку": "Nothing new, everything is already in the list",
 "У буфері немає блоку «@@OHLASY … @@KONEC». Скопіюйте його зі звіту.": "There is no “@@OHLASY … @@KONEC” block in the clipboard. Copy it from the report.",
@@ -383,7 +385,7 @@ window.I18N_V={
 };
 /* --- Мови: Українська / Čeština / English. Вихідний текст українською; переклад із словника i18n-kancelar.js --- */
 (function(){
-var D=window.I18N_V||{cs:{},en:{}},CY=/[\u0400-\u04FF]/,LC={uk:'ua',cs:'cz',en:'en'},LANGS=['cs','uk','en'],lang='uk',BUSY=false,SK=['placeholder','aria-label','title','alt'],orig=new WeakMap(),oattr=new WeakMap(),otitle=document.title,CACHE={cs:new Map(),en:new Map()},KEYS={},ME={};
+var D=window.I18N_V||{cs:{},en:{}},CY=/[\u0400-\u04FF]/,LC={uk:'ua',cs:'cz',en:'en'},LANGS=['cs','uk','en'],lang='uk',BUSY=false,SK=['placeholder','aria-label','title','alt','data-tail','data-q'],orig=new WeakMap(),oattr=new WeakMap(),otitle=document.title,CACHE={cs:new Map(),en:new Map()},KEYS={},ME={};
 try{var sv=localStorage.getItem('lang');lang=sv==='cz'?'cs':sv==='en'?'en':'uk'}catch(e){}
 ['cs','en'].forEach(function(L){KEYS[L]=Object.keys(D[L]||{}).sort(function(a,b){return b.length-a.length})});
 function rep(t,k,v){var out='',i=0,f;while((f=t.indexOf(k,i))>=0){var a=f>0?t.charAt(f-1):'',b=t.charAt(f+k.length);if((CY.test(k.charAt(0))&&CY.test(a))||(CY.test(k.charAt(k.length-1))&&CY.test(b))){out+=t.slice(i,f+1);i=f+1}else{out+=t.slice(i,f)+v;i=f+k.length}}return out+t.slice(i)}

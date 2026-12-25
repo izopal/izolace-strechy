@@ -1,10 +1,16 @@
+/* Без випадкового збільшення: у встановленому додатку збільшену сторінку не повернути. Лише там, де viewport забороняє масштаб. */
+(function(){var go=function(){try{var v=document.querySelector('meta[name=viewport]');if(!v||v.content.indexOf('user-scalable=no')<0)return;
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+var st=document.createElement('style');st.textContent='html,body{touch-action:pan-x pan-y}';(document.head||document.documentElement).appendChild(st);
+var fix=function(){var vv=window.visualViewport;if(vv&&vv.scale>1.02){try{v.content=v.content.replace(/maximum-scale=[\d.]+/,'maximum-scale=1.0');var c=v.content;v.content=c+',x=1';v.content=c}catch(e){}}};
+var back=function(){if(window.scrollX>0)window.scrollTo(0,window.scrollY)};addEventListener('scroll',back,{passive:true});addEventListener('pageshow',function(){back();fix()});if(window.visualViewport)visualViewport.addEventListener('resize',fix);document.addEventListener('visibilitychange',fix)}catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 /* Adaptive performance governor: measures real frame times on this phone and tunes effects, canvas resolution and map load. No device lists. */
 (function(){
 var P=window.izoPerf={level:0,dpr:3,cap:5000,fps:60},H=document.documentElement,hist=[],act=0,lastAct=0,raf=0,prev=0,good=0,lvT=0;
 var st=document.createElement('style');st.textContent='html,body{overscroll-behavior-y:none}';
 (document.head||H).appendChild(st);
 /* nested scrollers never pass the gesture on to the page (no header drag / bounce at the end of an inner list); page itself does not rubber-band */
-function contain(el){var n=0;while(el&&el!==document.documentElement&&el.nodeType===1&&n++<30){var c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&c.overscrollBehaviorY!=='contain'&&c.overscrollBehaviorY!=='none')el.style.overscrollBehavior='contain';el=el.parentElement}}
+function contain(el){var n=0;while(el&&el!==document.documentElement&&el!==document.body&&el.nodeType===1&&n++<30){var c=getComputedStyle(el);if(/auto|scroll/.test(c.overflowY+c.overflowX)&&c.overscrollBehaviorY!=='contain'&&c.overscrollBehaviorY!=='none')el.style.overscrollBehavior='contain';el=el.parentElement}}
 document.addEventListener('touchstart',function(e){contain(e.target)},{passive:true,capture:true});
 document.addEventListener('wheel',function(e){contain(e.target)},{passive:true,capture:true});
 /* endless pager: jump to the other end but animate in the SAME direction (new page enters from the side the finger moves to) */
