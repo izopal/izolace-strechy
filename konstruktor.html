@@ -409,6 +409,7 @@ var P={
  curve:'<path d="M3.5 18C6 9 12 5.5 20.5 6"/><circle cx="3.5" cy="18" r="1.6"/><circle cx="20.5" cy="6" r="1.6"/>',
  pencil:'<path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 00-3-3L5 16z"/><path d="M14.5 6.5l3 3"/>',
  move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+ brush:'<path d="M18 3c-2 2-5 6-7 9l2 2c3-2 7-5 9-7z"/><path d="M6 14c-2 0-3 2-3 5 3 0 5-1 5-3z"/>',
  eraser:'<path d="M4.5 14.5l9-9a2 2 0 013 0l3 3a2 2 0 010 3L11 20H8l-3.5-3.5a2 2 0 010-2zM9 10l5 5M11 20h9"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
  zin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/>',
@@ -484,7 +485,7 @@ T.en={};(function(){var D=window.I18N_KZ||{};Object.keys(T.cz).forEach(function(
 function t(k){return T[lang][k]}
 
 /* ---------- panely s tlačítky ---------- */
-var TOOLS=[['brush','pencil'],['rect','rect'],['curve','curve'],['sides','sides'],['erase','eraser'],['drain','drain'],['pan','move']];
+var TOOLS=[['brush','brush'],['erase','eraser'],['rect','rect'],['curve','curve'],['sides','sides'],['drain','drain'],['pan','move']];
 var tdock=$('tools'),adock=$('acts'),drumT,drumA;
 function mkItem(id,ic_,key,onclick){var b=document.createElement('button');b.className='tb';b.type='button';b.id=id;b.innerHTML=ic(ic_)+'<span data-i="'+key+'"></span>';if(onclick)b.onclick=onclick;return b}
 var ACTS=[['undo','undo'],['auto','auto'],['map','pin'],['game','game'],['water','drop'],['thk','layers'],['acopen','img'],['acsave','save'],['sumb','sum'],['clr','trash']];
@@ -529,7 +530,7 @@ function makeArc(items,opt){
 var TUI=TOOLS.filter(function(x){return x[0]!=='pan'});
 var toolItems=TUI.map(function(x){return mkItem('t-'+x[0],x[1],x[0],function(){setTool(x[0])})});
 var actItems=ACTS.map(function(x){return mkItem('a-'+x[0],x[1],x[0]==='sumb'?'sumb':x[0])});
-drumT=makeArc(toolItems,{start:TUI.map(function(x){return x[0]}).indexOf('drain'),onSettle:function(i){if(TUI[i][0]!==tool)setTool(TUI[i][0])}});
+drumT=makeArc(toolItems,{start:TUI.map(function(x){return x[0]}).indexOf('brush'),onSettle:function(i){if(TUI[i][0]!==tool)setTool(TUI[i][0])}});
 drumA=makeArc(actItems,{start:2});
 var dockRow=document.createElement('div');dockRow.className='dockrow';$('app').appendChild(dockRow);
 var bTool=mkItem('b-tool','drain','drain',function(){showSize();if(tool==='none'){var ri=TUI.map(function(x){return x[0]}).indexOf('rect');if(ri>=0)drumT.to(ri,true)}drumT.open(bTool)}),bAct=mkItem('b-act','grid','more',function(){var si=ACTS.map(function(x){return x[0]}).indexOf('sumb');if(si>=0&&bbox())drumA.to(si,true);drumA.open(bAct)});
