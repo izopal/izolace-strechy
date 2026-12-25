@@ -297,7 +297,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
 .gp:not(.kid) .mf button,.gp:not(.kid) #gx{min-height:44px}
 .gdk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;align-items:center}.gdk[hidden]{display:none}.gdk button{min-width:56px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,16,.55);color:#fff;font:700 22px/1 system-ui,sans-serif;cursor:pointer;padding:0 16px;-webkit-user-select:none;user-select:none}.gdk button:hover{background:rgba(10,24,16,.75);border-color:#fff}.gdk #gds{font-size:16px;min-width:110px}
 .lk1>button:not(.lkl){display:none!important}.lk1 .lkl{min-width:54px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,8,24,.35);color:#e8891c;font:700 14px system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}#b-tool.nudge{position:relative}#b-tool.nudge:after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--hl,#ffc247);box-shadow:0 0 14px var(--hl,#ffc247);animation:knp 1.6s ease-out infinite;pointer-events:none}@keyframes knp{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}#hl1.kgl{text-wrap:balance;display:block;padding:0;border:0;background:none;box-shadow:none;color:#0d2a18!important;text-shadow:none!important;font-weight:600!important;font-size:17px!important}@media(prefers-reduced-motion:reduce){#b-tool.nudge:after{animation:none}}
-</style>
+#dmenu{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:max(16px,env(safe-area-inset-left,0px))}#dmenu .dm-box{width:100%;max-width:520px;background:#1c2a44;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));color:#fff;box-sizing:border-box}#dmenu .dm-h{font:600 16px/1.3 system-ui,sans-serif;margin-bottom:12px}#dmenu .dm-row{display:flex;gap:8px;margin-bottom:10px}#dmenu .dm-b{flex:1;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:600 16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}#dmenu .dm-b small{font-size:11px;font-weight:500;opacity:.75;margin-top:2px}#dmenu .dm-x{flex:1 1 100%}</style>
 
 <body>
 <div id="app">
@@ -680,6 +680,21 @@ function drainKc(n){autoDrains.nOv=n;try{autoDrains.noOpt=true;autoDrains();auto
   return {n:n,kc:kc,over:over,per:per}}
 function autoDrainsBest(){var cn=0;for(var q=0;q<roof.length;q++)if(roof[q])cn++;if(!cn)return null;var opts=drainCountOptions(cn).map(drainKc);/* od nejmenšího počtu vpustí přidáváme další, dokud je přírůstek ceny menší než 20 %; větší přírůstek = zůstáváme u menšího počtu */
 var base0=opts[0],best=opts[0];for(var oi=1;oi<opts.length;oi++){var inc=(opts[oi].kc-base0.kc)/base0.kc;if(!(inc<0.15))break;best=opts[oi]}autoDrainsBest.last=opts;autoDrains.nOv=best.n;autoDrains();autoDrains.nOv=0;return best}
+
+/* menu vpusti: krátké klepnutí na vpust otevře počet vpustí; volba n přeroznesie vpusti jako při automatice */
+var DM_T={ua:{h:'Воронки',cur:'Зараз',ap:'Застосувати',x:'Закрити',kc:'Вартість'},cz:{h:'Vpusti',cur:'Nyní',ap:'Použít',x:'Zavřít',kc:'Cena'},en:{h:'Drains',cur:'Now',ap:'Apply',x:'Close',kc:'Cost'}};
+function openDrainMenu(d){if(!inRoof(d.i,d.j)&&!roof.some(function(v){return v}))return;closeDrainMenu();
+  var T=DM_T[lang]||DM_T.ua,saved=drains.map(function(x){return {i:x.i,j:x.j,man:x.man}}),cn=0;roof.forEach(function(v){if(v)cn++});
+  var opts=[2,3,4,5,6],cur=saved.length,html='<div class="dm-box"><div class="dm-h">'+T.h+' · '+T.cur+': <b>'+cur+'</b></div><div class="dm-row">';
+  var costs={};opts.forEach(function(n){var k=drainKc(n);costs[n]=k.kc;html+='<button type="button" class="dm-b" data-n="'+n+'">'+n+'<small>'+(isFinite(k.kc)?Math.round(k.kc).toLocaleString('cs-CZ')+' Kč':'—')+'</small></button>'});
+  html+='</div><div class="dm-row"><button type="button" class="dm-b dm-x" id="dm-x">'+T.x+'</button></div></div>';
+  drains=saved;touch();
+  var el=document.createElement('div');el.id='dmenu';el.innerHTML=html;document.body.appendChild(el);
+  el.onclick=function(e){if(e.target===el){closeDrainMenu();return}
+    var b=e.target.closest('.dm-b');if(!b)return;if(b.id==='dm-x'){closeDrainMenu();return}
+    var n=+b.dataset.n;pushUndo();autoDrains.nOv=n;try{autoDrains()}finally{autoDrains.nOv=0}touch();closeDrainMenu()};
+}
+function closeDrainMenu(){var el=document.getElementById('dmenu');if(el)el.remove()}
 var LINE_MODE=true,LOAD_KC=10,STEP_PCT=0.05;
 /* atika: výška 50 cm (panelák), utepl. 10 cm, OSB 2 cm, obklad 2 cm (předpoklad), rezerva 3 cm (předpoklad), sklon klínu 2 % */
 var ATT={H:50,ins:10,osb:2,fin:2,mg:3,slope:0.02};
@@ -1803,7 +1818,7 @@ function up(e){
     for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;lastRect={i:r0,j:q0,w:r1-r0+1,l:q1-q0+1};dimsUpd();touch();topUpDrains()}
   else if(a.type==='curve'){finishCurve(a)}
   else if(a.type==='tap'&&e.type==='pointerup'){var c=a.c,es=edgePick(a.sx,a.sy);if(es)edgeChip(es,a.sx,a.sy);else if(inRoof(c.i,c.j)&&hasD(c.i,c.j)<0){pushUndo();drains.push({i:c.i,j:c.j,man:true});touch();rebal()}}
-  else if(a.type==='drag'){touch();if(a.moved)rebal()}
+  else if(a.type==='drag'){if(a.moved){touch();rebal()}else openDrainMenu(a.d)}
   else if(a.type==='paint'){if(a.v&&$('auto').checked)finishBrush(a);if(a.v)topUpDrains()}
   else if(a.type==='side'){var r0=a.run;
     if(a.d===0&&a.f===a.f0){undo.pop();touch()}
