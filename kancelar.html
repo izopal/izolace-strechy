@@ -311,7 +311,7 @@ label.chk input[type=checkbox]{width:22px;height:22px;min-width:22px;flex:none;m
  <button type="button" id="lk-more" aria-expanded="false"><span>Ще</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
  <p class="note lklinks" id="lk-pn" hidden><a href="#" id="lk-new" style="color:var(--muted)">Новий акаунт</a><a href="#" id="lk-back" style="color:var(--muted)" hidden>← До входу</a><a href="#" id="lk-cl" style="color:var(--muted)">Відновити з хмари</a></p>
 </section>
-<p id="lk-ver" data-v="26-12.457"><span>Версія</span> 26-12.457 · <span>розроблено</span> MSakal</p>
+<p id="lk-ver" data-v="26-12.458"><span>Версія</span> 26-12.457 · <span>розроблено</span> MSakal</p>
 <div id="app" hidden>
  <header class="top">
   <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a></div>
@@ -2204,7 +2204,9 @@ function rDat(m){var c=function(a){return a.length};
   '<div class="card" id="ag-c"><h3 style="margin-top:0">Агенти пошуку</h3><div id="ag-l"></div><div class="row"><button class="btn g" id="ag-add" type="button">+ Пошук</button><button class="btn g" id="ag-cp" type="button">Передати агенту</button></div><p class="note">Тут ви обираєте, що шукати і що на якийсь час поставити на паузу. Це ваш особистий список, він зберігається в зашифрованому сейфі. Кнопка «Передати агенту» копіює його текст: вставте його в чат вашого асистента або агента, щоб він оновив пошук.</p></div>'+
   '<div class="card"><h3 style="margin-top:0">Вхід через Face ID</h3><p class="note" id="bio-st"></p><button class="btn g" id="bio-b" type="button"></button></div>'+
   '<div class="card"><h3 style="margin-top:0">Хмара і копія</h3><p class="note" id="cl-st"></p><div class="row" id="cl-r"></div><div id="cl-mr" class="row" hidden></div><p class="note" id="d-st"></p><p class="note">Хмара і файл містять ті самі дані, зашифровані паролем сейфа. Сервер їх прочитати не може. Забули пароль сейфа: дані не відновити.</p></div>'+
+  '<div class="card"><h3 style="margin-top:0">Підказки</h3><p class="note">Коротка підказка про розділи. Показується один раз при першому вході. Її можна знову відкрити кнопкою.</p><label class="row" style="margin-top:6px;gap:10px;align-items:center"><input type="checkbox" id="tip-on"'+(DB.nast.tipsOff?'':' checked')+'> Показувати при першому вході</label><div class="row" style="margin-top:10px"><button class="btn g" id="tip-show" type="button">Показати підказки</button></div></div>'+
   '<div class="card"><h3 style="margin-top:0">Налаштування</h3><div class="g2"><label>Термін сплати за замовчуванням, днів<input id="s-sp" type="number" value="'+DB.nast.splatnost+'"></label><label>Конст. символ<input id="s-ks" value="'+esc(DB.nast.ks)+'"></label></div><div class="row" style="margin-top:12px"><button class="btn g" id="d-pw" type="button">Змінити пароль</button><button class="btn r" id="d-wipe" type="button">Стерти всі дані</button></div></div>';
+  $('tip-on').onchange=function(){DB.nast.tipsOff=!this.checked;save()};$('tip-show').onclick=function(){obTips(false)};
   $('s-sp').oninput=function(){DB.nast.splatnost=num(this.value)||14;save()};$('s-ks').oninput=function(){DB.nast.ks=this.value;save()};
   [].forEach.call(m.querySelectorAll('[data-imp2]'),function(bt){bt.onclick=function(){impMenu(bt.dataset.imp2)}});$('d-x').onchange=async function(){var f=this.files[0];if(!f)return;var msg=$('d-msg');if(!window.XLSX){msg.textContent='Завантажую модуль Excel…';await izoLoad(IZO_XLSX)}if(!window.XLSX){msg.textContent='Бібліотека для Excel не завантажилась. Перевірте інтернет і оновіть сторінку.';return}
     msg.textContent='Читаю файл…';try{var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),S={};wb.SheetNames.forEach(function(n){if(/^(Ceník|Firmy|Faktury|Struktura|počet práce)/i.test(n))S[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null})});
@@ -2489,10 +2491,43 @@ function openTypEd(st){var K=DB.kalk,cfg=objCfg(),o=objName(),R=autoRows({area:1
       pick({title:'У який етап',val:'',opts:[1,2,3].map(function(n){return {v:String(n),t:ETN[n]}}),onPick:function(e){setTimeout(function(){
         pick({title:'Від чого рахувати',val:'',opts:BAS.map(function(b){return {v:b[0],t:b[1]}}),onPick:function(bs){var x=it.filter(function(i){return String(i.kod)===String(kod)})[0];if(!x)return;var put=function(n){(cfg.ex=cfg.ex||[]).push({id:'e'+Date.now().toString(36),e:+e,kod:x.kod,label:x.popis,mj:x.mj,b:bs,n:n});ap();again()};if(bs!=='man'){put();return}dlg({text:'Кількість, шт:',input:1,ok:'Додати'}).then(function(v){var n=parseFloat(String(v||'').replace(',','.'));if(n>0)put(n);else toast('Кількість має бути більше нуля')})}})},320)}})},320)}})};
   $('ed-ok').onclick=closeModal;$('ed-rs').onclick=function(){cfg.hf={};cfg.hr={};cfg.ex=[];ap();openTypEd()}}
-function introOnce(g){var K='izo_intro_'+(g?'g':'o')+'1';try{if(localStorage.getItem(K))return}catch(e){return}
+function introOnce(g){var K='izo_intro_'+(g?'g':'o')+'1';if(DB&&DB.nast&&DB.nast.tipsOff)return;try{if(localStorage.getItem(K))return}catch(e){return}
   setTimeout(function(){if(!$('ov').hidden||$('app').hidden)return;try{localStorage.setItem(K,'1')}catch(e){}
-    modal('<h2>Коротко про додаток</h2><div class="intro"><p><b>Розділи</b><span>Нижня ліва кнопка: калькулятор, фактури, аналітика, ціни, дані.</span></p>'+(g?'<p><b>Перегляд</b><span>Тут усе лише для перегляду. Суми показано у відсотках, нічого не зберігається.</span></p>':'<p><b>Дії</b><span>Нижня права кнопка: що можна зробити на цій сторінці (надіслати, PDF, додати).</span></p>')+'<p><b>‹ біля лого</b><span>Вихід на головну сторінку.</span></p></div><button class="btn" id="in-ok" type="button">Зрозуміло</button>');
+    obTips(g);return;modal('<h2>Коротко про додаток</h2><div class="intro"><p><b>Розділи</b><span>Нижня ліва кнопка: калькулятор, фактури, аналітика, ціни, дані.</span></p>'+(g?'<p><b>Перегляд</b><span>Тут усе лише для перегляду. Суми показано у відсотках, нічого не зберігається.</span></p>':'<p><b>Дії</b><span>Нижня права кнопка: що можна зробити на цій сторінці (надіслати, PDF, додати).</span></p>')+'<p><b>‹ біля лого</b><span>Вихід на головну сторінку.</span></p></div><button class="btn" id="in-ok" type="button">Зрозуміло</button>');
     $('in-ok').onclick=closeModal},700)}
+function obTips(g){
+  var lg=kCz()?'cz':kEn()?'en':'ua';
+  var T={ua:{s:'Розділи',sx:'Калькулятор, фактури, аналітика, ціни і дані.',a:'Дії',ax:'Надіслати, PDF або додати.',ag:'Тут лише перегляд. Нічого не змінюється і не зберігається.',b:'Назад',bx:'Стрілка повертає на головну.',next:'Далі',done:'Готово',skip:'Пропустити'},
+    cz:{s:'Sekce',sx:'Kalkulátor, faktury, analytika, ceny a data.',a:'Akce',ax:'Odeslat, PDF nebo přidat.',ag:'Zde jen náhled. Nic se nemění ani neukládá.',b:'Zpět',bx:'Šipka vrací na hlavní stránku.',next:'Další',done:'Hotovo',skip:'Přeskočit'},
+    en:{s:'Sections',sx:'Calculator, invoices, analytics, prices and data.',a:'Actions',ax:'Send, PDF or add.',ag:'View only. Nothing changes or is saved.',b:'Back',bx:'The arrow returns to the home page.',next:'Next',done:'Done',skip:'Skip'}}[lg];
+  if(!$('ob-css')){var st=document.createElement('style');st.id='ob-css';st.textContent='@keyframes obPulse{0%,100%{border-color:rgba(240,160,75,1)}50%{border-color:rgba(240,160,75,.4)}}.ob{position:fixed;inset:0;z-index:70}.obring{position:fixed;border-radius:16px;border:2px solid #f0a04b;box-shadow:0 0 0 9999px rgba(4,8,16,.28);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s;animation:obPulse 1.8s ease-in-out infinite}.obb{position:fixed;width:300px;max-width:calc(100vw - 24px);box-sizing:border-box;background:linear-gradient(180deg,rgba(40,56,84,.2),rgba(12,20,36,.28));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:16px 18px 14px;color:#eef3fa;box-shadow:0 12px 32px rgba(0,0,0,.28);transition:left .3s,top .3s}.obh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.obi{flex:none;width:34px;height:34px;border-radius:12px;background:rgba(240,160,75,.15);color:#f0a04b;display:grid;place-items:center}.obb b{display:block;font-size:16px;font-weight:600;color:#f0a04b}.obb p{margin:0;font-size:13px;line-height:1.45;color:#c8d3e3}.obt{position:absolute;width:12px;height:12px;background:linear-gradient(180deg,rgba(40,56,84,.2),rgba(12,20,36,.28));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);transform:rotate(45deg)}.obt.up{top:-6px}.obt.dn{bottom:-6px}.obf{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.obd{display:flex;gap:5px;align-items:center}.obd i{display:block;width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}.obd i.on{width:16px;background:#f0a04b}.obn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:32px;min-width:76px;padding:0 14px;margin:0;border:0;border-radius:10px;background:#f0a04b;color:#1b1206;font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer}.obs{background:none;border:0;color:#8fa2bd;font-size:13px;padding:6px 4px;cursor:pointer}@media (prefers-reduced-motion:reduce){.obring,.obb{transition:none;animation:none}}';document.head.appendChild(st)}
+  var IC={s:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',a:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>',b:'<path d="M15 5l-7 7 7 7"/>'};
+  var S=[{el:'.fb',i:0,ic:'s',t:T.s,x:T.sx},{el:'.fb',i:1,ic:'a',t:T.a,x:g?T.ag:T.ax},{el:'.bkb',i:0,ic:'b',t:T.b,x:T.bx}];
+  var k=0,w=document.createElement('div');w.className='ob';w.id='ob';document.body.appendChild(w);
+  var ring=document.createElement('div');ring.className='obring';w.appendChild(ring);
+  var bub=document.createElement('div');bub.className='obb';bub.setAttribute('role','dialog');w.appendChild(bub);
+  var onR=function(){show()};
+  function end(){window.removeEventListener('resize',onR);w.remove()}
+  function next(){k++;if(k>=S.length)end();else show()}
+  function show(){
+    var s=S[k],all=document.querySelectorAll(s.el),t=all[s.i]||all[0];
+    if(!t){return next()}
+    var r=t.getBoundingClientRect(),p=6;
+    ring.style.left=(r.left-p)+'px';ring.style.top=(r.top-p)+'px';ring.style.width=(r.width+2*p)+'px';ring.style.height=(r.height+2*p)+'px';
+    var dots='';S.forEach(function(_,j){dots+='<i class="'+(j===k?'on':'')+'"></i>'});
+    var last=k===S.length-1;
+    bub.innerHTML='<div class="obh"><span class="obi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[s.ic]+'</svg></span><b>'+s.t+'</b></div><p>'+s.x+'</p><div class="obf"><div class="obd">'+dots+'</div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="obs" id="ob-s">'+T.skip+'</button><button type="button" class="obn" id="ob-n">'+(last?T.done:T.next)+'</button></div></div>';
+    $('ob-n').onclick=next;$('ob-s').onclick=end;
+    var bw=Math.min(300,innerWidth-24),bh=bub.offsetHeight,up=r.top>innerHeight/2;
+    var below=!up;var top=below?r.bottom+14:r.top-14-bh;
+    var left=Math.max(12,Math.min(innerWidth-bw-12,r.left+r.width/2-bw/2));
+    bub.style.width=bw+'px';bub.style.left=left+'px';bub.style.top=Math.max(8,top)+'px';
+    var tx=Math.max(16,Math.min(bw-28,r.left+r.width/2-left-6));
+    bub.insertAdjacentHTML('beforeend','<i class="obt '+(below?'up':'dn')+'" style="left:'+tx+'px"></i>');
+  }
+  window.addEventListener('resize',onR);
+  show();
+}
 function checkHandoff(){var raw;try{raw=localStorage.getItem('izo_handoff')}catch(e){}if(!raw||!DB)return;var h;try{h=JSON.parse(raw)}catch(e){return}
   if(!h||!h.q||Date.now()-h.t>864e5){try{localStorage.removeItem('izo_handoff')}catch(e){}return}
   var q=h.q,K=DB.kalk,P=K.par=K.par||{};K.q=q;K.ov=null;K.del=null;
