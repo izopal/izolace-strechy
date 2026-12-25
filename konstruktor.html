@@ -1310,7 +1310,7 @@ function edgeChip(q,px,py){edgeSel=q.k;dirty=true;var c=document.getElementById(
   c.hidden=false;$('edgel').textContent=Lg('Strana ','Сторона ')+f2(Math.round(q.len*10)/10)+' '+UM();
   [].forEach.call(c.querySelectorAll('button'),function(b){var o=b.dataset.t,on=(EDG[q.k]||'f')===o;b.textContent=o==='f'?Lg('Volný','Вільний'):o==='p'?Lg('Atika','Парапет'):Lg('Zeď','Стіна');b.setAttribute('aria-pressed',String(on));b.style.background=on?'#e8891c':'transparent';b.style.color=on?'#1b2a20':'var(--ink)'});
   var ar=$('app').getBoundingClientRect(),cr=cv.getBoundingClientRect(),W=c.offsetWidth,Hh=c.offsetHeight,x=cr.left-ar.left+px-W/2,y=cr.top-ar.top+py-Hh-24;if(y<8)y=cr.top-ar.top+py+24;x=Math.max(8,Math.min(ar.width-W-8,x));c.style.left=x+'px';c.style.top=y+'px'}
-function wkAria(){var a=[['wkb',Lg('Zpět','Назад')],['wkl',Lg('Doleva 90°','Вліво 90°')],['wkr',Lg('Doprava 90°','Вправо 90°')]];a.forEach(function(x){var b=$(x[0]);if(b)b.setAttribute('aria-label',x[1])})}
+function wkAria(){var a=[['wkb',Lg('Zpět','Відмінити')],['wkl',Lg('Doleva 90°','Вліво 90°')],['wkr',Lg('Doprava 90°','Вправо 90°')]];a.forEach(function(x){var b=$(x[0]);if(b)b.setAttribute('aria-label',x[1])})}
 function report(){
   var A=analyse(),cnt=[0,0,0,0],vcnt=[0,0,0,0],rcnt=[0,0,0,0],diagN=0,ridN=0,flat=0,area=0,maxk=-1,flatCells=0;
   var cutN=0;
@@ -1600,10 +1600,10 @@ async function buildPdf(){
   var d=new Date(),ds=d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear();
   function newPage(first){var c=document.createElement('canvas');c.width=PW;c.height=PH;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);pages.push(c);g.textBaseline='alphabetic';g.textAlign='left';
     if(first){g.fillStyle=NAVY;g.fillRect(0,0,PW,250);g.fillStyle=AMB;g.fillRect(0,250,PW,8);
-      g.fillStyle='#eef3fa';g.font='700 78px '+FD;g.fillText('IZOLACE STŘECHY',PM,100);
+      g.fillStyle='#eef3fa';g.font='700 78px '+FD;g.fillText(Lg('IZOLACE STŘECHY','ВАШ ДАХ','YOUR ROOF'),PM,100);
       g.fillStyle=AMB;g.font='600 32px '+FD;g.fillText(t('p_sub').toUpperCase(),PM,150);
       g.fillStyle='#d4deec';g.font='500 25px '+FB;g.fillText((function(){try{var q=JSON.parse(localStorage.getItem('izo_sup')||'null');return q?[q.n,q.ico?'IČO '+q.ico:'',q.tel,q.mail].filter(Boolean).join(' · '):''}catch(e){return ''}})(),PM,198);g.fillText(t('p_date')+': '+ds,PM,234);y=306}
-    else{g.fillStyle=NAVY;g.fillRect(0,0,PW,92);g.fillStyle=AMB;g.fillRect(0,92,PW,6);g.fillStyle='#eef3fa';g.font='700 44px '+FD;g.fillText('IZOLACE STŘECHY',PM,62);
+    else{g.fillStyle=NAVY;g.fillRect(0,0,PW,92);g.fillStyle=AMB;g.fillRect(0,92,PW,6);g.fillStyle='#eef3fa';g.font='700 44px '+FD;g.fillText(Lg('IZOLACE STŘECHY','ВАШ ДАХ','YOUR ROOF'),PM,62);
       g.fillStyle='#d4deec';g.font='600 26px '+FD;g.textAlign='right';g.fillText(t('p_sub').toUpperCase(),PW-PM,60);g.textAlign='left';y=150}}
   function head(txt){g.fillStyle=TXT;g.font='700 40px '+FD;g.fillText(txt.toUpperCase(),PM,y);g.fillStyle=AMB;g.fillRect(PM,y+10,90,5);y+=52}
   function ensure(h){if(y+h>PH-130)newPage(false)}
@@ -2572,7 +2572,7 @@ function gBldTap(){G.bld=G.bld==='tent'?'house':'tent';try{localStorage.setItem(
 function gStepKey(){return (G.skin==='girl'||G.skin==='boy')?'izo_step_'+G.skin:'izo_step'}
 function gStepHero(){var k=G.skin==='girl'?.42:G.skin==='boy'?.36:0,v=k||.75,key=gStepKey();if(GM.kid&&!k){v=.4;key='izo_step_girl'}try{var x=parseFloat(localStorage.getItem(key));if(x>=.2&&x<=1.5)v=x}catch(e){}$('gstep').value=v}
 function gHeroTap(){G.skin=GHERO[(GHERO.indexOf(G.skin)+1)%GHERO.length];gStepHero();try{localStorage.setItem('izo_hero',G.skin)}catch(e){}gHeroLab();try{window.fxSnd&&fxSnd('hello')}catch(e){}gTalk(GM.kid?Lg('Ahoj!','Привіт!'):Lg('Ahoj! Jsem ','Привіт! Я ','Hi! I am '+gHeroName()+'. Hold the phone level and walk along the roof perimeter.')+gHeroName()+'.',2500,true);G.lastMove=G.t}
-function gpLabels(){$('gtt').textContent=Lg('Kalibrace kroku','Калібр. кроку');$('gundo').textContent=Lg('Zpět','Назад');$('gclose').textContent=Lg('Uzavřít','Замкнути');$('gtake').textContent=Lg('Vzít','Взяти');$('gsens').textContent=Lg('▶ Chůze','▶ Ходьба');$('gstep').title=Lg('Délka kroku, m','Довжина кроку, м');$('gvo').setAttribute('aria-label',Lg('Hlas','Голос'));$('gcor').setAttribute('aria-label',Lg('Pro dospělé: podrž 2 s','Для дорослих: потримай 2 с'));try{gHeroLab()}catch(e){}}
+function gpLabels(){$('gtt').textContent=Lg('Kalibrace kroku','Калібр. кроку');$('gundo').textContent=Lg('Zpět','Відмінити');$('gclose').textContent=Lg('Uzavřít','Замкнути');$('gtake').textContent=Lg('Vzít','Взяти');$('gsens').textContent=Lg('▶ Chůze','▶ Ходьба');$('gstep').title=Lg('Délka kroku, m','Довжина кроку, м');$('gvo').setAttribute('aria-label',Lg('Hlas','Голос'));$('gcor').setAttribute('aria-label',Lg('Pro dospělé: podrž 2 s','Для дорослих: потримай 2 с'));try{gHeroLab()}catch(e){}}
 function gpOpen(){if(G.on)return;gHeroLab();gStepHero();gpTouchInit();$('gp').hidden=false;gpLabels();
   if(!G.glTried){G.glTried=1;try{var cvw=document.createElement('canvas');var okgl=!!(window.WebGLRenderingContext&&(cvw.getContext('webgl2')||cvw.getContext('webgl')));if(okgl)import('./game3d.js').then(function(m){try{G.gl=m.create($('gw'));$('gw').style.display=''}catch(e){G.gl=null}}).catch(function(){G.gl=null})}catch(e){}}
   G.rm=(function(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();gpNew();G.on=1;GS.raw=[[0,0]];GS.steps=0;gAn('cheer',1.6);try{window.fxSnd&&fxSnd('hello')}catch(e){}gSay(GM.kid?gPh('K_START'):Lg('Ahoj! Jsem '+gHeroName()+'. Drž telefon rovně a jdi po obvodu střechy.','Привіт! Я '+gHeroName()+'. Тримай телефон рівно й іди по периметру даху.','Hi! I am '+gHeroName()+'. Hold the phone level and walk along the roof perimeter.'),4200);G.t0=performance.now();G.raf=requestAnimationFrame(gpLoop);$('gp').classList.toggle('kid',GM.kid);gKLab();if(GM.kid)gSafeShow();else gsToggle()}

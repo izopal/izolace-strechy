@@ -311,7 +311,7 @@ label.chk input[type=checkbox]{width:22px;height:22px;min-width:22px;flex:none;m
  <button type="button" id="lk-more" aria-expanded="false"><span>Ще</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
  <p class="note lklinks" id="lk-pn" hidden><a href="#" id="lk-new" style="color:var(--muted)">Новий акаунт</a><a href="#" id="lk-back" style="color:var(--muted)" hidden>← До входу</a><a href="#" id="lk-cl" style="color:var(--muted)">Відновити з хмари</a></p>
 </section>
-<p id="lk-ver" data-v="26-12.456"><span>Версія</span> 26-12.456 · <span>розроблено</span> MSakal</p>
+<p id="lk-ver" data-v="26-12.457"><span>Версія</span> 26-12.457 · <span>розроблено</span> MSakal</p>
 <div id="app" hidden>
  <header class="top">
   <div class="bar"><a class="bkb" href="./" aria-label="Вийти на головну"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></a><a class="brand" href="./" aria-label="На головну сторінку"><i class="bw" role="img" aria-label="Ваш дах"><i class="bm"></i></i><span>Офіс</span></a></div>
@@ -643,7 +643,7 @@ async function loadBase(){var c=await clTok(),r=await clReq('/rest/v1/base_price
     var ce={};C.lists.forEach(function(l){ce[l]=null});ce[ln]=p==null?null:p;
     C.items.push({kod:String(x.kod),typ:x.typ,typUA:x.typUA,kat:x.kat,pod:x.pod,podUA:x.podUA,popis:x.popis,popisUA:x.popisUA,mj:x.mj,ceny:ce,poz:''});add++});
   return {n:b.items.length,add:add}}
-function priceList(){var K=DB.kalk,f=firmaBy(K.firma);return K.cenik||(f&&f.cenik)||DB.cenik.lists[DB.cenik.lists.length-1]||''}
+function priceList(){var K=DB.kalk,f=firmaBy(K.firma);return K.cenik||(f&&f.cenik)||(DB.cenik.lists.indexOf('Базовий')>=0?'Базовий':DB.cenik.lists[0])||''}
 function kalkSum(){var K=DB.kalk,sub=0;K.radky.forEach(function(r){r.celkem=rnd((r.mn||0)*(r.cena||0));sub+=r.celkem});
   var sl=rnd(sub*(K.sleva||0)/100),pr=rnd((sub-sl)*(K.prirazka||0)/100);return {sub:sub,sl:sl,pr:pr,total:sub-sl+pr}}
 function kSw(m,id,at,key){id=id||'k-sw';at=at||'data-ks';key=key||'kS';var sw=$(id);if(!sw)return;swInit(m);var tabs=m.querySelectorAll('['+at+']'),pw=function(){return sw.clientWidth+(parseFloat(getComputedStyle(sw).columnGap)||0)},ix=function(){return Math.max(0,Math.min(sw.children.length-1,Math.round(sw.scrollLeft/Math.max(pw(),1))))},fit=function(){swFit(sw)},mark=function(){var i=ix();V[key]=i;tabs.forEach(function(b,j){b.classList.toggle('on',j===i)})},st;
@@ -706,6 +706,7 @@ function kMic(cfg){cfg=cfg||KCFG;if(kStopFn)kStopFn();var mb=$(cfg.mic);if(!mb)r
     try{r.start()}catch(e){fb()}}}
 function kEn(){try{return (localStorage.getItem('izo_lang')||localStorage.getItem('lang'))==='en'}catch(e){return false}}
 function kCz(){try{var l=localStorage.getItem('izo_lang')||localStorage.getItem('lang');return l==='cz'||l==='cs'}catch(e){return false}}
+function brandName(){return kCz()?'IZOLACE STŘECHY':kEn()?'YOUR ROOF':'ВАШ ДАХ'}
 function kNd(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0400-\u04ff]+/g,' ').trim()}
 function kStem(w){return w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w}
 var KG=[['монтаж','montaz','монтув'],['демонтаж','demontaz','демонт'],['перш','prvn','1'],['друг','druh','2'],['трет','tret','3'],['верств','шар','vrstv','vrstev','plast'],['пінопласт','пінополістирол','пінопол','пінопл','eps','polystyren','styropor','polysty'],['прибир','uklid','очищ','cist','підготов','priprav','zamet'],['грунт','ґрунт','праймер','penetr','prime','natir'],['бітум','битум','asfalt','асфальт','полотн','pas','pasu','natav','наплав','sbs'],['воронк','вирв','vpust'],['окапник','планк','okapnic','plech','oplech'],['атик','atik'],['площин','поверхн','plocha','plochy','vodorovn','горизонт'],['вертикал','svisl','стін','stena'],['дошк','осб','osb','prkn','desk'],['паро','parot','parozabr'],['утепл','zatepl','izol','ізол'],['год','hodin'],['дорог','doprav','виїзд','vyjezd'],['комін','komin','комінок','komínek','труб','trub','prostup','прохід','pruchod','обробк','опрацюв','oseteni','ošetřen'],['стяжк','potr','vyrovn']];
@@ -1812,10 +1813,10 @@ function zkDraftFrom(f){var fi=DB.firmy.filter(function(x){return x.nazev===f.od
 function zkAdd(auto,force){var K=DB.kalk;if(!K.radky.length){toast('Додайте позиції');return}if(!K.firma&&!auto){var ksw=$('k-sw');if(ksw){try{ksw.scrollTo({left:0,behavior:'smooth'})}catch(e){ksw.scrollLeft=0}}toast('Виберіть «Фірма» у вкладці «Замовлення»');return}
   var sig=JSON.stringify([K.firma,K.akce,K.sleva,K.prirazka,K.radky.map(function(r){return [r.kod,r.popis,r.mn,r.cena]})]);if(!force&&K.zkSig===sig&&ZK().some(function(x){return x.id===K.zkId})){var ex=zkBy(K.zkId),exn=ex&&ex.nazev?'«'+ex.nazev+'»':'';askC('Такий проєкт уже є '+exn+'. У ньому можуть бути позначки виконаного. Створити ще один новий?','Створити новий',0,'Відкрити існуючий').then(function(mk){if(mk){zkAdd(auto,1)}else{V.arch.mode='z';V.arch.zk=K.zkId;go('arch')}});return}
   var f=K.firma?firmaBy(K.firma):null,nm=K.akce||(f&&f.nazev)||(auto?'Проєкт з Конструктора':'Робота');
-  var z={id:uid(),nazev:nm,firma:K.firma||'',datum:today(),sleva:K.sleva||0,prirazka:K.prirazka||0,dph:DB.nast.dph,radky:K.radky.map(function(r){return {id:uid(),kod:r.kod||'',popis:(function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1)})(r.popis),mj:r.mj,mn:r.mn,cena:r.cena,celkem:r.celkem,done:false}})};
+  var z={id:uid(),nazev:nm,akce:String(K.akce||'').trim(),firma:K.firma||'',datum:today(),sleva:K.sleva||0,prirazka:K.prirazka||0,dph:DB.nast.dph,radky:K.radky.map(function(r){return {id:uid(),kod:r.kod||'',popis:(function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1)})(r.popis),mj:r.mj,mn:r.mn,cena:r.cena,celkem:r.celkem,done:false}})};
   ZK().push(z);K.zkSig=sig;K.zkId=z.id;save();toast(auto?'Проєкт створено. Усі дії далі тут.':'Збережено: Архів → Проєкти');V.arch.mode='z';V.arch.zk=z.id;go('arch')}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.top .bkb'),z=document.getElementById('zk-top');if(a&&z){e.preventDefault();e.stopPropagation();z.click();return}if(a&&tab==='fakt'&&V.faktDraft&&V.faktDraft.zk&&zkBy(V.faktDraft.zk)){e.preventDefault();e.stopPropagation();V.arch.mode='z';V.arch.zk=V.faktDraft.zk;V.faktDraft=null;go('arch')}},true);
-function zkSub(z,fo){var n=fo&&fo.nazev?String(fo.nazev).trim():'',p=[];if(n&&n.toLowerCase()!==String(z.nazev||'').trim().toLowerCase())p.push(esc(n));p.push(dcz(z.datum));return p.join(' \u00b7 ')}
+function zkSub(z,fo){var n=fo&&fo.nazev?String(fo.nazev).trim():'',p=[];if(n&&n.toLowerCase()!==String(z.nazev||'').trim().toLowerCase())p.push(esc(n));if(z.akce)p.push(esc(z.akce));p.push(dcz(z.datum));return p.join(' \u00b7 ')}
 function rZak(m){var A=V.arch,z=A.zk&&zkBy(A.zk);if(z)return rZakOne(m,z);trPurge();
   var L=ZK().slice().sort(function(a,b){return String(b.datum).localeCompare(String(a.datum))});
   var h='<h2>Архів</h2>'+zkSeg()+(L.length?L.map(function(z){var T=zkTot(z),B=zkBilled(z),n=z.radky.length,d=z.radky.filter(function(r){return r.done||B[r.id]}).length,dv=z.radky.reduce(function(a,r){return a+((r.done||B[r.id])?r.celkem:0)},0),p=T.sub?Math.min(Math.round(dv/T.sub*100),dv<T.sub?99:100):0,fo=firmaBy(z.firma),cl=n&&Object.keys(B).length>=n;
@@ -1831,7 +1832,7 @@ function trDlg(m){var L=trAll();
     :'<div class="note" style="padding:12px 0">Порожньо</div>';
   modal('<h2 style="min-height:36px">Смітник</h2><div class="note">Видалене зберігається 30 днів.</div>'+body+'<button type="button" class="btn g" id="tr-x" style="margin-top:10px">Закрити</button>');
   var ov=document.getElementById('ov');
-  ov.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){var k=b.dataset.tk,i=+b.dataset.ti,key=k==='fak'?'fakTrash':'zkTrash',e=(DB[key]||[]).splice(i,1)[0];
+  ov.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=async function(){if(b.dataset.tr==='d'&&!await askC('Видалити назавжди? Це неможливо скасувати.','Видалити',1))return;var k=b.dataset.tk,i=+b.dataset.ti,key=k==='fak'?'fakTrash':'zkTrash',e=(DB[key]||[]).splice(i,1)[0];
     if(e&&b.dataset.tr==='r'){if(k==='fak')DB.faktury.push(e.x);else ZK().push(e.x);toast('Повернуто')}else toast('Видалено назавжди');save();closeModal();render()}});
   var cl=document.getElementById('tr-clr');if(cl)cl.onclick=async function(){if(!await askC('Очистити смітник? Видалене зникне назавжди.','Очистити',1))return;DB.zkTrash=[];DB.fakTrash=[];save();closeModal();render()}}
 function zkSwipeBind(m){var openW=null,BW=96;
@@ -1861,7 +1862,7 @@ function rZakOne(m,z){zkEtMig(z);var A=V.arch,T=zkTot(z),B=zkBilled(z),fo=firmaB
     var r=z.radky.filter(function(x){return x.id===c.dataset.r})[0];if(!r||B[r.id])return;r.done=c.checked;var nw=null;
     if(r.done){var op=etGet(z,z.etOpen);if(!op){op={id:uid(),od:today(),do:today()};zkEts(z).push(op);z.etOpen=op.id;nw=op}r.et=op.id}else{r.et=null;zkEtClean(z)}
     save();rZakOne(m,z);if(nw)setTimeout(function(){zkEtDlg(z,nw,m)},60)};
-  $('zk-del').onclick=async function(){if(zkFak(z).length&&!await askC('До цього проєкту вже є фактури. Видалити лише проєкт? Фактури залишаться в архіві.','Видалити',1))return;if(!zkFak(z).length&&!await askC('Видалити проєкт «'+z.nazev+'»?','Видалити',1))return;DB.zak=ZK().filter(function(x){return x.id!==z.id});save();A.zk='';rZak(m)};
+  $('zk-del').onclick=async function(){if(zkFak(z).length&&!await askC('До цього проєкту вже є фактури. Видалити лише проєкт? Фактури залишаться в архіві.','Видалити',1))return;if(!zkFak(z).length&&!await askC('Перемістити проєкт «'+z.nazev+'» у смітник?','У смітник',1))return;zkTrashPut(z);A.zk='';rZak(m)};
   ON({'zk-fa':function(){zkFaDlg(z,m)},'zk-ed':function(){zkEdDlg(z,m)},'zk-ad':function(){zkAddDlg(z,m)},'zk-cal':function(){zkCalDlg(z,m)}});
   var zout=async function(share){if(!z.radky.length){toast('Немає позицій');return}var b=await buildKalkPdf({lines:zkLines(z,z.radky),akce:z.nazev,odb:fo?fo.nazev:'',datum:z.datum});deliver(new File([b],'Soupis-praci-'+(fo&&fo.nazev?izoSlug(fo.nazev)+'-':'')+z.datum+'.pdf',{type:'application/pdf'}),'Soupis prací',share)};
   ON({'zk-pdf':function(){zout(false)},'zk-snd':function(){zout(true)}})}
@@ -2105,7 +2106,7 @@ async function buildPricePdf(c){
   function head(){var gr=g.createLinearGradient(0,y,0,y+46);gr.addColorStop(0,'#95B3D7');gr.addColorStop(.5,'#DCE6F1');gr.addColorStop(1,'#95B3D7');g.fillStyle=gr;g.fillRect(M,y,W-2*M,46);g.fillStyle=NAVY;g.font='700 19px '+FB;cols.forEach(function(k,i){tx(i,k[0],y+30)});y+=46}
   function np(first){var cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(cv);
     if(first){g.textAlign='left';g.fillStyle=NAVY;g.font='700 60px '+FB;g.fillText('CENÍK PRACÍ'+(c.year?' '+c.year:''),M,110);g.fillStyle='#334155';g.font='500 22px '+FB;g.fillText('Ceny v Kč za měrnou jednotku, bez DPH, bez materiálu.',M,158);g.fillText('Zvolte typ zakázky – ceny po slevě se přepočítají.',M,198);g.fillText('Sleva se nevztahuje na hodinové sazby, opravy, sondy a opracování detailů.',M,238);
-      var rx=W/2+110;g.font='700 38px '+FB;g.fillStyle=NAVY;g.fillText('IZOLACE STŘECHY',rx,100);g.font='700 22px '+FB;g.fillText(SUP.jm,rx,148);g.font='500 19px '+FB;g.fillStyle='#334155';g.fillText(SUP.adr,rx,196);g.fillText(SUP.tel,rx,230);
+      var rx=W/2+110;g.font='700 38px '+FB;g.fillStyle=NAVY;g.fillText(brandName(),rx,100);g.font='700 22px '+FB;g.fillText(SUP.jm,rx,148);g.font='500 19px '+FB;g.fillStyle='#334155';g.fillText(SUP.adr,rx,196);g.fillText(SUP.tel,rx,230);
       if(logo){var lh=150,lw=lh*logo.width/logo.height;g.drawImage(logo,W-M-lw,24,lw,lh)}
       g.fillStyle='#4F81BD';g.fillRect(M,270,W-2*M,3);
       g.fillStyle=NAVY;g.font='700 24px '+FB;g.textAlign='left';g.fillText('Typ zakázky:',M,328);g.fillStyle='#FFF2CC';g.fillRect(M+170,300,420,42);g.strokeStyle='#BF9000';g.lineWidth=2;g.strokeRect(M+170,300,420,42);g.fillStyle='#7F6000';g.font='700 24px '+FB;g.fillText(c.slN,M+184,330);g.fillStyle='#C00000';g.fillText(sl?'sleva '+sl+' %':'bez slevy',M+620,330);y=370}
@@ -2125,7 +2126,7 @@ function buildPriceXlsx(c){var T=window.CTPL;if(!T)throw new Error('Не зав�
   var names=SLEVY.map(function(s){return s[0]}),pcts=[0,0,0.07,0.15,0.1,0.18],arr='{'+names.map(function(n){return '"'+n+'"'}).join(',')+'}',CH='CHOOSE(MATCH($C$10,'+arr+',0),'+pcts.join(',')+')',
    sn=('Ceník '+c.list).replace(/[\[\]:*?\/\\']/g,' ').slice(0,31),R=c.rows,n=R.length,last=12+n;
   function is(r,s,t){return '<c r="'+r+'" s="'+s+'" t="inlineStr"><is><t>'+xe(t)+'</t></is></c>'}
-  var x='<row r="1" ht="27" customHeight="1">'+is('A1',1,'CENÍK PRACÍ'+(c.year?' '+c.year:''))+is('F1',2,'IZOLACE STŘECHY')+'</row><row r="2" ht="27" customHeight="1">'+is('A2',3,'Ceny v Kč za měrnou jednotku, bez DPH, bez materiálu.')+is('F2',4,SUP.jm)+'</row><row r="3" ht="27" customHeight="1">'+is('A3',3,'Zvolte typ zakázky – ceny po slevě se přepočítají.')+is('F3',5,SUP.adr)+'</row><row r="4" ht="27" customHeight="1">'+is('A4',3,'Sleva se nevztahuje na hodinové sazby, opravy, sondy a opracování detailů.')+is('F4',5,SUP.tel)+'</row><row r="5" ht="14" customHeight="1"></row><row r="6" ht="6" customHeight="1">';
+  var x='<row r="1" ht="27" customHeight="1">'+is('A1',1,'CENÍK PRACÍ'+(c.year?' '+c.year:''))+is('F1',2,brandName())+'</row><row r="2" ht="27" customHeight="1">'+is('A2',3,'Ceny v Kč za měrnou jednotku, bez DPH, bez materiálu.')+is('F2',4,SUP.jm)+'</row><row r="3" ht="27" customHeight="1">'+is('A3',3,'Zvolte typ zakázky – ceny po slevě se přepočítají.')+is('F3',5,SUP.adr)+'</row><row r="4" ht="27" customHeight="1">'+is('A4',3,'Sleva se nevztahuje na hodinové sazby, opravy, sondy a opracování detailů.')+is('F4',5,SUP.tel)+'</row><row r="5" ht="14" customHeight="1"></row><row r="6" ht="6" customHeight="1">';
   'ABCDEFGHI'.split('').forEach(function(l){x+='<c r="'+l+'6" s="6"/>'});
   x+='</row><row r="7" ht="6" customHeight="1"></row><row r="8" ht="6" customHeight="1"></row><row r="10" ht="28" customHeight="1">'+is('A10',7,'Typ zakázky:')+is('C10',8,c.slN)+'<c r="D10" s="9"/><c r="E10" s="10" t="str"><f>'+xe('IF('+CH+'=0,"bez slevy","sleva "&ROUND('+CH+'*100,0)&" %")')+'</f><v>'+xe(c.sl?'sleva '+c.sl+' %':'bez slevy')+'</v></c></row><row r="11" ht="8" customHeight="1"></row><row r="12" ht="34" customHeight="1">';
   ['Kód','Kód TSKP-ID','Část střechy','Typ práce','Popis práce','MJ','Základní cena (Kč)','Cena po slevě (Kč)','Úspora (Kč)'].forEach(function(h,i){x+=is('ABCDEFGHI'[i]+'12',11,h)});x+='</row>';
@@ -2408,12 +2409,12 @@ function autoRows(q,P){var A=q.area||0,AT=q.atop||0,H=P.vys||0,vert=H>=1,at=(P.v
   function add(e,slot,label,mj,qty,kod,nm){if(qty>0)R.push({e:e,slot:slot,label:label,mj:mj,qty:Math.round(qty*100)/100,kod:kod,nm:nm})}
   var E=P.eps||160,epsK=E>=200?'129':'128'; /* суцільний EPS: до 200 мм – № 128 (I верства), від 200 мм – № 129; № 138 (II верства) лише для підкладних плит */
   function pod(e){add(e,'h'+e+'p','Подача матеріалу на дах','hod',P.hp,'205')}
-  function ukl(e){add(e,'h'+e+'u','Прибирання','hod',P.hu,'202');add(e,'h'+e+'s','Спуск залишків','hod',P.hs,'206')}
+  function ukl(e){add(e,'h'+e+'u','Прибирання','hod',P.hu,'202');add(e,'h'+e+'s','Спуск залишків','hod',P.hs,'205')}
   pod(1);
   add(1,'s1.prip','Підготовка та прибирання, площина','m²',A+AT,'8');
   add(1,'s1.pen','Ґрунтування, площина','m²',A+AT,'2');
   add(1,'s1.l1','Перша верства, площина','m²',A+AT,'14');
-  add(1,'s1.penA','Ґрунтування, атика',atm,atq,'4');
+  add(1,'s1.penA','Ґрунтування, атика',atm,atq,'3');
   add(1,'s1.l1A','Перша верства, атика',atm,atq,vert?'30':'28');
   add(1,'s1.trub','Труби, перша верства','ks',P.trub,'85','opracování prostupu asfaltovým pásem (podkladní vrstva)');
   add(1,'s1.vp','Монтаж воронки (з першою верствою)','ks',q.drains,'44');
@@ -2427,7 +2428,7 @@ function autoRows(q,P){var A=q.area||0,AT=q.atop||0,H=P.vys||0,vert=H>=1,at=(P.v
   add(2,'s2.at2','Утеплення атики, верх','bm',at,'184');
   add(2,'s2.at3','Атикові клини','bm',at,'144');
   add(2,'s2.osb','OSB на атику','bm',osbQ,'57');
-  add(2,'s2.penO','Ґрунтування OSB','bm',osbQ,'7');
+  add(2,'s2.penO','Ґрунтування OSB','bm',osbQ,'3');
   add(2,'s2.samA','Самоклейний пас, атика','bm',at,'22');
   ukl(2);
   pod(3);
@@ -2462,7 +2463,7 @@ function parCard(){var K=DB.kalk,P=K.par||{},q=K.q||{},cfg=objCfg(),o=objName(),
   var vis=function(f){return !cfg.hf[f[0]]},tg=function(k,t,sl){return sl.every(function(x){return cfg.hr[x]})?'':'<button type="button" class="tgl'+(P[k]===0?'':' on')+'" data-tg="'+k+'">'+t+'</button>'};
   return '<div class="card"><h3 style="margin-top:0">Параметри '+o[2]+'</h3><div class="note" style="margin-bottom:8px">Внесіть вручну або передайте з конструктора. Позиції в 3 етапах перераховуються автоматично. Висота атики від 1 м рахується в м², нижче в пм.</div><div class="g2">'+
    Q.filter(vis).map(function(f){return '<label>'+f[1]+inp('data-pq',f[0],q[f[0]])+'</label>'}).join('')+
-   F.filter(vis).map(function(f){return '<label>'+f[1]+inp('data-par',f[0],P[f[0]]==null?DEF[f[0]]:P[f[0]])+'</label>'}).join('')+'</div><button class="btn g" id="k-ed" type="button" style="margin-top:12px">Змінити тип</button></div>'}
+   F.filter(vis).map(function(f){return '<label>'+f[1]+inp('data-par',f[0],P[f[0]]==null?DEF[f[0]]:P[f[0]])+(f[0]==='vys'&&!(num(P.vys)>0)?'<span class="note" style="font-size:12px;color:#ffbe6e">Введіть висоту атики</span>':'')+'</label>'}).join('')+'</div><button class="btn g" id="k-ed" type="button" style="margin-top:12px">Змінити тип</button></div>'}
 var BAS=[['area','Площа, м²'],['atika','Атика, пм'],['trub','Труби, шт'],['drains','Воронки, шт'],['plate','Підкладні плити, шт'],['man','Вказати кількість вручну'],['one','1 шт (фіксовано)']];
 function extraRows(Q,P,cfg){return (cfg.ex||[]).map(function(x){var q=x.b==='area'?Q.area:x.b==='drains'?Q.drains:x.b==='plate'?Q.plate:x.b==='atika'?P.atika:x.b==='trub'?P.trub:x.b==='man'?x.n:1;return {e:x.e,slot:'x:'+x.id,label:x.label,mj:x.mj,qty:Math.round((q||0)*100)/100,kod:x.kod,x:x}}).filter(function(r){return r.qty>0})}
 function openTypEd(st){var K=DB.kalk,cfg=objCfg(),o=objName(),R=autoRows({area:1,drains:1,per:1,plate:1},{vys:.5,eps:160,atika:1,trub:1,hp:1,hu:1,hs:1}).concat(extraRows({area:1,drains:1,plate:1},{atika:1,trub:1},cfg));R.sort(function(a,b){return a.e-b.e});

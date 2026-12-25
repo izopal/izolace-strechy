@@ -310,7 +310,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 
 <div class="w" id="zk" hidden>
   <p class="n">Швидкий доступ до джерел тендерів і робіт. Нові знахідки приходять у розділ «Список».</p>
-  <a class="c m" href="https://www.e-poptavka.cz/" target="_blank" rel="noopener"><b>e-Poptávka</b><span>Ваш акаунт, запити на роботи</span></a>
+  <a class="c m" href="https://www.e-poptavka.cz/" target="_blank" rel="noopener"><b>e-Poptávka</b><span>Головне джерело: ваш акаунт і запити на роботи</span></a>
   <a class="c" href="https://nen.nipez.cz/" target="_blank" rel="noopener"><b>NEN</b><span>Національний електронний інструмент, держзакупівлі</span></a>
   <a class="c" href="https://vvz.nipez.cz/" target="_blank" rel="noopener"><b>Věstník veřejných zakázek</b><span>Оголошення про закупівлі</span></a>
   <a class="c" href="https://ted.europa.eu/" target="_blank" rel="noopener"><b>TED</b><span>Європейські тендери</span></a>
@@ -327,9 +327,9 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 
 <div class="w" id="P" hidden>
   <button class="bk br" id="pback" type="button" aria-label="Назад"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="bl"></span></button>
-  <h1>Вставити зі звіту</h1>
-  <p class="n">Скопіюйте з Claude блок «@@OHLASY … @@KONEC» з кінця щоденного звіту й вставте сюди.</p>
-  <textarea id="pt" style="min-height:220px" placeholder="@@OHLASY&#10;[...]&#10;@@KONEC"></textarea>
+  <h1>Вставити повідомлення</h1>
+  <p class="n">Вставте сюди текст повідомлення, яке ви отримали.</p>
+  <textarea id="pt" style="min-height:220px" placeholder="Текст повідомлення"></textarea>
   <div class="rw"><button class="go" id="pok" type="button">Додати</button><button class="g2" id="pdemo" type="button">Завантажити приклад</button><span class="ok" id="pmsg"></span></div>
 </div>
 
@@ -826,7 +826,7 @@ function importArr(a,src){
 function doClip(){
   if(!navigator.clipboard||!navigator.clipboard.readText){$('pmsg').textContent='';show('P');return}
   navigator.clipboard.readText().then(function(t){
-    var a=parse(t);if(!a){gst('У буфері немає блоку «@@OHLASY … @@KONEC». Скопіюйте його зі звіту.');return}
+    var a=parse(t);if(!a){gst('У буфері немає тексту повідомлення. Скопіюйте його й спробуйте ще раз.');return}
     importArr(a,'З буфера. ');
   },function(){$('pmsg').textContent='';show('P')});
 }
