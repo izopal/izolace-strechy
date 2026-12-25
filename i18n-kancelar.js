@@ -63,3 +63,13 @@ window.I18N_K.X={"Převodem":{"uk":"Переказом","en":"Bank transfer"},"H
 ;(function(){var I=window.I18N_K;if(!I)return;Object.assign(I.cs||(I.cs={}),{"напр. Stavby Novák":"např. Stavby Novák"});Object.assign(I.en||(I.en={}),{"напр. Stavby Novák":"e.g. Novák Construction"});})();
 
 ;(function(){var I=window.I18N_K;if(!I)return;Object.assign(I.cs||(I.cs={}),{"Пошта або логін":"E-mail nebo přihlašovací jméno","Немає зв’язку з інтернетом. Перевірте мережу й спробуйте ще раз.":"Chybí připojení k internetu. Zkontrolujte síť a zkuste to znovu."});Object.assign(I.en||(I.en={}),{"Пошта або логін":"Email or username","Немає зв’язку з інтернетом. Перевірте мережу й спробуйте ще раз.":"No internet connection. Check your network and try again."});})();
+
+;(function(){var X=window.I18N_K&&window.I18N_K.X;if(!X)return;Object.assign(X,{
+"natavení modifikovaného pásu s posypem, finální vrstva – plocha":{"uk":"наплавлення модифікованого полотна з посипкою, фінальний шар – площина","en":"torching a modified membrane with granules, final layer – flat area"},
+"opracování prostupu asfaltovým pásem (podkladní vrstva)":{"uk":"оброблення проходу бітумним полотном (підкладковий шар)","en":"detailing a penetration with bitumen membrane (base layer)"},
+"opracování prostupu modifikovaným pásem s posypem (finální vrstva)":{"uk":"оброблення проходу модифікованим полотном з посипкою (фінальний шар)","en":"detailing a penetration with a modified granule-surfaced membrane (final layer)"}
+})})();
+
+;(function(){var X=window.I18N_K&&window.I18N_K.X;if(!X)return;Object.keys(X).forEach(function(k){var l=k.charAt(0).toLowerCase()+k.slice(1),t=X[k];if(l!==k&&!X[l]&&t&&t.uk)X[l]={uk:t.uk.charAt(0).toLowerCase()+t.uk.slice(1),en:t.en?t.en.charAt(0).toLowerCase()+t.en.slice(1):t.en}})})();
+
+;(function(){var I=window.I18N_K;if(!I)return;Object.assign(I.cs,{"Змінити виконане":"Upravit hotové","Захистити виконане":"Zamknout hotové","Виконане захищене. Дії → Змінити виконане":"Hotové je zamčené. Akce → Upravit hotové","Виконане знову захищене":"Hotové je opět zamčené","Виконане можна змінювати":"Hotové lze upravovat"});Object.assign(I.en,{"Змінити виконане":"Edit completed","Захистити виконане":"Lock completed","Виконане захищене. Дії → Змінити виконане":"Completed rows are locked. Actions → Edit completed","Виконане знову захищене":"Completed rows locked again","Виконане можна змінювати":"Completed rows can be edited"})})();
