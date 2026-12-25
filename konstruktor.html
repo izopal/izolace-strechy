@@ -434,6 +434,7 @@ var P={
 };
 function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>'}
 function $(id){return document.getElementById(id)}
+function ON(map){for(var k in map){var el=document.getElementById(k);if(el)el.onclick=map[k]}}
 
 var T={
  cz:{back:'Izolace střechy',exp:'PDF a odeslání',f_obj:'Adresa',f_objp:'např. Praha 10, kotelna',f_who:'Jméno a kontakt',f_whop:'jméno, telefon nebo e-mail',f_note:'Poznámka',pdfb:'Stáhnout PDF',sndb:'Odeslat PDF',pdf:'PDF',send:'Odeslat PDF',sendnote:'Odeslat otevře sdílení v telefonu (Zprávy, WhatsApp, Telegram, e-mail). Na počítači se PDF stáhne. Poptávku můžete poslat na kontakt uvedený v PDF.',pdfwait:'Připravuji PDF…',pdfok:'PDF je připraveno',pdfagain:'Soubor je připraven. Klepněte ještě jednou na Odeslat.',pdfdl:'PDF staženo. Přiložte ho k e-mailu nebo zprávě.',pdferr:'PDF se nepodařilo vytvořit.',p_sub:'Spádové klíny · orientační plán pokládky',p_plan:'Plán pokládky klínů',p_thk:'Tloušťka izolace v každém poli (mm)',p_mat:'Materiál',p_steps:'Postup pokládky',p_obj:'Objekt',p_who:'Kontakt',p_note:'Poznámka',p_date:'Datum',p_disc:'Orientační výpočet na čtvercové síti 1×1 m. Nejde o projekt. Před objednávkou ho potvrdí zaměření nebo projektová dokumentace.',p_page:'strana',p_slope:'sklon',p_grid:'Pole 1×1 m. Šipky ukazují směr spádu, čárky značí typ klínu.',title:'Konstruktér střechy',map:'Z mapy',game:'Hra',walk:'Obejít',
@@ -1673,7 +1674,7 @@ async function doPdf(share){
   }catch(e){console.error(e);toast(t('pdferr'))}
   finally{pdfBusy=false;bt.forEach(function(b){b.disabled=false})}}
 
-$('pdfb').onclick=function(){doPdf(false)};$('sndb').onclick=function(){doPdf(true)};
+ON({'pdfb':function(){doPdf(false)},'sndb':function(){doPdf(true)}});
 window.__pdf=function(){return buildPdf()};
 
 /* ---------- smyčka ---------- */
@@ -1776,7 +1777,7 @@ cv.addEventListener('wheel',function(e){e.preventDefault();var p=local(e);zoomAt
 
 /* ---------- tlačítka ---------- */
 $('a-undo').onclick=doUndo;
-$('zi').onclick=function(){zoomAt(1.3,VW/2,VH/2)};$('zo').onclick=function(){zoomAt(1/1.3,VW/2,VH/2)};
+ON({'zi':function(){zoomAt(1.3,VW/2,VH/2)},'zo':function(){zoomAt(1/1.3,VW/2,VH/2)}});
 
 $('a-water').onclick=function(){water=!water;this.setAttribute('aria-pressed',String(water));parts=[];reportDirty=true;dirty=true;if(water)toast(t('wtoast'))};
 $('a-thk').onclick=function(){thk=!thk;this.setAttribute('aria-pressed',String(thk));dirty=true};
@@ -1823,8 +1824,8 @@ $('a-sumb').onclick=function(){$('drawer').hidden=false};
       bd.onclick=function(){var A=lsGet().filter(function(x){return x.id!==it.id});lsSet(A);plist()};
       var bw=document.createElement('div');bw.style.cssText='display:flex;gap:6px';bw.appendChild(bo);bw.appendChild(bd);row.appendChild(tx);row.appendChild(bw);box.appendChild(row)})}
   $('a-acopen').onclick=function(){ptexts();plist();ov.hidden=false};
-  $('a-acsave').onclick=function(){ptexts();sv.hidden=false};$('svx').onclick=function(){sv.hidden=true};
-  $('sdf').onclick=function(){sv.hidden=true;doPdf(false)};$('sds').onclick=function(){sv.hidden=true;doPdf(true)};
+  ON({'a-acsave':function(){ptexts();sv.hidden=false},'svx':function(){sv.hidden=true}});
+  ON({'sdf':function(){sv.hidden=true;doPdf(false)},'sds':function(){sv.hidden=true;doPdf(true)}});
   $('px').onclick=function(){ov.hidden=true};
   $('psave').onclick=function(){if(!bbox()){msg(Lg('Nejdřív nakreslete střechu.','Спершу намалюйте дах.'));return}
     var nm=($('pname').value||'').trim()||Lg('Střecha ','Дах ')+new Date().toLocaleDateString('cs-CZ');var withImg=true,s1=JSON.stringify(pdata(nm,true));
@@ -2870,7 +2871,7 @@ function gMDraw(c,W,H,hx,hy,hs,pt){var kid=GM.kid,t=G.t,top=kid?44:64,i,cur=GPHS
   el.addEventListener('pointerdown',function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}t0=performance.now();raf=requestAnimationFrame(tick)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){el.addEventListener(ev,function(){rs();el.firstChild.style.setProperty('--p','0deg')})});el.addEventListener('contextmenu',function(e){e.preventDefault()})})();
 (function(){var b=$('gvo'),tm=0,lp=0;b.addEventListener('pointerdown',function(){lp=0;clearTimeout(tm);tm=setTimeout(function(){lp=1;gVoiceNext()},650)});['pointerup','pointercancel','pointerleave'].forEach(function(e){b.addEventListener(e,function(){clearTimeout(tm)})});b.addEventListener('click',function(e){if(lp){lp=0;e.stopImmediatePropagation();e.preventDefault()}},true)})();
-$('gvo').onclick=function(){GM.voice=!GM.voice;gLset('izo_voice',GM.voice?'1':'0');gKLab();if(GM.voice)gSpeak(lang==='ua'?'Привіт!':lang==='en'?'Hello!':'Ahoj!');else{try{speechSynthesis.cancel()}catch(e){}}};$('gmain').onclick=gMainTap;$('gsok').onclick=gSafeOk;
+ON({'gvo':function(){GM.voice=!GM.voice;gLset('izo_voice',GM.voice?'1':'0');gKLab();if(GM.voice)gSpeak(lang==='ua'?'Привіт!':lang==='en'?'Hello!':'Ahoj!');else{try{speechSynthesis.cancel()}catch(e){}}},'gmain':gMainTap,'gsok':gSafeOk});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G.on&&GS.on)gsOff()});
 
 function mpPick(cx0,cy0,add){var cv=$('mc'),r=cv.getBoundingClientRect(),w=mpW(cx0-r.left,cy0-r.top),x=w[0],y=w[1],hit=-1,bd=1e9;
@@ -2935,7 +2936,7 @@ function walkStart(){
       ['wkb','wkp','wkd'].forEach(function(id){$(id).addEventListener('beforexrselect',function(e){e.preventDefault()})});
       $('wkp').onclick=function(){if(!hit)return;pts.push([hit.x,hit.z]);upd()};
       $('wkb').onclick=function(){pts.pop();upd()};
-      $('wkd').onclick=function(){done=true;end()};$('wkx').onclick=function(){end()};
+      ON({'wkd':function(){done=true;end()},'wkx':function(){end()}});
       ss.requestReferenceSpace('local').then(function(r1){rs=r1;return ss.requestReferenceSpace('viewer')}).then(function(vs){return ss.requestHitTestSource({space:vs})}).then(function(sr){src=sr;
         ss.requestAnimationFrame(function fr(t,f){if(!sess)return;ss.requestAnimationFrame(fr);
           gl.bindFramebuffer(gl.FRAMEBUFFER,ss.renderState.baseLayer.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -2958,7 +2959,7 @@ function stepWalk(perm){
     if(hp>1.4&&t-lastT>300){lastT=t;steps++;upd()}}
   function stop(){window.removeEventListener('devicemotion',onM);ov.hidden=true;['wkl','wkr','wkp'].forEach(function(i){$(i).hidden=false});$('wkc').hidden=true}
   function turn(k){if(cal)return;if(steps<1){toast(Lg('Nejdřív ujděte stranu.','Спочатку пройдіть сторону.'));return}sides.push(steps*sl);turns.push(k);steps=0;upd()}
-  $('wkl').onclick=function(){turn(-1)};$('wkr').onclick=function(){turn(1)};
+  ON({'wkl':function(){turn(-1)},'wkr':function(){turn(1)}});
   $('wkb').onclick=function(){if(cal||steps>0){steps=0}else if(sides.length){var L=sides.pop();turns.pop();steps=Math.round(L/sl)}upd()};
   $('wkx').onclick=stop;
   $('wkd').onclick=function(){
@@ -3015,7 +3016,7 @@ function applyLang(){
   var lab={zi:'+',zo:'-'};$('zi').setAttribute('aria-label','+');$('zo').setAttribute('aria-label','-');
   document.title=t('title');trAttr();try{$('thm2').textContent=UM2()}catch(e){}try{if(!$('gp').hidden)gpLabels();if(!$('mp').hidden){mqLab();mpLabels()}}catch(e){}sizeLbl();buildSlope();buildLegend();reportDirty=true}
 function saveLang(){try{localStorage.setItem('lang',lang);localStorage.setItem('izo_lang',lang)}catch(e){}}
-$('bcz').onclick=function(){lang='cz';saveLang();applyLang()};$('bua').onclick=function(){lang='ua';saveLang();applyLang()};$('ben').onclick=function(){lang='en';saveLang();applyLang()};
+ON({'bcz':function(){lang='cz';saveLang();applyLang()},'bua':function(){lang='ua';saveLang();applyLang()},'ben':function(){lang='en';saveLang();applyLang()}});
 (function(){var l=null;try{l=new URLSearchParams(location.search).get('l')||localStorage.getItem('lang')}catch(e){}if(l==='ua'||l==='en')lang=l})();(function(){var f=0;try{if(new URLSearchParams(location.search).get('app')==='1')sessionStorage.setItem('izo_app','1');f=sessionStorage.getItem('izo_app')==='1'}catch(e){}if(f){var st=document.createElement('style');st.textContent='html .lang,html .langsw,html .bar[aria-label*="Jazyk"]{display:none!important}';document.head.appendChild(st)}})();
 
 /* ---------- start: ukázková střecha ve tvaru L ---------- */
