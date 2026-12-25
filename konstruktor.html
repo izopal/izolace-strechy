@@ -681,9 +681,12 @@ function drainKc(n){autoDrains.nOv=n;try{autoDrains.noOpt=true;autoDrains();auto
 function autoDrainsBest(){var cn=0;for(var q=0;q<roof.length;q++)if(roof[q])cn++;if(!cn)return null;var opts=drainCountOptions(cn).map(drainKc);/* od nejmenšího počtu vpustí přidáváme další, dokud je přírůstek ceny menší než 20 %; větší přírůstek = zůstáváme u menšího počtu */
 var base0=opts[0],best=opts[0];for(var oi=1;oi<opts.length;oi++){var inc=(opts[oi].kc-base0.kc)/base0.kc;if(!(inc<0.15))break;best=opts[oi]}autoDrainsBest.last=opts;autoDrains.nOv=best.n;autoDrains();autoDrains.nOv=0;return best}
 var LINE_MODE=true,LOAD_KC=10,STEP_PCT=0.05;
+/* atika: výška 50 cm (panelák), utepl. 10 cm, OSB 2 cm, obklad 2 cm (předpoklad), rezerva 3 cm (předpoklad), sklon klínu 2 % */
+var ATT={H:50,ins:10,osb:2,fin:2,mg:3,slope:0.02};
+function attColumns(shortM){var rise=(ATT.H-ATT.ins-ATT.osb-ATT.fin-ATT.mg)/100,maxD=rise/ATT.slope;return Math.max(1,Math.ceil(shortM/(2*maxD)))}
 /* rozmístění do řad: n vpustí, jedna řada (n≤3) nebo dvě řady; každá vpust na nejbližší střechu */
 function lineSpots(cells,n){var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;cells.forEach(function(c){X0=Math.min(X0,c[0]);X1=Math.max(X1,c[0]);Y0=Math.min(Y0,c[1]);Y1=Math.max(Y1,c[1])});
-  var W=X1-X0+1,H=Y1-Y0+1,horiz=W>=H,L=horiz?W:H,T=horiz?H:W,rows=n<=3?1:2,counts=rows===1?[n]:[Math.ceil(n/2),n-Math.ceil(n/2)],out=[];
+  var W=X1-X0+1,H=Y1-Y0+1,horiz=W>=H,L=horiz?W:H,T=horiz?H:W,rows=Math.min(2,attColumns(T)),counts=rows===1?[n]:[Math.ceil(n/2),n-Math.ceil(n/2)],out=[];
   function snap(x,y){var bc=cells[0],bd=1e9;cells.forEach(function(c){var d=Math.hypot(c[0]+.5-x,c[1]+.5-y);if(d<bd){bd=d;bc=c}});return {i:bc[0],j:bc[1]}}
   for(var r=0;r<rows;r++){var ac=rows===1?T/2:T*(r===0?1/4:3/4);for(var k=0;k<counts[r];k++){var al=L*(k+.5)/counts[r];out.push(horiz?snap(X0+al,Y0+ac):snap(X0+ac,Y0+al))}}
   return out}
