@@ -27,6 +27,7 @@ window.I18N_V={
 "Тендер": "Zakázka",
 "Замовлення": "Poptávka",
 "Очистити": "Vymazat",
+"Відкрити для редагування": "Odemknout k úpravám","Закрити редагування": "Zamknout",
 "Лист": "E-mail",
 "Тема": "Předmět",
 "Текст": "Text",
@@ -188,7 +189,7 @@ window.I18N_V={
 "Немає мережі": "Bez připojení",
 "Потрібен вхід Google. Натисніть «Увійти й оновити».": "Je potřeba přihlášení Google. Klepněte na „Přihlásit a aktualizovat“.",
 "Вхід Google скасовано або не вдався (": "Přihlášení Google bylo zrušeno nebo se nezdařilo (",
-"Підставляється автоматично: {title} (оголошення), {sig} (ім’я й телефон), {card} (вся візитка). Щоб змінити текст, натисніть олівець.": "Doplňuje se automaticky: {title} (název inzerátu), {sig} (jméno a telefon), {card} (celá vizitka). Text změníte klepnutím na tužku.",
+"Підставляється автоматично: {title} (оголошення), {sig} (ім’я й телефон), {card} (вся візитка). Щоб змінити текст, відкрийте замок.": "Doplňuje se automaticky: {title} (název inzerátu), {sig} (jméno a telefon), {card} (celá vizitka). Text změníte po odemknutí zámku.",
 "Мова": "Jazyk"
 },
 "en": {
@@ -218,6 +219,7 @@ window.I18N_V={
 "Тендер": "Tender",
 "Замовлення": "Order",
 "Очистити": "Clear",
+"Відкрити для редагування": "Unlock to edit","Закрити редагування": "Lock",
 "Лист": "E-mail",
 "Тема": "Subject",
 "Текст": "Text",
@@ -379,7 +381,7 @@ window.I18N_V={
 "Немає мережі": "No network",
 "Потрібен вхід Google. Натисніть «Увійти й оновити».": "Google sign-in is required. Tap “Sign in and refresh”.",
 "Вхід Google скасовано або не вдався (": "Google sign-in was cancelled or failed (",
-"Підставляється автоматично: {title} (оголошення), {sig} (ім’я й телефон), {card} (вся візитка). Щоб змінити текст, натисніть олівець.": "Filled in automatically: {title} (listing title), {sig} (name and phone), {card} (the whole card). To change the text, tap the pencil.",
+"Підставляється автоматично: {title} (оголошення), {sig} (ім’я й телефон), {card} (вся візитка). Щоб змінити текст, відкрийте замок.": "Filled in automatically: {title} (listing title), {sig} (name and phone), {card} (the whole card). To change the text, unlock it.",
 "Мова": "Language"
 }
 };
