@@ -710,6 +710,40 @@ function lineSpots(cells,n){var X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;cells.forEach(func
   function snap(x,y){var bc=cells[0],bd=1e9;cells.forEach(function(c){var d=Math.hypot(c[0]+.5-x,c[1]+.5-y);if(d<bd){bd=d;bc=c}});return {i:bc[0],j:bc[1]}}
   for(var r=0;r<rows;r++){var ac=rows===1?T/2:T*(r===0?1/4:3/4);for(var k=0;k<counts[r];k++){var al=L*(k+.5)/counts[r];out.push(horiz?snap(X0+al,Y0+ac):snap(X0+ac,Y0+al))}}
   return out}
+/* Розбиття даху на прямокутні зони: жадібно найбільший прямокутник зліва згори; зони з мінімальною стороною нижче порога (4 м) зливаються з сусідньою зоною, яка має найбільше спільних меж. Воронки кожної зони ставляться в одну лінію вздовж довшої сторони зони, рівномірно. */
+function zonePlace(cells,AP){
+  var T=4,zid=new Int32Array(GW*GH);for(var q=0;q<zid.length;q++)zid[q]=-1;
+  var nz=0;
+  for(var j0=0;j0<GH;j0++)for(var i0=0;i0<GW;i0++){
+    if(!roof[ix(i0,j0)]||zid[ix(i0,j0)]>=0)continue;
+    var best=[1,1],ba=0,w=GW;
+    for(var j=j0;j<GH;j++){
+      var k=i0,lim=Math.min(w,GW-i0);
+      while(k-i0<lim&&roof[ix(k,j)]&&zid[ix(k,j)]<0)k++;
+      w=k-i0;if(w<=0)break;
+      var ar=w*(j-j0+1);if(ar>ba){ba=ar;best=[w,j-j0+1]}
+    }
+    for(var jj=j0;jj<j0+best[1];jj++)for(var ii=i0;ii<i0+best[0];ii++)zid[ix(ii,jj)]=nz;
+    nz++;
+  }
+  var stats=function(){var st=[];for(var z=0;z<nz;z++)st.push({x0:1e9,x1:-1,y0:1e9,y1:-1,n:0,cells:[]});
+    cells.forEach(function(c){var z=zid[ix(c[0],c[1])];if(z<0)return;var o=st[z];o.n++;o.cells.push(c);o.x0=Math.min(o.x0,c[0]);o.x1=Math.max(o.x1,c[0]);o.y0=Math.min(o.y0,c[1]);o.y1=Math.max(o.y1,c[1])});return st};
+  for(var it=0;it<400;it++){
+    var St=stats(),merged=false;
+    for(var z2=0;z2<St.length&&!merged;z2++){var o=St[z2];if(!o.n)continue;
+      var mw=o.x1-o.x0+1,mh=o.y1-o.y0+1;if(Math.min(mw,mh)>=T)continue;
+      var cnt={};o.cells.forEach(function(c){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var a=c[0]+d[0],b=c[1]+d[1];if(a<0||b<0||a>=GW||b>=GH)return;var t=zid[ix(a,b)];if(t>=0&&t!==z2)cnt[t]=(cnt[t]||0)+1})});
+      var bt=-1,bc=0;for(var key in cnt)if(cnt[key]>bc){bc=cnt[key];bt=+key}
+      if(bt<0)continue;
+      o.cells.forEach(function(c){zid[ix(c[0],c[1])]=bt});merged=true}
+    if(!merged)break;
+  }
+  var R2=[];stats().forEach(function(o){if(!o.n)return;var mw=o.x1-o.x0+1,mh=o.y1-o.y0+1,nn=Math.max(1,Math.ceil(o.n/AP)),tg=[];
+    if(mw>=mh){var yc=Math.round((o.y0+o.y1)/2);for(var k=0;k<nn;k++)tg.push([o.x0+(k+0.5)*mw/nn,yc])}
+    else{var xc=Math.round((o.x0+o.x1)/2);for(var k2=0;k2<nn;k2++)tg.push([xc,o.y0+(k2+0.5)*mh/nn])}
+    tg.forEach(function(t){var bd=1e9,bc2=null;o.cells.forEach(function(c){var d=Math.hypot(c[0]-t[0],c[1]-t[1]);if(d<bd){bd=d;bc2=c}});
+      if(bc2&&!R2.some(function(e){return e.i===bc2[0]&&e.j===bc2[1]}))R2.push({i:bc2[0],j:bc2[1]})})});
+  return R2}
 function autoDrains(){
   /* počet vpustí podle plochy: n = plocha / plocha na vpust, nejméně 1; u jediné vpusti HUD upozorní na nouzový přepad */
   var AP=Math.max(50,Math.min(400,+$('R').value||150)),cells=[],sx=0,sy=0;
@@ -717,6 +751,7 @@ function autoDrains(){
   drains=[];if(!cells.length)return;
   var n=autoDrains.nOv||Math.max(1,Math.ceil(cells.length/AP));
   /* vpusti rovnoměrně v jedné nebo dvou řadách podél delší strany (jedna řada do 3 vpustí, jinak dvě) */
+  if(!autoDrains.nOv){var ZD=zonePlace(cells,AP);if(ZD&&ZD.length){drains=ZD;for(var zg=0;zg<400;zg++){var Bz=bfs(drains),farz=null,fdz=-1,unz=false;cells.forEach(function(c){var d=Bz.dist[ix(c[0],c[1])];if(d<0){d=9999;unz=true}if(d>fdz){fdz=d;farz=c}});if(!unz)break;drains.push({i:farz[0],j:farz[1]})}return}}
   if(LINE_MODE){drains=lineSpots(cells,n);
     for(var gl=0;gl<400;gl++){var Bl=bfs(drains),farl=null,fdl=-1,unl=false;cells.forEach(function(c){var d=Bl.dist[ix(c[0],c[1])];if(d<0){d=9999;unl=true}if(d>fdl){fdl=d;farl=c}});if(!unl)break;drains.push({i:farl[0],j:farl[1]})}
     return}
