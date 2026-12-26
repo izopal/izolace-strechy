@@ -88,6 +88,7 @@ MA.auto=function(){if(!MA.ok||MA.run)return;var h=home();
   if(r.state==='granted'){navigator.geolocation.getCurrentPosition(function(p){MA.setHome(p.coords.latitude,p.coords.longitude);begin([p.coords.latitude,p.coords.longitude])},function(){begin(h)},{timeout:8000,maximumAge:6e5})}else begin(h)},function(){begin(h)});return}}catch(e){}
  begin(h)};
 setTimeout(function(){try{MA.auto()}catch(e){}},3000);setInterval(function(){try{if(!MA.run&&!MA.st.full)MA.auto()}catch(e){}},15000);
+MA.fetchTile=fetchTile;MA.tiles=tiles;MA.TLA=TLA;MA.TLO=TLO;
 window.MA=MA;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 })();

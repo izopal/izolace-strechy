@@ -62,7 +62,7 @@ canvas{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height
 .size input[type=range]{width:min(34vw,150px);accent-color:var(--amber)}
 .size output{min-width:3.4em;font-variant-numeric:tabular-nums;font-weight:700}
 .mp{position:absolute;inset:0;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;z-index:9;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.mp[hidden]{display:none}
-.mp .mh{display:flex;gap:6px;padding:10px;min-width:0;align-items:center}.mp input{flex:1 1 0;width:0;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:0 12px;font:500 16px system-ui,sans-serif}
+#mp .acl{margin:6px 0 0;border-radius:16px;background:rgba(255,255,255,.96);color:#1d2b22;border:1px solid rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}#mp .aco{display:block;width:100%;text-align:left;padding:11px 14px;height:auto;min-height:0;line-height:1.3;margin:0;border:0;border-bottom:1px solid rgba(0,0,0,.08);border-radius:0;background:transparent;color:inherit;box-shadow:none;font:inherit;-webkit-appearance:none;appearance:none}#mp .aco:last-child{border-bottom:0}#mp .aco b{display:block;font-size:15px}#mp .aco span{display:block;font-size:13px;color:rgba(29,43,34,.6);margin-top:1px}#mp .aco:active{background:rgba(232,137,28,.16)}.mh{display:flex;gap:6px;padding:10px;min-width:0;align-items:center}.mp input{flex:1 1 0;width:0;min-width:0;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:0 12px;font:500 16px system-ui,sans-serif}
 .mp button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}.mp button.go{background:var(--amber);color:#1b2a20}.mp button#mdone.on{background:#22a653;color:#fff}.mp .mf #mdone{margin-right:8px}.mp button:disabled{opacity:.4}
 .mp .mcw{position:relative;min-height:0;overflow:hidden}.mp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.mp .ml{position:absolute;left:0;right:0;top:0;height:4px;overflow:hidden;z-index:3;background:rgba(232,137,28,.18)}.mp .ml[hidden]{display:none}.mp .ml i{position:absolute;top:0;bottom:0;width:38%;background:#e8891c;border-radius:2px;animation:mlm 1.1s ease-in-out infinite}@keyframes mlm{0%{left:-38%}100%{left:100%}}
 .gp .mcw{position:relative}.gp .mcw::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 58%,rgba(0,14,9,.4) 100%)}.gp .gh.gb{right:auto;left:10px}.gp .gh{position:absolute;right:10px;bottom:10px;z-index:3;height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(255,255,255,.25);background:rgba(10,40,30,.55);color:#eef6ef;font:700 13px system-ui,-apple-system,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -259,6 +259,7 @@ html.dopen body{background:transparent}
 #mp #mqb{display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;font:600 16px system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;max-width:200px;transition:max-width .32s cubic-bezier(.3,.8,.3,1),opacity .2s,padding .32s;-webkit-tap-highlight-color:transparent}
 #mp .mh.open #mqb{max-width:0;padding:0;opacity:0;pointer-events:none}
 #mp .mh{justify-content:flex-start}
+#mp #msug{position:absolute;left:0;right:0;top:100%;margin:6px 0 0;z-index:7}
 #mp .mh #mx{margin-left:auto}
 #mp #mgo,#mp #mgps{display:none}
 #mp #mx{width:42px;min-width:42px;padding:0;color:var(--gi);font-size:18px}
@@ -312,7 +313,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
   <div class="size" id="size" hidden><span id="bsl"></span><input id="bs" type="range" min="1" max="8" step="1" value="2" aria-label="Velikost štětce"><output id="bso">2 m</output><label class="chk" id="autow"><input type="checkbox" id="auto" checked><span id="autol"></span></label><div class="tip" id="autotip" hidden></div></div>
   <div class="zoom"><button class="zb" id="zo" type="button" aria-label="Oddálit"></button><button class="zb" id="zi" type="button" aria-label="Přiblížit"></button></div>
   <div class="mp" id="mp" hidden>
-    <div class="mh" id="mh"><button id="mqb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span id="mqt">Пошук</span></button><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button></div>
+    <div class="mh" id="mh"><button id="mqb" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span id="mqt">Пошук</span></button><input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Adresa (např. Vršovická 1, Praha)"><button id="mgo" class="go" type="button">Najít</button><button id="mgps" type="button" aria-label="GPS">GPS</button><button id="mx" type="button" aria-label="Zavřít">✕</button><div class="acl" id="msug" hidden></div></div>
     <div class="mcw"><canvas id="mc"></canvas><div id="march" style="position:absolute;left:12px;bottom:calc(8px + env(safe-area-inset-bottom));font:600 11px system-ui,sans-serif;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)"></div><div class="ml" id="ml" hidden><i></i></div><div class="mt"><button id="mcomp" type="button" aria-label="Sever" hidden><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l4.5 9h-9z" fill="#e53935"/><path d="M12 21l-4.5-9h9z" fill="#8a8a8a"/></svg></button><button id="m3d" type="button">3D</button><button id="mmulti" type="button" aria-label="Více částí / Кілька частин"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="mloc" type="button" aria-label="Poloha"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11l18-8-8 18-2-8z" fill="#2f7cf6"/></svg></button></div></div>
     <div class="mf"><span id="mst"></span><button id="mdone" type="button" disabled aria-label="Hotovo / Зроблено"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button id="mtake" class="go" type="button" disabled>Vzít</button></div>
   </div>
@@ -368,7 +369,7 @@ html.mpo,html.mpo body{background-color:#e3ebe1!important;background-image:none!
 ["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});document.addEventListener("dblclick",function(e){e.preventDefault()});
 
 (function(){
-var GW=120,GH=120,MAXR=100;
+var GW=240,GH=240,MAXR=200;
 var CRV=[],crvC=null;
 var roof=new Uint8Array(GW*GH),OFF=[],drains=[],tool='drain',lang='cz',bsz=2;
 var rsegs=[],UL=null;
@@ -2226,7 +2227,7 @@ function importPoly(P0,H0,XT){
   P.concat.apply(P,XS.map(function(o){return o.p})).forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   var w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
   if(w<2||h<2){toast(Lg('Obrys je příliš malý.','Контур занадто малий.'));return false}
-  if(w>MAXR||h>MAXR){toast(Lg('Obrys je větší než '+MAXR+' '+UM()+', nevejde se.','Контур більший за '+MAXR+' м, не вміщується.','The outline is larger than '+MAXR+' '+UM()+', it does not fit.'));return false}
+  if(w>MAXR||h>MAXR){toast(Lg('Obrys má '+w+'×'+h+' '+UM()+', největší možný je '+MAXR+' '+UM()+'.','Контур '+w+'×'+h+' '+UM()+', максимум '+MAXR+' '+UM()+'.','Outline is '+w+'×'+h+' '+UM()+', the maximum is '+MAXR+' '+UM()+'.'));return false}
   var a=Math.floor((GW-w)/2),b=Math.floor((GH-h)/2),n=0;
   curAkce='';curBid=0;curArea=0;pushUndo();roof.fill(0);CRV=[];drains=[];lastRect=null;
   for(var j=0;j<h;j++)for(var i=0;i<w;i++){var cx=x0+i+.5,cy=y0+j+.5,inn=(pip(P,cx,cy)&&!H.some(function(q){return pip(q,cx,cy)}))||XS.some(function(o){return pip(o.p,cx,cy)&&!o.h.some(function(q){return pip(q,cx,cy)})});if(inn){roof[ix(a+i,b+j)]=1;n++}}
@@ -2485,8 +2486,55 @@ function regionFor(v,sp,first){
   if(n0-s0>mLa){var c1=(v.s+v.n)/2;s0=Math.max(s0,c1-mLa/2);n0=Math.min(n0,c1+mLa/2);if(n0-s0>mLa){s0=c1-mLa/2;n0=c1+mLa/2}}
   if(e0-w0>mLo){var c2=(v.w+v.e)/2;w0=Math.max(w0,c2-mLo/2);e0=Math.min(e0,c2+mLo/2);if(e0-w0>mLo){w0=c2-mLo/2;e0=c2+mLo/2}}
   return {s:Math.floor(s0/.0004)*.0004,n:Math.ceil(n0/.0004)*.0004,w:Math.floor(w0/.0006)*.0006,e:Math.ceil(e0/.0006)*.0006,small:first}}
+/* Плиткове підвантаження за пальцем (плитки maparch.js, ~1,3 км). Видима область першою, потім буфер ~1,5 км,
+   а при русі ще до 2,5 км попереду; плитки тягнуться до 2 одночасно, ближчі й попереду руху — першими.
+   Будівлі додаються без скидання карти; далекі вивантажуються з fade-out. Без архіву повертає false (старий шлях). */
+var MS={par:2,buf:1500,ahead:2500,cap:40,bad:10000};
+function mpXY(la,lo){var kx=111320*Math.cos(MP.lat*Math.PI/180);return [(lo-MP.lon)*kx,(MP.lat-la)*111132]}
+function mpMoveDir(){var dx=MP.vvx||0,dy=MP.vvy||0,m=Math.hypot(dx,dy);if(m<1e-6||mpSpeed()<.05)return null;return [dx/m,-dy/m]}
+function mpAdd(list,nw){var m={},now=performance.now(),k=0;list.forEach(function(o){m[o.id]=1});nw.forEach(function(o){if(!m[o.id]){m[o.id]=1;o.t0=now+Math.min(140,k*1.5);k++;list.push(o)}});return k}
+function mpKeep(list,dead,fn){var now=performance.now(),out=[];list.forEach(function(o){if(fn(o))out.push(o);else{o.d=now;dead.push(o)}});return out}
+function mpStream(){
+  if(!MP.lat||$('mp').hidden||!window.MA||!MA.ok||typeof MA.fetchTile!=='function')return false;
+  var v=mpView(),kx=111320*Math.cos(MP.lat*Math.PI/180),dir=mpMoveDir(),ctr=mpXY((v.s+v.n)/2,(v.w+v.e)/2);
+  var s0=v.s-MS.buf/111132,n0=v.n+MS.buf/111132,w0=v.w-MS.buf/kx,e0=v.e+MS.buf/kx;
+  if(dir){if(dir[1]>0)n0+=MS.ahead*dir[1]/111132;else s0+=MS.ahead*dir[1]/111132;if(dir[0]>0)e0+=MS.ahead*dir[0]/kx;else w0+=MS.ahead*dir[0]/kx}
+  var half=Math.hypot((v.e-v.w)*kx,(v.n-v.s)*111132)/2,ev=half+MS.buf+MS.ahead+800;
+  var st=MP.st;if(!st||st.gen!==MP.gen){st={gen:MP.gen,ok:{},fly:{},bad:{},n:0};MP.st=st}
+  var T=MA.tiles(s0,w0,n0,e0).map(function(t){var la=(t[0]+.5)*MA.TLA,lo=(t[1]+.5)*MA.TLO,p=mpXY(la,lo),dx=p[0]-ctr[0],dy=p[1]-ctr[1],d=Math.hypot(dx,dy),fw=dir&&d>0?(dx*dir[0]-dy*dir[1])/d:0,
+    inV=la>=v.s-MA.TLA/2&&la<=v.n+MA.TLA/2&&lo>=v.w-MA.TLO/2&&lo<=v.e+MA.TLO/2;
+    return {k:t[0]+'|'+t[1],i:t[0],j:t[1],p:(inV?0:1e5)+d*(1-.4*Math.max(-1,Math.min(1,fw)))}}).sort(function(a,b){return a.p-b.p}).slice(0,MS.cap);
+  var want={};T.forEach(function(t){want[t.k]=1});
+  Object.keys(st.ok).forEach(function(k){if(!want[k])delete st.ok[k]});
+  var near=function(o){return Math.hypot(o.c[0]-ctr[0],o.c[1]-ctr[1])<ev};
+  MP.b=mpKeep(MP.b,MP.db,near);MP.r=mpKeep(MP.r,MP.dr,near);MP.g=mpKeep(MP.g,MP.dg,near);
+  function selFix(){var lid=MP.ms.length?MP.ms[MP.ms.length-1]:null;MP.sel=-1;if(lid!==null)MP.b.forEach(function(o,i){if(o.id===lid)MP.sel=i})}
+  function pump(){
+    var now=Date.now();
+    while(st.n<MS.par){var nx=null;for(var q=0;q<T.length;q++){var t=T[q];if(!st.ok[t.k]&&!st.fly[t.k]&&!(st.bad[t.k]>now)){nx=t;break}}
+      if(!nx)break;
+      st.fly[nx.k]=1;st.n++;
+      (function(t){Promise.all(['b','r','g'].map(function(l){return MA.fetchTile(l,t.i,t.j).catch(function(){return null})})).then(function(rs){
+        if(st.gen!==MP.gen)return;delete st.fly[t.k];st.n--;
+        if(!rs[0]&&!rs[1]&&!rs[2]){st.bad[t.k]=Date.now()+MS.bad;pump();return}
+        var nb=[],nr=[],ng=[];
+        if(rs[0]&&rs[0].elements)mpWays(rs[0]).forEach(function(w){if(w.P.length>=4&&w.t.building){w.P.pop();nb.push({id:w.id,p:w.P,t:w.t,h:mpH(w.t)})}});
+        if(rs[1]&&rs[1].elements){mpWays(rs[1]).forEach(function(w){if(w.t.highway)nr.push({id:w.id,p:w.P,w:MPW[w.t.highway]||3,n:w.t.name||''})});MP.pn=mpPts(MP.pn||[],rs[1])}
+        if(rs[2]&&rs[2].elements)mpWays(rs[2]).forEach(function(w){if(!w.t.highway&&w.P.length>=4)ng.push({id:w.id,p:w.P})});
+        nb.forEach(mpPrep);nr.forEach(mpPrep);ng.forEach(mpPrep);
+        mpAdd(MP.b,nb);mpAdd(MP.r,nr);mpAdd(MP.g,ng);
+        st.ok[t.k]=1;selFix();
+        if(MP.sel<0)mpSt(MP.b.length?Lg('Budov '+MP.b.length+' · cest '+MP.r.length+'. Klepněte na budovu.','Будівель '+MP.b.length+' · доріг '+MP.r.length+'. Торкніться будівлі.','Buildings '+MP.b.length+' · roads '+MP.r.length+'. Tap a building.'):Lg('Tady zatím nejsou obrysy budov. Posuňte mapu.','Тут поки немає контурів будівель. Посуньте карту.'));
+        mpDraw();pump()},function(){if(st.gen===MP.gen){delete st.fly[t.k];st.n--;st.bad[t.k]=Date.now()+MS.bad;pump()}})})(nx);
+    }
+    var busy=st.n>0||T.some(function(t){return !st.ok[t.k]&&!(st.bad[t.k]>now)});
+    $('ml').hidden=!busy;
+  }
+  selFix();if(!Object.keys(st.ok).length&&T.length&&T.every(function(t){return st.bad[t.k]>Date.now()})){$('ml').hidden=true;return false}
+  pump();return true;
+}
 /* Завантаження області карти: вибір меж (спершу мала область навколо точки), далі лінійний ланцюжок шарів. */
-function mpRegion(){if($('mp').hidden||!MP.lat)return;if(MP.busy){MP.want=1;return}var r0=$('mc').getBoundingClientRect();if(!r0.width)return;
+function mpRegion(){if($('mp').hidden||!MP.lat)return;if(mpStream())return;if(MP.busy){MP.want=1;return}var r0=$('mc').getBoundingClientRect();if(!r0.width)return;
   var v=mpView(),R=MP.reg,sp=mpSpeed(),f=Math.min(1,sp/1.2);
   /* (д) нового запиту немає, поки видима область лишається всередині завантаженої із запасом; чим швидший рух, тим раніше дозавантажуємо */
   if(R&&!R.small){var ex=v.n-v.s,ey=v.e-v.w,pa=Math.min(ex*(.2+.8*f),(R.n-R.s-ex)*.4),po=Math.min(ey*(.2+.8*f),(R.e-R.w-ey)*.4);if(v.s>=R.s+pa&&v.n<=R.n-pa&&v.w>=R.w+po&&v.e<=R.e-po)return}
@@ -3045,6 +3093,21 @@ function mpInfo0(B){var P=polyAlign(B.p),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach
   var m=Math.round(x1-x0)+'×'+Math.round(y1-y0)+' '+UM()+' · ≈'+Math.round(mpNet(B,mpHoles(B)))+' '+UM2()+(mpHoles(B).length&&mpNet(B,mpHoles(B))<Math.abs(mpArea(B.p))-1?Lg(' (bez sousedních staveb)',' (без суміжних будівель)',' (without neighbouring buildings)'):'')+(B.t['building:levels']?' · '+B.t['building:levels']+' '+Lg('podl.','пов.','fl.'):'');return (ad?ad+'\n':'')+m}
 (function(){var h=$('mh'),q=$('mq'),b=$('mqb'),t=$('mqt');function op(){h.classList.add('open');setTimeout(function(){try{q.focus()}catch(e){}},60)}function cl(){if(!q.value.trim())h.classList.remove('open')}
 b.addEventListener('click',op);q.addEventListener('blur',function(){setTimeout(cl,150)});window.mqLab=function(){t.textContent=Lg('Hledat','Пошук')};mqLab()})();
+/* Підказки адреси під полем пошуку: той самий патерн, що в Офісі (Photon, до 3 варіантів, затримка 380 мс, кеш). Enter і «Найти» як і раніше шукають через Nominatim. */
+(function(){var inp=$('mq'),box=$('msug'),at=0,ac=null,cache={},last='';
+  function esc2(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function hide(){box.hidden=true;box.innerHTML='';box._L=null}
+  function parse(j){var out=[],seen={};((j&&j.features)||[]).forEach(function(ft){var q=ft.properties||{},c=ft.geometry&&ft.geometry.coordinates;if(!c)return;
+    var st=q.street||q.name||'',s1=(st+(q.housenumber?' '+q.housenumber:''))||q.name||'',p1=[q.postcode,q.city||q.locality||q.district].filter(Boolean).join(' ');
+    var k=s1+'|'+p1;if(!s1||seen[k])return;seen[k]=1;out.push({s:s1,p:p1,cc:q.country||'',la:c[1],lo:c[0]})});return out.slice(0,3)}
+  function show(L){if(!L.length){hide();return}box.innerHTML=L.map(function(x,i){return '<button type="button" class="aco" data-i="'+i+'"><b>'+esc2(x.s)+'</b><span>'+esc2(x.p+(x.cc?' · '+x.cc:''))+'</span></button>'}).join('');box.hidden=false;box._L=L}
+  function srch(q){if(cache[q]){show(cache[q]);return}if(ac)try{ac.abort()}catch(e){}ac=window.AbortController?new AbortController():null;var tt=setTimeout(function(){if(ac)try{ac.abort()}catch(e){}},6000);
+    fetch('https://photon.komoot.io/api/?limit=3&q='+encodeURIComponent(q)+'&lat=50.08&lon=14.44',ac?{signal:ac.signal}:{}).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(tt);if(!j||inp.value.trim()!==q)return;var L=parse(j);cache[q]=L;show(L)}).catch(function(){clearTimeout(tt);hide()})}
+  inp.addEventListener('input',function(){clearTimeout(at);var q=inp.value.trim();if(q.length<3){hide();return}if(q===last)return;at=setTimeout(function(){last=q;srch(q)},380)});
+  box.addEventListener('pointerdown',function(e){e.preventDefault()});
+  box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.aco');if(!b||!box._L)return;var x=box._L[+b.dataset.i];inp.value=x.s+(x.p?', '+x.p:'');hide();try{mpLoad(x.la,x.lo)}catch(err){mpSt(Lg('Mapu se nepodařilo otevřít.','Не вдалося відкрити карту.'))}});
+  inp.addEventListener('blur',function(){setTimeout(hide,250)});
+})();
 $('mgo').onclick=mpFind;$('mq').addEventListener('keydown',function(e){if(e.key==='Enter')mpFind()});
 $('mgps').onclick=function(){if(!navigator.geolocation){mpSt(Lg('GPS není dostupné.','GPS недоступний.'));return}mpSt(Lg('Zjišťuji polohu…','Визначаю позицію…'));
   navigator.geolocation.getCurrentPosition(function(p){mpLoad(p.coords.latitude,p.coords.longitude)},function(){mpSt(Lg('Poloha nepovolena.','Позицію не дозволено.'))},{enableHighAccuracy:false,timeout:8000,maximumAge:120000})};
