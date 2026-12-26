@@ -685,7 +685,7 @@ var base0=opts[0],best=opts[0];for(var oi=1;oi<opts.length;oi++){var inc=(opts[o
 var DM_T={ua:{h:'Воронки',cur:'Зараз',ap:'Застосувати',x:'Закрити',kc:'Вартість'},cz:{h:'Vpusti',cur:'Nyní',ap:'Použít',x:'Zavřít',kc:'Cena'},en:{h:'Drains',cur:'Now',ap:'Apply',x:'Close',kc:'Cost'}};
 function openDrainMenu(d){if(!inRoof(d.i,d.j)&&!roof.some(function(v){return v}))return;closeDrainMenu();
   var T=DM_T[lang]||DM_T.ua,AP={ua:'Застосувати',cz:'Použít',en:'Apply'}[lang]||'Застосувати',saved=drains.map(function(x){return {i:x.i,j:x.j,man:x.man}}),cur=saved.length;
-  var html='<div class="dm-box"><div class="dm-bar"><button type="button" class="dm-ic" id="dm-plus" aria-label="+"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button><div class="dm-mid"><span class="dm-r"><input id="dm-n" class="dm-in" type="number" inputmode="numeric" min="1" max="60" value="'+cur+'"><span class="dm-txt">'+T.h+'</span></span><span class="dm-cost" id="dm-cost"></span></div><button type="button" class="dm-ic" id="dm-minus" aria-label="−"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button type="button" class="dm-cx" id="dm-x" aria-label="'+T.x+'"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
+  var html='<div class="dm-box"><div class="dm-bar"><button type="button" class="dm-ic" id="dm-minus" aria-label="−"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><div class="dm-mid"><span class="dm-r"><input id="dm-n" class="dm-in" type="number" inputmode="numeric" min="1" max="60" value="'+cur+'"><span class="dm-txt">'+T.h+'</span></span><span class="dm-cost" id="dm-cost"></span></div><button type="button" class="dm-ic" id="dm-plus" aria-label="+"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" class="dm-cx" id="dm-x" aria-label="'+T.x+'"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
   drains=saved;touch();
   var el=document.createElement('div');el.id='dmenu';el.innerHTML=html;document.body.appendChild(el);
   var inp=el.querySelector('#dm-n'),cost=el.querySelector('#dm-cost'),changed=false;
@@ -1822,8 +1822,8 @@ function up(e){
   if(a.type==='rect'){pushUndo();var r0=Math.min(a.a.i,a.b.i),r1=Math.max(a.a.i,a.b.i),q0=Math.min(a.a.j,a.b.j),q1=Math.max(a.a.j,a.b.j);
     for(var j=q0;j<=q1;j++)for(var i=r0;i<=r1;i++)roof[ix(i,j)]=1;lastRect={i:r0,j:q0,w:r1-r0+1,l:q1-q0+1};dimsUpd();touch();topUpDrains()}
   else if(a.type==='curve'){finishCurve(a)}
-  else if(a.type==='tap'&&e.type==='pointerup'){var c=a.c;if(inRoof(c.i,c.j)&&hasD(c.i,c.j)<0){pushUndo();drains.push({i:c.i,j:c.j,man:true});touch();rebal()}}
-  else if(a.type==='drag'){if(a.moved){touch();rebal()}else openDrainMenu(a.d)}
+  else if(a.type==='tap'&&e.type==='pointerup'){var c=a.c;if(inRoof(c.i,c.j)&&hasD(c.i,c.j)<0){pushUndo();drains.push({i:c.i,j:c.j,man:true});touch();rebal()}else if(tool==='drain'&&!inRoof(c.i,c.j))openDrainMenu({i:c.i,j:c.j})}
+  else if(a.type==='drag'){if(a.moved){touch();rebal()}}
   else if(a.type==='paint'){if(a.v&&$('auto').checked)finishBrush(a);if(a.v)topUpDrains()}
   else if(a.type==='side'){var r0=a.run;
     if(a.d===0&&a.f===a.f0){undo.pop();touch();var es=edgePick(a.sx,a.sy);if(es)edgeChip(es,a.sx,a.sy)}
