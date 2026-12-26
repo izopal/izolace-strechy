@@ -389,7 +389,7 @@ function rStraight(Q){try{
   for(var e0=0;e0<nx.length;e0++){if(adj[e0].length!==1)continue;var sc=snapCorner(nx[e0],ny[e0]);if(sc){nx[e0]=sc[0];ny[e0]=sc[1]}}
   var minL=s*.6,ch=true,it=0,n,m;
   while(ch&&it++<6){ch=false;for(n=0;n<nx.length;n++){if(adj[n].length!==1)continue;m=adj[n][0];if(adj[m].length>=3&&Math.hypot(nx[n]-nx[m],ny[n]-ny[m])<minL){adj[m].splice(adj[m].indexOf(n),1);adj[n]=[];ch=true}}}
-  var eps=s*.2;
+  var eps=s*.3;
   function far(n0,m0){var prev=n0,cur=m0,g=0;while(adj[cur].length===2&&g++<400){var q=adj[cur][0]===prev?adj[cur][1]:adj[cur][0];prev=cur;cur=q;if(cur===n0)break}return cur}
   for(n=0;n<nx.length;n++){if(adj[n].length<3)continue;var bd=1e9,bp=null,ai,bi,F=adj[n].map(function(m3){return far(n,m3)});
     for(ai=0;ai<F.length;ai++)for(bi=ai+1;bi<F.length;bi++){var A0=F[ai],B0=F[bi];if(A0===n||B0===n||A0===B0)continue;var ux=nx[B0]-nx[A0],uy=ny[B0]-ny[A0],ul=Math.hypot(ux,uy);if(ul<s*1.2)continue;
