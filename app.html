@@ -5,7 +5,7 @@
 <script src="maparch.js" defer></script>
 <script src="fx.js"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Izolace střechy</title>
 <meta name="robots" content="noindex">
 
@@ -21,8 +21,9 @@
 <style>
 :root{--bg:#12263f;--bg2:#1b3050;--ink:#f3f6fa;--mut:#9fb0c6;--acc:#e8891c;--grn:#1f9d55}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.4 var(--ui-font);-webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg))}
+html,body{margin:0;height:100%;overflow-x:hidden;overflow-x:clip;background:var(--bg);color:var(--ink);font:500 16px/1.4 var(--ui-font);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:20px;padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(max(24px,env(safe-area-inset-bottom,0px)) + 36px) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg))}
+body{height:auto}
 .hd{text-align:center}
 /* vytlačený styl (modrá na modré), stejný princip jako logo v konstruktéru */
 .hd .bull{opacity:0;width:min(260px,70vw);aspect-ratio:360/198;margin:0 auto 14px;background:#27466e;-webkit-mask:url(logo-bull.png) center/contain no-repeat;mask:url(logo-bull.png) center/contain no-repeat}
@@ -66,15 +67,20 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
 </head>
 <body>
 <button class="lg" id="lg" type="button" hidden style="display:none">UA</button>
+<button id="out" type="button" aria-label="Вийти" style="position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;z-index:20;-webkit-tap-highlight-color:transparent"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#e8891c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div class="hd"><div class="bw" role="img" id="bwr" aria-label="Izolace střechy"><div class="bull"></div></div><h1 id="brn">Izolace střechy</h1><p id="sub"></p></div>
 <nav class="menu">
   <a class="k" href="konstruktor.html?app=1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg></span><div><b id="t1"></b><span class="s" id="d1"></span></div></a>
   <a class="c" href="kancelar.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b id="t2">Kancelář</b><span class="s" id="d2"></span></div></a>
   <a class="o" href="vidhuky.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><b id="t4"></b><span class="s" id="d4"></span></div><span class="bdg" id="bdg" hidden></span></a>
 </nav>
-<div style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font:500 12px/1.4 system-ui,sans-serif;color:#7d8da3;pointer-events:none"><span id="vr" data-v="26-12.430"></span><span id="snd" style="pointer-events:auto;padding:6px 4px;text-decoration:underline;text-underline-offset:2px"></span></div>
+<div style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);text-align:center;font:500 12px/44px system-ui,sans-serif;color:#7d8da3;pointer-events:none"><span id="vr" data-v="26-12.475"></span><span id="snd" role="button" tabindex="0" style="pointer-events:auto;display:inline-block;min-height:44px;line-height:44px;padding:0 8px;vertical-align:middle;text-decoration:underline;text-underline-offset:2px"></span></div>
 <script>
-(function(){var T={ua:{br:'Ваш дах',sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t4:'Запити',d4:'Оголошення, замовлення, SMS і листи',ver:'Версія',dev:'розроблено',snd:'Звук',on:'вкл',off:'викл',ml:'uk',lb:'UA'},cz:{br:'Izolace střechy',sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t4:'Poptávky',d4:'Inzeráty, zakázky, SMS a e-maily',ver:'Verze',dev:'vyvinul',snd:'Zvuk',on:'zap',off:'vyp',ml:'cs',lb:'CZ'},en:{br:'Your Roof',sub:'Work app',t1:'Roof constructor',d1:'Drawings, drains, wedges, quantities',t2:'Office',d2:'Calculator, invoices, prices, helpers',t4:'Enquiries',d4:'Ads, orders, SMS and e-mails',ver:'Version',dev:'developed by',snd:'Sound',on:'on',off:'off',ml:'en',lb:'EN'}},L='ua',K={ua:'ua',cz:'cz',en:'en'};
+(function(){var b=document.getElementById('out'),L='ua';try{var q=localStorage.getItem('lang');L=q==='cz'||q==='cs'?'cz':q==='en'?'en':'ua'}catch(e){}b.setAttribute('aria-label',{ua:'Вийти',cz:'Odhlásit',en:'Sign out'}[L]);
+b.onclick=function(){['izo_gate','izo_act','izo_hid'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('izo_tab');sessionStorage.setItem('izo_noauto','1');localStorage.removeItem('izo_ret')}catch(e){}var go=function(){location.replace('kancelar.html?gate=1')};try{var q=indexedDB.open('izo_s',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var t=q.result.transaction('k','readwrite');t.objectStore('k').clear();t.oncomplete=go;t.onerror=go}catch(e){go()}};q.onerror=go;setTimeout(go,800)}catch(e){go()}}})();
+</script>
+<script>
+(function(){var T={ua:{br:'Ваш дах',sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t4:'Запити',d4:'Оголошення, замовлення, SMS і листи',ver:'Версія',dev:'розроблено',snd:'Звук',on:'увімк.',off:'вимк.',ml:'uk',lb:'UA'},cz:{br:'Izolace střechy',sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t4:'Poptávky',d4:'Inzeráty, zakázky, SMS a e-maily',ver:'Verze',dev:'vyvinul',snd:'Zvuk',on:'zap',off:'vyp',ml:'cs',lb:'CZ'},en:{br:'Your Roof',sub:'Work app',t1:'Roof constructor',d1:'Drawings, drains, wedges, quantities',t2:'Office',d2:'Calculator, invoices, prices, helpers',t4:'Enquiries',d4:'Ads, orders, SMS and e-mails',ver:'Version',dev:'developed by',snd:'Sound',on:'on',off:'off',ml:'en',lb:'EN'}},L='ua',K={ua:'ua',cz:'cz',en:'en'};
 try{var q=localStorage.getItem('lang');L=K[q]||'ua'}catch(e){}
 function g(i){return document.getElementById(i)}
 function r(){var t=T[L];['sub','t1','d1','t2','d2','t4','d4'].forEach(function(k){g(k).textContent=t[k]});g('brn').textContent=t.br;g('bwr').setAttribute('aria-label',t.br);document.title=t.br;g('lg').textContent=t.lb;g('lg').setAttribute('aria-label',L==='ua'?'Мова':L==='cz'?'Jazyk':'Language');document.documentElement.lang=t.ml;g('vr').textContent=t.ver+' '+g('vr').getAttribute('data-v')+' · '+t.dev+' MSakal · ';try{localStorage.setItem('lang',L);localStorage.setItem('izo_lang',L)}catch(e){}if(window.__sndU)window.__sndU()}
@@ -86,29 +92,8 @@ addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.
 function bg(){try{if(localStorage.getItem('ohl_auto')==='0'||!(localStorage.getItem('ohl_f-cid')||'').trim())return;var t=Date.now(),l=parseInt(localStorage.getItem('ohl_bg')||'0',10)||0;if(t-l<3*60000)return;localStorage.setItem('ohl_bg',String(t));var f=document.createElement('iframe');f.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';f.src='vidhuky.html?bg=1';document.body.appendChild(f);setTimeout(function(){f.remove();upd()},20000)}catch(x){}}
 bg();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){upd();bg()}});</script>
 <script>(function(){var b=document.querySelector('.hd .bull');if(!b)return;var i=new Image(),done=0,d=function(){if(done)return;done=1;b.classList.add('on')},go=function(){if(i.decode){i.decode().then(d,d)}else d()};i.onload=go;i.onerror=d;i.src='logo-bull.png';if(i.complete)go();setTimeout(d,1500)})()</script>
-<script>/*fx*/(function(){var AC=null;
-/*swipe sound*/(function(){var P=new WeakMap(),ut=0;
-function ua(){ut=Date.now();window.__ut=ut}['touchstart','touchmove','wheel','pointerdown'].forEach(function(ev){addEventListener(ev,ua,{passive:true,capture:true})});
-document.addEventListener('scroll',function(e){var el=e.target;if(!el||el===document||!el.matches||!el.matches('.sw,.stw,[id$="-sw"]'))return;var w=el.clientWidth+(parseFloat(getComputedStyle(el).columnGap)||0);if(w<1)return;var i=Math.round(el.scrollLeft/w),p=P.get(el);if(p==null)p=0;P.set(el,i);if(p===i||Date.now()-ut>1800)return;try{window.fxSnd('page')}catch(x){}},true)})();
-
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button,a.btn,.btn,.cta,.menu a,.dk,[role=button]'):null;if(t&&!t.disabled)window.fxSnd('tap')},true);
-var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
-if(rm||!Element.prototype.animate)return;
-var SEL='button,a.btn,.btn,.cta,.menu a,.dk,[role=button]',cur=null,EASE='cubic-bezier(.2,.8,.2,1)';
-function tgt(e){var t=e.target&&e.target.closest?e.target.closest(SEL):null;return t&&!t.disabled&&!t.matches('.cir,.pen')?t:null}
-document.addEventListener('pointerdown',function(e){var t=tgt(e);if(!t)return;cur=t;try{t._fx&&t._fx.cancel();t._fx=t.animate([{scale:1},{scale:.96}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})}catch(x){}},true);
-function up(){if(!cur)return;var t=cur,a=t._fx;cur=null;try{t._fx=t.animate([{scale:.96},{scale:1.02,offset:.5},{scale:1}],{duration:400,easing:'cubic-bezier(.3,.7,.4,1)'});if(a)a.cancel()}catch(x){}}
-document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
-window.fxIn=function(list,o){o=o||{};var a=[].slice.call(list||[]).slice(0,o.max||8);a.forEach(function(el,i){try{el.animate([{opacity:0,translate:'0 '+(o.y||4)+'px'},{opacity:1,translate:'0 0'}],{duration:o.d||200,delay:i*(o.s||0),easing:EASE,fill:'backwards'})}catch(x){}})};
-function watch(el,fn){if(!el||!window.MutationObserver)return;new MutationObserver(fn).observe(el,{attributes:true,attributeFilter:['hidden','class']})}
-window.fxPanel=function(el){var h=el.hidden;watch(el,function(){if(h&&!el.hidden)fxIn(el.children,{max:7});h=el.hidden})};
-window.fxToast=function(el){var on=el.classList.contains('on');watch(el,function(){var n=el.classList.contains('on');if(n&&!on){window.fxSnd('pop');try{el.animate([{opacity:0,translate:'0 18px',scale:.94},{opacity:1,translate:'0 0',scale:1}],{duration:400,easing:'cubic-bezier(.3,1.2,.5,1)'})}catch(x){}}on=n})};
-window.fxModal=function(el,box){var h=el.hidden;watch(el,function(){if(h&&!el.hidden){window.fxSnd('pop');try{el.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});var bx=typeof box==='string'?el.querySelector(box):box;if(bx)bx.animate([{opacity:0,translate:'0 26px',scale:.95},{opacity:1,translate:'0 0',scale:1}],{duration:400,easing:'cubic-bezier(.3,1.2,.5,1)'})}catch(x){}}h=el.hidden})};
-window.fxReveal=function(list){if(!window.IntersectionObserver)return;var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;io.unobserve(en.target);try{en.target.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:400,easing:EASE,fill:'backwards'})}catch(x){}})},{rootMargin:'0px 0px -6% 0px'});
-[].forEach.call(list,function(el){var b=el.getBoundingClientRect();if(b.top>innerHeight)io.observe(el)})};
-})();
-window.fxIn&&fxIn(document.querySelectorAll('.menu a'),{s:60,y:16});</script>
-<script>(function(){var e=document.getElementById('snd');if(!e)return;function u(){var on=true;try{on=localStorage.getItem('izo_snd')!=='0'}catch(x){}var t=(window.__L&&window.__L())||{snd:'Звук',on:'вкл',off:'викл'};e.textContent=t.snd+': '+(on?t.on:t.off)}window.__sndU=u;u();e.addEventListener('click',function(ev){ev.stopPropagation();try{localStorage.setItem('izo_snd',localStorage.getItem('izo_snd')==='0'?'1':'0')}catch(x){}u();if(window.fxSnd)window.fxSnd('pop')})})();</script>
+<script>window.fxIn&&fxIn(document.querySelectorAll('.menu a'),{s:60,y:16});</script>
+<script>(function(){var e=document.getElementById('snd');if(!e)return;function u(){var on=true;try{on=localStorage.getItem('izo_snd')!=='0'}catch(x){}var t=(window.__L&&window.__L())||{snd:'Звук',on:'увімк.',off:'вимк.'};e.textContent=t.snd+': '+(on?t.on:t.off)}window.__sndU=u;u();e.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();e.click()}});e.addEventListener('click',function(ev){ev.stopPropagation();try{localStorage.setItem('izo_snd',localStorage.getItem('izo_snd')==='0'?'1':'0')}catch(x){}u();if(window.fxSnd)window.fxSnd('pop')})})();</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>
