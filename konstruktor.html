@@ -2422,23 +2422,26 @@ function cadDup(L){var n=L.length,i,j,k,drop={},I=[];
       var ins2=0;I[i].pts.forEach(function(q){if(cadPip(L[j].geometry,q[1],q[0]))ins2++});
       if(ins2/I[i].pts.length>=.5||cadPip(L[i].geometry,I[j].c[1],I[j].c[0])){drop[i]=1;break}}}
   return L.filter(function(e,i){return !drop[i]})}
-function cadMerge(cad,osm){var O=osm?osm.elements.filter(function(e){return e.type==='way'&&e.tags&&e.tags.building}):[],used={},res=[];
-  O.forEach(function(e){var P=e.geometry,la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;P.forEach(function(q){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});e._b=[la0,la1,lo0,lo1];e._c=cadCen(P)});
-  cad.forEach(function(c){var cc=cadCen(c.geometry),hit=null;
-    for(var i=0;i<O.length;i++){var e=O[i];if(used[i])continue;var b=e._b;
-      if((cc[0]>=b[0]&&cc[0]<=b[1]&&cc[1]>=b[2]&&cc[1]<=b[3]&&cadPip(e.geometry,cc[1],cc[0]))||cadPip(c.geometry,e._c[1],e._c[0])){hit=i;break}}
-    if(hit!==null){used[hit]=1;var e2=O[hit],t={},k;for(k in e2.tags)t[k]=e2.tags[k];if(!t['building:levels']&&!t.height&&c.tags['building:levels'])t['building:levels']=c.tags['building:levels'];if(!t['addr:conscriptionnumber']&&c.tags['addr:conscriptionnumber'])t['addr:conscriptionnumber']=c.tags['addr:conscriptionnumber'];if(t.building==='yes'&&e2.tags.building!=='yes')t.building=e2.tags.building;
-      res.push({type:'way',id:c.id,tags:t,geometry:c.geometry,k:1})}
-    else res.push(c)});
-  O.forEach(function(e,i){if(!used[i])res.push({type:'way',id:e.id,tags:e.tags,geometry:e.geometry})});
-  return {elements:cadDup(res)}}
+/* Кадастр дає контури будівель. OSM тут лише для тегів (адреса, висота, поверхи): легкий запит без геометрії (out tags center). OSM-будівлі, яких кадастр не має, докачуємо з контуром за id (до 400 штук). */
+function cadBox(P){var la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;P.forEach(function(q){la0=Math.min(la0,q[0]);la1=Math.max(la1,q[0]);lo0=Math.min(lo0,q[1]);lo1=Math.max(lo1,q[1])});return [la0,la1,lo0,lo1]}
+function cadAt(boxes,cad,la,lo){for(var i=0;i<cad.length;i++){var b=boxes[i];if(la<b[0]||la>b[1]||lo<b[2]||lo>b[3])continue;if(cadPip(cad[i].geometry,lo,la))return i}return -1}
+function cadTags(cad,O){var boxes=cad.map(function(c){return cadBox(c.geometry)}),tag={},gap=[],out=[];
+  O.forEach(function(e){var i=cadAt(boxes,cad,e.center.lat,e.center.lon);if(i<0)gap.push(e);else if(!tag[i])tag[i]=e});
+  cad.forEach(function(c,i){var e2=tag[i],t={},k;if(e2){for(k in e2.tags)t[k]=e2.tags[k]}
+    if(!t['building:levels']&&!t.height&&c.tags['building:levels'])t['building:levels']=c.tags['building:levels'];
+    if(!t['addr:conscriptionnumber']&&c.tags['addr:conscriptionnumber'])t['addr:conscriptionnumber']=c.tags['addr:conscriptionnumber'];
+    out.push({type:'way',id:c.id,tags:t,geometry:c.geometry,k:1})});
+  return {out:out,gap:gap}}
 function osmLoad(key,q,gen){var lab=key.charAt(0),bb=key.slice(1);
   if(lab!=='b'||!cadIn(bb))return osmLoad0(key,q,gen);
-  var pO=osmLoad0(key,q,gen),pC=cadGet(bb);pC.catch(function(){});pO.catch(function(){});
-  return pC.then(function(cad){if(gen!==MP.gen)throw 'x';
-    /* OSM потрібен лише для адрес і висот: чекаємо його ще до 8 с; якщо немає, віддаємо кадастр без тегів */
-    return Promise.race([pO.then(function(o){return o},function(){return null}),new Promise(function(r){setTimeout(function(){r(null)},8000)})]).then(function(o){if(gen!==MP.gen)throw 'x';MP.cadN=cad.length;return cadMerge(cad,o)})},
-    function(e){if(gen!==MP.gen)throw 'x';MP.cadN=0;return pO})}
+  var pC=cadGet(bb);pC.catch(function(){});
+  return pC.then(function(cad){if(gen!==MP.gen)throw 'x';MP.cadN=cad.length;
+    return getOsm('[out:json][timeout:25][bbox:'+bb+'];way[\'building\'];out tags center qt;').then(function(j){return j},function(){return null}).then(function(tg){
+      if(gen!==MP.gen)throw 'x';
+      var O=tg?tg.elements.filter(function(e){return e.type==='way'&&e.tags&&e.tags.building&&e.center}):[],M=cadTags(cad,O),gl=M.gap.slice(0,400).map(function(e){return e.id});
+      var gp=gl.length?getOsm('[out:json][timeout:25];way(id:'+gl.join(',')+');out geom qt;').then(function(j){return mpCompact(j).elements.filter(function(w){return w.tags&&w.tags.building})},function(){return []}):Promise.resolve([]);
+      return gp.then(function(gw){if(gen!==MP.gen)throw 'x';return {elements:cadDup(M.out.concat(gw))}})})},
+    function(e){if(gen!==MP.gen)throw 'x';MP.cadN=0;return osmLoad0(key,q,gen)})}
 function osmLoad0(key,q,gen){var K='izo_mp_'+key,lab=key.charAt(0),max=lab==='b'?4:3,a=0;
   try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.j&&c.j.elements&&c.j.elements.length&&Date.now()-c.t<10368e5)return Promise.resolve(c.j)}catch(e){}
   function go(){a++;return getOsm(q).then(function(j){var cj=mpCompact(j);if(!cj.elements.length&&lab!=='g')throw 'prázdná odpověď';if(cj.elements.length)mpPut(K,{t:Date.now(),j:cj});return cj}).catch(function(e){
