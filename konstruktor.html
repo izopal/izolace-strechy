@@ -381,6 +381,12 @@ function rStraight(Q){try{
     id=nx.length;nx.push(x);ny.push(y);adj.push([]);(B[bx+','+by]||(B[bx+','+by]=[])).push(id);return id}
   var px=null,py=null;
   Q.forEach(function(q){if(!q[2]||px==null){px=q[0];py=q[1];return}var a=node(px,py),b=node(q[0],q[1]);if(a!==b&&adj[a].indexOf(b)<0){adj[a].push(b);adj[b].push(a)}px=q[0];py=q[1]});
+  /* кінець гребеня в межах клітинки від кута контуру (внутрішній або зовнішній) переноситься в кут */
+  function inR(a,b){return inRoof(a,b)?1:0}
+  function snapCorner(x,y){var ci=Math.round((x-ox)/s),cj=Math.round((y-oy)/s),bd=s*1.01,bx=null,by=null;
+    for(var a=ci-1;a<=ci+1;a++)for(var b=cj-1;b<=cj+1;b++){var c=inR(a-1,b-1)+inR(a,b-1)+inR(a-1,b)+inR(a,b);if(c!==1&&c!==3)continue;var d=Math.hypot(ox+a*s-x,oy+b*s-y);if(d<bd){bd=d;bx=ox+a*s;by=oy+b*s}}
+    return bx===null?null:[bx,by]}
+  for(var e0=0;e0<nx.length;e0++){if(adj[e0].length!==1)continue;var sc=snapCorner(nx[e0],ny[e0]);if(sc){nx[e0]=sc[0];ny[e0]=sc[1]}}
   var minL=s*.6,ch=true,it=0,n,m;
   while(ch&&it++<6){ch=false;for(n=0;n<nx.length;n++){if(adj[n].length!==1)continue;m=adj[n][0];if(adj[m].length>=3&&Math.hypot(nx[n]-nx[m],ny[n]-ny[m])<minL){adj[m].splice(adj[m].indexOf(n),1);adj[n]=[];ch=true}}}
   var eps=s*.2;
