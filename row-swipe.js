@@ -3,8 +3,13 @@
    RowSwipe.acts([[вид, підпис, значення], …]) малює кнопки; види: edit, back, flag, del (іконки однакові всюди).
    RowSwipe.line({no, firm, date, note, sum, extra}) малює вміст: номер · фірма, дата · примітка, сума праворуч.
    RowSwipe.bind(listEl, {selecting, isLocked, isBlocked, tapOpen, onEdit, onDelete, onButton}):
+   RowSwipe.bin({btn, count}): кнопка «Дії», куди летить видалене, і лічильник смітника.
+   RowSwipe.binTile(плитка): значок смітника з числом у панелі «Дії»; RowSwipe.binSync() оновлює числа.
+   RowSwipe.toBin(рядки, done, deck): рядок згортається за 0,3 с і летить у значок; done міняє дані й перемальовує список.
+   RowSwipe.back(стрілка, up): «назад» на один рівень однаково для стрілки вгорі й системної кнопки.
+   up(true) каже, чи є куди піднятися всередині сторінки; up() піднімається на рівень і повертає true.
    isLocked забороняє свайп і дії (гість); tapOpen: дотик до рядка теж відкриває дії; onEdit: ліва кнопка (edit, back). */
-(function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl,.ab1.dl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex .2s ease,opacity .2s ease,background .2s ease}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl,.ab1.dl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex .2s ease,opacity .2s ease,background .2s ease}\n.bsv{fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.bnb{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#e8891c;color:#1a1205;font:800 12px/22px system-ui,-apple-system,sans-serif;letter-spacing:0;text-align:center;text-shadow:none}.bnb[hidden]{display:none}\n.arc .tb.bnt{overflow:visible}\n.bnw{position:relative}.bnw .bnh{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}.bnw .bnh .bnb{top:0;right:50%;margin-right:-28px}.bnw.binon .bnh{display:flex}.bnw.binon>:not(.bnh){visibility:hidden}\n.bng{position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:16px;will-change:transform,opacity}';document.head.appendChild(st)})();
 (function(g){
 var ACTW=160,openRow=null,dr=null;
 var ICON={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',back:'<path d="M4 12a8 8 0 1 0 2.8-6.1M4 4v5h5"/>',flag:'<path d="M5 3h2v18H5zM8 4h11l-3 4.5L19 13H8z"/>',
@@ -26,16 +31,47 @@ function closeAll(list,except){
   if(!except||openRow!==except)openRow=null;
 }
 
-/* Анімація зникнення рядка; done викликається через 900 мс (як і раніше в Запитах). */
-function slideOut(r,done){
-  r.classList.remove('arm');
-  var W=r.offsetWidth+20,ac0=r.querySelector('.acts');
-  setRow(r,-W,true);
-  var itx=r.querySelector('.it');if(itx)itx.style.transition='transform .6s cubic-bezier(.22,.9,.3,1)';
-  if(ac0){ac0.style.transition='transform .6s cubic-bezier(.22,.9,.3,1),opacity .4s ease-out';ac0.style.transform='translateX('+(-W)+'px)';ac0.style.opacity='0'}
-  try{g.fxSnd&&g.fxSnd('swipe')}catch(e){}
-  setTimeout(function(){var h=r.offsetHeight;r.style.height=h+'px';r.style.transition='height .45s cubic-bezier(.22,.9,.3,1),opacity .4s,margin .45s';void r.offsetHeight;r.style.height='0px';r.style.opacity='0';r.style.marginTop='0';r.style.marginBottom='0'},380);
-  setTimeout(function(){if(done)done()},900);
+/* Смітник: одна анімація, один значок і один лічильник для всіх екранів. */
+var BIN=null,binT=0,COL=300,FLY=420,BSV='<svg class="bsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><b class="bnb" hidden></b>';
+function bin(o){BIN=o;o.btn.classList.add('bnw');var h=document.createElement('i');h.className='bnh';h.innerHTML=BSV;o.btn.appendChild(h);binSync()}
+function binTile(b){var s=b.querySelector('svg');b.classList.add('bnt');if(s)s.remove();b.insertAdjacentHTML('afterbegin',BSV);binNum(b.querySelector('.bnb'));return b}
+function binNum(b){var n=BIN?BIN.count():0;b.textContent=n;b.hidden=!n}
+function binSync(){Array.prototype.forEach.call(document.querySelectorAll('.bnb'),binNum)}
+/* копія рядка, що летить: свайп у ній повертається на місце, кнопки дій сховані */
+function ghost(r,q){
+  var h=document.createElement('div'),c=r.cloneNode(true),i0=r.querySelector('.it'),it=c.querySelector('.it'),x=i0?getComputedStyle(i0).transform:'none';
+  h.className='rswl bng';h.setAttribute('aria-hidden','true');h.inert=true;
+  h.style.cssText='left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';
+  ['data-n','data-p','id'].forEach(function(a){c.removeAttribute(a)});Array.prototype.forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
+  c.classList.remove('rv','arm','open');c.style.cssText='margin:0;width:100%;height:100%;transform:none;transition:none';
+  h.appendChild(c);document.body.appendChild(h);
+  if(it){it.style.transition='none';it.style.transform='';if(x!=='none')it.animate([{transform:x},{transform:'none'}],{duration:200,easing:'ease-out'})}
+  return h}
+/* deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються одразу */
+function toBin(rows,done,deck){
+  var all=[].concat(rows||[]).filter(Boolean),L=all.filter(function(r){return !r._bin}),b=BIN&&BIN.btn,rm=false;
+  if(all.length&&!L.length)return;
+  L.forEach(function(r){r._bin=1});
+  try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  var vis=L.map(function(r){return {r:r,q:r.getBoundingClientRect()}}).filter(function(v){var q=v.q;return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight&&q.right>0&&q.left<innerWidth}).slice(0,8);
+  if(!b||rm||!vis.length||!b.animate){if(done)done();binSync();return}
+  clearTimeout(binT);binSync();document.body.classList.add('fly');b.classList.add('binon');
+  try{g.fxSnd&&g.fxSnd('del')}catch(e){}
+  var hub=b.querySelector('.bnh'),t=hub.querySelector('svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40;
+  var G=vis.map(function(v,n){var q=v.q,h=ghost(v.r,q),dx=tx-q.left-q.width/2,dy=ty-q.top-q.height/2,sx=Math.min(1,130/q.width),sy=Math.min(1,44/q.height);
+    h.animate([{transform:'none',opacity:1,easing:'cubic-bezier(.3,0,.3,1)'},
+      {offset:COL/(COL+FLY),transform:'scale('+sx+','+sy+')',opacity:1,easing:'cubic-bezier(.5,0,.8,.6)'},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+sx*.2+','+sy*.45+')',opacity:.25}],{duration:COL+FLY,delay:n*50,fill:'both'});
+    return h});
+  L.forEach(function(r){r.style.opacity='0';if(deck)return;
+    r.style.height=r.offsetHeight+'px';r.style.minHeight='0';r.style.overflow='hidden';void r.offsetHeight;
+    r.style.transition=['height','margin','padding','border-width'].map(function(p){return p+' '+COL+'ms ease'}).join();
+    r.style.height=r.style.margin=r.style.padding=r.style.borderWidth='0'});
+  setTimeout(function(){if(done)done()},deck?40:COL);
+  setTimeout(function(){G.forEach(function(h){h.remove()});binSync();
+    hub.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+    try{g.fxSnd&&g.fxSnd('pop')}catch(e){}
+    clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon');document.body.classList.remove('fly')},1100)},COL+FLY+(vis.length-1)*50);
 }
 
 function bind(list,opts){
@@ -117,5 +153,14 @@ function bind(list,opts){
   return {closeAll:function(){closeAll(list,null)}};
 }
 
-g.RowSwipe={acts:acts,line:line,icon:icon,open:openIt,bind:bind,slideOut:slideOut,setRow:setRow,clrRow:clrRow};
+/* Поки всередині сторінки є відкритий рівень, в історії лежить один запис-сторож; коли рівнів нема, «назад» веде як звичайно. */
+function back(sel,up){
+  var on=!!(history.state&&history.state.izoLvl),t=0;
+  function arm(){clearTimeout(t);t=setTimeout(function(){if(!on&&up(true))try{history.pushState({izoLvl:1},'');on=true}catch(e){}},350)}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(sel);if(a&&up()){e.preventDefault();e.stopPropagation()}arm()},true);
+  document.addEventListener('pointerup',arm,true);
+  addEventListener('popstate',function(){var was=on;on=!!(history.state&&history.state.izoLvl);if(!was||on)return;if(up())arm();else history.back()});
+}
+
+g.RowSwipe={back:back,acts:acts,line:line,icon:icon,open:openIt,bind:bind,bin:bin,binTile:binTile,binSync:binSync,toBin:toBin,setRow:setRow,clrRow:clrRow};
 })(window);
