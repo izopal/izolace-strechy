@@ -4,8 +4,8 @@
 :root{
   --ui-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* кольори (темна основа) */
-  --ui-bg:#12263f; --ui-surface:#1b3050; --ui-surface2:#223a5c;
-  --ui-ink:#f3f6fa;      /* 14,6:1 на --ui-bg */
+  --ui-bg:#14233a; --ui-surface:#1b3050; --ui-surface2:#223a5c;
+  --ui-ink:#eef3fa;      /* 14,6:1 на --ui-bg */
   --ui-mut:#9fb0c6;      /* 6,9:1 на --ui-bg, 6,0:1 на --ui-surface */
   --ui-link:#8fb0dc;     /* 7,4:1 */
   --ui-line:rgba(255,255,255,.16);
@@ -18,6 +18,7 @@
   --ui-s1:4px; --ui-s2:8px; --ui-s3:12px; --ui-s4:16px; --ui-s5:24px; --ui-s6:32px;
   /* типографіка: 4 розміри */
   --ui-fs-cap:13px; --ui-fs-body:16px; --ui-fs-h2:20px; --ui-fs-h1:26px;
+  --ui-glass:rgba(34,58,92,.72);   /* плаваючі нижні панелі */
   --ui-tap:44px;
   --ui-focus:0 0 0 3px rgba(232,137,28,.55);
   color-scheme:dark;
@@ -61,3 +62,52 @@ html body .wh.pk .wh-top{min-height:48px;margin-bottom:6px;padding-right:56px}
 html body .wh.pk .wh-top .wh-x{top:12px;right:12px;width:40px;height:40px;min-width:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#eef3fa}
 html body .wh.pk .wh-top .wh-x svg{width:18px;height:18px}
 html body .wh.pk .wh-top .wh-x:active{background:rgba(255,255,255,.22)}
+
+/* ===== Спільний вигляд з макетів «Kancelář: макети екранів» ===== */
+/* логотип у шапці */
+.ui-logo{display:block;flex:none;height:40px;aspect-ratio:360/198;background:url(logo-bull.png) center/contain no-repeat}
+/* шапка екрана: панель із заокругленим низом */
+.ui-head{background:var(--ui-surface);border:0;border-radius:0 0 22px 22px;box-shadow:none}
+
+/* нижні панелі: навігація й «Дії» плавають, напівпрозорі, з розмиттям. --z-dock задає сторінка */
+.dockrow,.arc{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  max-width:520px;margin:0 auto;border-radius:24px;background:var(--ui-glass);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 6px 20px rgba(0,6,20,.4)}
+.dockrow{z-index:var(--z-dock,40);height:76px;display:flex;justify-content:space-around;align-items:center;transition:opacity .2s}
+body:has(.arc.open) .dockrow{opacity:0}
+.dockrow>button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:96px;height:64px;min-height:44px;padding:4px 10px;
+  border:0;border-radius:18px;background:none;box-shadow:none;color:var(--ui-ink);font:600 13px/1.1 var(--ui-font);letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dockrow>button:first-child,.dockrow>button.binon{color:var(--ui-accent)}
+.dockrow>button:active{background:rgba(255,255,255,.08)}
+.dockrow>button svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:none}
+.dockrow>.dk svg:not(.bsv),.dockrow>button svg.emb{fill:currentColor;stroke:none}
+.arcbd{position:fixed;inset:0;z-index:calc(var(--z-dock,40) + 1)}.arcbd[hidden]{display:none}
+.arc{z-index:calc(var(--z-dock,40) + 2);height:146px;overflow:hidden;touch-action:none;visibility:hidden;transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px)));
+  transition:transform .4s cubic-bezier(.5,0,.3,1),visibility 0s .4s}
+.arc.open{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.arc .mark{position:absolute;top:10px;left:50%;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ui-accent)}
+.arc .tb{position:absolute;left:50%;top:32px;width:66px;height:64px;min-height:0;margin-left:-33px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;
+  border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);color:var(--ui-ink);box-shadow:none;font:600 11px/1.1 var(--ui-font);letter-spacing:0;text-align:center;cursor:pointer;will-change:transform,opacity}
+.arc .tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.arc .tb span{max-width:62px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.arc .tb span.lw{font-size:9.5px;letter-spacing:-.2px}
+.arc .tb.pri{border-color:rgba(232,137,28,.55)}
+.arc .tb.cen,.arc .tb.bnt{color:var(--ui-accent)}.arc .tb.cen{border-color:var(--ui-accent)}
+@media (prefers-reduced-motion:reduce){.arc,.arc.open,.dockrow{transition:none}}
+
+/* рядок списку: дві лінії, кругла позначка вибору */
+.ln .am b,.ai .am b{font-size:16px;font-weight:600}.ln .am span,.ai .am span{font-size:14px;margin-top:2px}.ln .ar b,.ai .ar b{font-size:16px;font-weight:600}
+.ln .ava{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--ui-surface2);color:var(--ui-accent);font:700 18px/1 var(--ui-font)}
+.ln .chv{flex:none;color:var(--ui-mut);font:400 22px/1 var(--ui-font)}
+html body .ai .ck input{-webkit-appearance:none!important;appearance:none!important;width:24px!important;height:24px!important;border:2px solid #5b7fae!important;border-radius:50%!important;cursor:pointer}
+html body .ai .ck input:checked{border-color:var(--ui-accent)!important;background:var(--ui-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314233a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/18px no-repeat!important}
+
+/* мішені дотику не менші за 44 px */
+html body :is(.btn,.tbt,.pill,button.g2,.top .brand,.top .bar .selb,.hb,.cbb,.pen){min-height:44px!important}
+html body :is(.btn.s,.tbt.tbx,.cbb,.pen){min-width:44px!important}
+html body .top .bar .selb{border-radius:22px!important}
+html body .hb{display:inline-flex;align-items:center;margin:-12px 0}
+html body .top .bkb{width:44px;margin:0 -6px 0 -8px}
+html body :is(.ln,.ai) .am{min-height:44px;display:flex;flex-direction:column;justify-content:center}
+html body .ai .ck{width:44px;height:44px;margin:0 -10px 0 0;padding:0;display:flex;align-items:center;justify-content:flex-start}
+html body .aut{min-height:44px;display:flex;align-items:center}
