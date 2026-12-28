@@ -4,13 +4,13 @@
 </style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
-<script src="i18n-vidhuky.js?v=491"></script><script src="row-swipe.js?v=491"></script>
+<script src="i18n-vidhuky.js?v=492"></script><script src="row-swipe.js?v=492"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Poptávky</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="ui.css?v=491">
+<link rel="stylesheet" href="ui.css?v=492">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -192,6 +192,8 @@ input:not([readonly]):focus,textarea:not([readonly]):focus{outline:none}
 .cir.on::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .selm .row .acts{display:none}
 body.selm #dock{display:none!important}
+/* кілька карток летять у смітник: панель видно й у режимі вибору */
+body.fly #dock{display:flex!important;z-index:70}
 .sbar2{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(20,35,58,0),#14233a 35%)}
 .sbar2[hidden]{display:none}
 .sb{flex:1;padding:13px 10px;border-radius:12px;border:1.5px solid #3d6498;background:#1b3050;color:#c9d7ea;font:600 16px/1 system-ui,-apple-system,sans-serif}

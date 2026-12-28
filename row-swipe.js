@@ -5,8 +5,8 @@
    RowSwipe.bind(listEl, {selecting, isLocked, isBlocked, onEdit, onDelete, onButton}):
    RowSwipe.bin({btn, count}): кнопка «Дії» зі значком і лічильником смітника.
    RowSwipe.binTile(плитка): значок смітника з числом у панелі «Дії»; RowSwipe.binSync() оновлює числа.
-   RowSwipe.toBin(рядки, done, deck): рядок гасне, потім стискається; done міняє дані й перемальовує список.
-   RowSwipe.leave(рядки, done): те саме без значка смітника (видалення назовсім, відновлення).
+   RowSwipe.toBin(рядки, done, deck): рядок зминається в маленький блок і летить у смітник, його місце закривається; done міняє дані й перемальовує список.
+   RowSwipe.leave(рядки, done): рядок гасне й стискається на місці (видалення назовсім, відновлення).
    RowSwipe.binRow(ключ, {…як у line}), binBar(), binList({list, count, idle, all, bar, wipe, locked, active, onBack, onDel}):
    вміст смітника на всіх екранах: вибір дотиком, «Вибрати всі», групова панель, «Очистити смітник».
    RowSwipe.mark(ключ, 'back'|'new', пауза) перед перемальовуванням і RowSwipe.enter(рядки, ключРядка, deck) після нього:
@@ -40,7 +40,7 @@ function closeAll(list,except){
 
 /* Рух рядків: одна крива й ті самі часи для всіх екранів. Рядок гасне (OUT), потім стискається (COL);
    повернутий і новий з'являються за IN, підсвітка повернутого HI. */
-var OUT=380,COL=320,IN=380,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
+var OUT=380,COL=320,FLY=620,IN=380,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
   FLAT={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px'};
 function calm(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function full(r){var c=getComputedStyle(r),o={};Object.keys(FLAT).forEach(function(p){o[p]=c[p]});o.minHeight='0px';return o}
@@ -91,7 +91,36 @@ function bin(o){BIN=o;o.btn.classList.add('bnw');var h=document.createElement('i
 function binTile(b){var s=b.querySelector('svg');b.classList.add('bnt');if(s)s.remove();b.insertAdjacentHTML('afterbegin',BSV);binNum(b.querySelector('.bnb'));return b}
 function binNum(b){var n=BIN?BIN.count():0;b.textContent=n;b.hidden=!n}
 function binSync(){Array.prototype.forEach.call(document.querySelectorAll('.bnb'),binNum)}
-/* Рядок гасне й стискається. deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються, щойно рядок згас. */
+/* Копія рядка, що летить: свайп у ній повертається на місце, кнопки дій сховані. */
+function ghost(r,q){
+  var h=document.createElement('div'),c=r.cloneNode(true),i0=r.querySelector('.it'),it=c.querySelector('.it'),x=i0?getComputedStyle(i0).transform:'none',bg=i0?getComputedStyle(i0).backgroundColor:'';
+  h.className='rswl bng';h.setAttribute('aria-hidden','true');h.inert=true;
+  h.style.cssText='position:fixed;z-index:70;overflow:hidden;pointer-events:none;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(159,176,198,.45),0 10px 26px rgba(0,6,20,.45);left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';
+  h.style.background=/^rgba\(.*, 0\)$|^transparent$|^$/.test(bg)?'var(--ui-surface2)':bg;
+  ['data-n','data-p','id'].forEach(function(a){c.removeAttribute(a)});[].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
+  c.classList.remove('rv','arm','open');c.style.cssText='margin:0;width:100%;height:100%;transform:none;transition:none';
+  h.appendChild(c);document.body.appendChild(h);
+  if(it){it.style.transition='none';it.style.transform='';if(x!=='none')it.animate([{transform:x},{transform:'none'}],{duration:OUT,easing:EASE})}
+  return h}
+/* Політ: рядок зминається до маленького блока (OUT), блок плавно летить у значок смітника (FLY), значок відгукується. */
+function fly(L,b){
+  clearTimeout(binT);binSync();b.classList.add('binon');document.body.classList.add('fly');
+  var hub=b.querySelector('.bnh'),t=hub.querySelector('svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40,K=OUT/(OUT+FLY),
+    V=L.map(function(r){return [r,r.getBoundingClientRect()]}).filter(function(v){var q=v[1];return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight}).slice(0,8),
+    an,ended=0,G=V.map(function(v,n){
+      var q=v[1],h=ghost(v[0],q),dx=tx-q.left-q.width/2,dy=ty-q.top-q.height/2,sx=Math.min(1,120/q.width),sy=Math.min(1,46/q.height),T=function(k,a,m,w){return 'translate('+dx*k+'px,'+dy*k+'px) rotate('+w+'deg) scale('+sx*a+','+sy*m+')'};
+      an=h.animate([{transform:'translate(0px,0px) rotate(0deg) scale(1,1)',opacity:1,borderRadius:'16px',easing:'cubic-bezier(.4,0,.3,1)'},
+        {offset:K,transform:T(0,1,1,-3),opacity:1,borderRadius:'42px',easing:'cubic-bezier(.5,0,.5,1)'},
+        {offset:K+(1-K)*.75,opacity:1},
+        {transform:T(1,.2,.4,8),opacity:.2,borderRadius:'60px'}],{duration:OUT+FLY,delay:n*60,fill:'both'});
+      return h});
+  L.forEach(function(r){r.style.opacity='0'});
+  /* прибираємо копії, коли політ справді скінчився: на повільному телефоні він починається пізніше; таймер лише на крайній випадок */
+  function end(){if(ended)return;ended=1;G.forEach(function(h){h.remove()});binSync();
+    hub.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+    clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon');document.body.classList.remove('fly')},1100)}
+  if(an)an.onfinish=end;setTimeout(end,OUT+FLY+G.length*60+900)}
+/* deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються, щойно рядок зім'явся. */
 function toBin(rows,done,deck){away(rows,done,deck,BIN&&BIN.btn)}
 function leave(rows,done){away(rows,done)}
 function away(rows,done,deck,b){
@@ -99,11 +128,9 @@ function away(rows,done,deck,b){
   if(all.length&&!L.length)return;
   var vis=L.some(function(r){var q=r.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight});
   if(calm()||!vis||!L[0].animate){if(done)done();binSync();return}
-  L.forEach(function(r){lock(r,1);r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0}],{duration:OUT,easing:EASE,fill:'forwards'})});
+  L.forEach(function(r){lock(r,1);if(!b)r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0}],{duration:OUT,easing:EASE,fill:'forwards'})});
   try{g.fxSnd&&g.fxSnd('del')}catch(e){}
-  if(b){
-    clearTimeout(binT);binSync();b.classList.add('binon');
-    setTimeout(function(){binSync();clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon')},1100)},OUT+COL)}
+  if(b)fly(L,b);
   if(deck)setTimeout(function(){if(done)done()},OUT);else fold(L,done);
 }
 
