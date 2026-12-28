@@ -70,53 +70,14 @@ html body .wh.pk .wh-top .wh-x:active{background:rgba(255,255,255,.22)}
 .ui-head{background:var(--ui-surface);border:0;border-radius:0 0 22px 22px;box-shadow:none}
 
 /* нижні панелі: навігація й «Дії» плавають, напівпрозорі, з розмиттям. --z-dock задає сторінка */
-.dockrow,.arc{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  max-width:520px;margin:0 auto;border-radius:24px;background:var(--ui-glass);
-  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 6px 20px rgba(0,6,20,.4)}
-.dockrow{z-index:var(--z-dock,40);height:76px;padding:0 6px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;transition:opacity .2s}
-.dockrow[hidden],.ctxr[hidden]{display:none}
-body:has(.arc.open) :is(.dockrow,.ctxr){opacity:0}
-/* п'ять розділів: кругла іконка і підпис, активний бурштиновий */
-.nv{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;height:68px;padding:0 1px;
-  border:0;background:none;color:var(--ui-ink);font:600 12px/1.15 var(--ui-font);letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.nv i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);transition:background .2s}
-.nv svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nv:active i{background:rgba(255,255,255,.18)}
-.nv[aria-current]{color:var(--ui-accent)}.nv[aria-current] i{background:var(--ui-accent);color:var(--ui-on-accent)}
-@media (max-width:350px){.nv{font-size:11px}}
-/* кнопки самої сторінки над капсулою: інструмент, підрозділи, «Дії» */
-.ctxr{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:var(--z-dock,40);
-  max-width:520px;height:44px;margin:0 auto;display:flex;justify-content:flex-end;gap:8px;pointer-events:none;transition:opacity .2s}
-.ctxr>*{pointer-events:auto;border-radius:22px;background:var(--ui-glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 4px 14px rgba(0,6,20,.35)}
-.ctxr>button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;min-height:44px;padding:0 16px;border:0;
-  color:var(--ui-ink);font:600 14px/1 var(--ui-font);letter-spacing:0;text-transform:none;text-shadow:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ctxr>button.binon{color:var(--ui-accent)}
-.ctxr>button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:none}
-.ctxr>.dk svg:not(.bsv),.ctxr>button svg.emb{fill:currentColor;stroke:none}
-/* у Конструкторі кнопки мають ще й вигляд плитки .tb */
-html body #app .ctxr>.tb{flex-direction:row;width:auto;height:44px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(12,46,30,.78);font-size:14px;overflow:visible}html body #app .ctxr>.tb span{max-width:none;font:inherit;overflow:visible;display:block}
-.ctxr .seg{flex:1 1 auto;min-width:0;display:flex;padding:0 4px}
-.ctxr .seg button{flex:1 1 auto;min-width:44px;height:44px;padding:0 4px;border:0;background:none;color:var(--ui-ink);font:600 13px/1 var(--ui-font);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ctxr .seg button[aria-current]{color:var(--ui-accent)}
-@media (max-width:400px){.ctxr .seg~button{padding:0 9px;gap:4px;font-size:12px}.ctxr .seg button{font-size:12px;padding:0 2px}.ctxr .seg~button svg{width:18px;height:18px}}
-@media (max-width:350px){.ctxr{gap:5px}.ctxr .seg~button{flex-direction:column;padding:0 6px;gap:1px;font-size:10.5px}}
 /* «Скасувати» після переміщення у смітник */
-.undo{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(148px + env(safe-area-inset-bottom,0px));z-index:58;max-width:420px;min-height:52px;box-sizing:border-box;margin:0 auto;padding:4px 6px 4px 18px;
+.undo{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:58;max-width:420px;min-height:52px;box-sizing:border-box;margin:0 auto;padding:4px 6px 4px 18px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--ui-line);border-radius:16px;background:#0c1626;color:var(--ui-ink);font:500 15px/1.3 var(--ui-font);box-shadow:0 8px 24px rgba(0,6,20,.5)}
 .undo button{flex:none;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ui-accent);font:700 15px/1 var(--ui-font);cursor:pointer}
-.arcbd{position:fixed;inset:0;z-index:calc(var(--z-dock,40) + 1)}.arcbd[hidden]{display:none}
-.arc{z-index:calc(var(--z-dock,40) + 2);height:146px;overflow:hidden;touch-action:none;visibility:hidden;transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px)));
-  transition:transform .4s cubic-bezier(.5,0,.3,1),visibility 0s .4s}
-.arc.open{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.arc .mark{position:absolute;top:10px;left:50%;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ui-accent)}
-.arc .tb{position:absolute;left:50%;top:32px;width:66px;height:64px;min-height:0;margin-left:-33px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;
-  border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);color:var(--ui-ink);box-shadow:none;font:600 11px/1.1 var(--ui-font);letter-spacing:0;text-align:center;cursor:pointer;will-change:transform,opacity}
-.arc .tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.arc .tb span{max-width:62px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.arc .tb span.lw{font-size:9.5px;letter-spacing:-.2px}
-.arc .tb.pri{border-color:rgba(232,137,28,.55)}
-.arc .tb.cen,.arc .tb.bnt{color:var(--ui-accent)}.arc .tb.cen{border-color:var(--ui-accent)}
-@media (prefers-reduced-motion:reduce){.arc,.arc.open,.dockrow,.ctxr{transition:none}}
+/* смітник у нижній панелі; решта вигляду панелі й барабана лежить на кожній сторінці */
+.arc .tb.bnt,.dockrow>button.binon{color:var(--ui-accent)}
+.dockrow[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){html .arc,html .arc.open{transition:none}}
 
 /* рядок списку: дві лінії, кругла позначка вибору */
 .ln .am b,.ai .am b{font-size:16px;font-weight:600}.ln .am span,.ai .am span{font-size:14px;margin-top:2px}.ln .ar b,.ai .ar b{font-size:16px;font-weight:600}

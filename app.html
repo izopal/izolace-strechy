@@ -4,14 +4,13 @@
 <script src="perf.js"></script>
 <script src="maparch.js" defer></script>
 <script src="fx.js"></script>
-<script src="dock.js?v=490"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Izolace střechy</title>
 <meta name="robots" content="noindex">
 
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="ui.css?v=490">
+<link rel="stylesheet" href="ui.css?v=491">
 <link rel="preload" href="logo-bull.png" as="image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,13 +55,6 @@ body{height:auto}
 .menu .ic svg{stroke:var(--ui-link);filter:none}
 .menu .bdg{box-shadow:none;text-shadow:none}
 .ft a{color:var(--ui-mut);letter-spacing:.02em;min-height:var(--ui-tap);display:inline-flex;align-items:center;padding:0 8px}
-.more{width:min(420px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.more button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:68px;padding:6px 1px;border:1px solid var(--ui-line);border-radius:var(--ui-r-l);background:var(--ui-surface);color:var(--ui-ink);font:600 12px/1.15 var(--ui-font);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.more button:active{background:var(--ui-surface2)}
-.more svg{width:24px;height:24px;fill:none;stroke:var(--ui-link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.vr{text-align:center;font:500 12px/44px var(--ui-font);color:#8b9bb1}
-body{gap:12px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
-@media (max-width:350px){body{padding-left:12px;padding-right:12px}.more{gap:6px}.more button{font-size:11.5px;min-height:56px;gap:4px}.menu{gap:8px}.menu a{padding:8px 14px;gap:12px}.menu b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -74,22 +66,16 @@ body{gap:12px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
   <a class="c" href="kancelar.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><b id="t2">Kancelář</b><span class="s" id="d2"></span></div></a>
   <a class="o" href="vidhuky.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><b id="t4"></b><span class="s" id="d4"></span></div><span class="bdg" id="bdg" hidden></span></a>
 </nav>
-<div class="more" id="more"></div>
-<div class="vr"><span id="vr" data-v="26-12.490"></span><span id="snd" role="button" tabindex="0" style="display:inline-block;min-height:44px;line-height:44px;padding:0 8px;vertical-align:middle;text-decoration:underline;text-underline-offset:2px"></span></div>
+<div style="position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);text-align:center;font:500 12px/44px system-ui,sans-serif;color:#7d8da3;pointer-events:none"><span id="vr" data-v="26-12.491"></span><span id="snd" role="button" tabindex="0" style="pointer-events:auto;display:inline-block;min-height:44px;line-height:44px;padding:0 8px;vertical-align:middle;text-decoration:underline;text-underline-offset:2px"></span></div>
 <script>
 (function(){var b=document.getElementById('out'),L='ua';try{var q=localStorage.getItem('lang');L=q==='cz'||q==='cs'?'cz':q==='en'?'en':'ua'}catch(e){}b.setAttribute('aria-label',{ua:'Вийти',cz:'Odhlásit',en:'Sign out'}[L]);
 b.onclick=function(){['izo_gate','izo_act','izo_hid'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('izo_tab');sessionStorage.setItem('izo_noauto','1');localStorage.removeItem('izo_ret')}catch(e){}var go=function(){location.replace('kancelar.html?gate=1')};try{var q=indexedDB.open('izo_s',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onsuccess=function(){try{var t=q.result.transaction('k','readwrite');t.objectStore('k').clear();t.oncomplete=go;t.onerror=go}catch(e){go()}};q.onerror=go;setTimeout(go,800)}catch(e){go()}}})();
 </script>
 <script>
-(function(){var T={ua:{br:'Ваш дах',sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t4:'Запити',d4:'Оголошення, замовлення, SMS і листи',m:['Калькулятор','Фактура','Ціни','Помічники','Огляд','Фільтри','Аналітика','Дані'],ver:'Версія',dev:'розроблено',snd:'Звук',on:'увімк.',off:'вимк.',ml:'uk',lb:'UA'},cz:{br:'Izolace střechy',sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t4:'Poptávky',d4:'Inzeráty, zakázky, SMS a e-maily',m:['Kalkulátor','Faktura','Ceny','Pomocníci','Přehled','Filtry','Analytika','Data'],ver:'Verze',dev:'vyvinul',snd:'Zvuk',on:'zap',off:'vyp',ml:'cs',lb:'CZ'},en:{br:'Your Roof',sub:'Work app',t1:'Roof constructor',d1:'Drawings, drains, wedges, quantities',t2:'Office',d2:'Calculator, invoices, prices, helpers',t4:'Enquiries',d4:'Ads, orders, SMS and e-mails',m:['Calculator','Invoice','Prices','Helpers','Overview','Filters','Analytics','Data'],ver:'Version',dev:'developed by',snd:'Sound',on:'on',off:'off',ml:'en',lb:'EN'}},L='ua',K={ua:'ua',cz:'cz',en:'en'};
+(function(){var T={ua:{br:'Ваш дах',sub:'Робочий додаток',t1:'Конструктор даху',d1:'Креслення, воронки, клини, кількості',t2:'Офіс',d2:'Калькулятор, фактури, ціни, помічники',t4:'Запити',d4:'Оголошення, замовлення, SMS і листи',ver:'Версія',dev:'розроблено',snd:'Звук',on:'увімк.',off:'вимк.',ml:'uk',lb:'UA'},cz:{br:'Izolace střechy',sub:'Pracovní aplikace',t1:'Konstruktér střechy',d1:'Výkres, vpusti, klíny, množství',t2:'Kancelář',d2:'Kalkulace, faktury, ceník, pomocníci',t4:'Poptávky',d4:'Inzeráty, zakázky, SMS a e-maily',ver:'Verze',dev:'vyvinul',snd:'Zvuk',on:'zap',off:'vyp',ml:'cs',lb:'CZ'},en:{br:'Your Roof',sub:'Work app',t1:'Roof constructor',d1:'Drawings, drains, wedges, quantities',t2:'Office',d2:'Calculator, invoices, prices, helpers',t4:'Enquiries',d4:'Ads, orders, SMS and e-mails',ver:'Version',dev:'developed by',snd:'Sound',on:'on',off:'off',ml:'en',lb:'EN'}},L='ua',K={ua:'ua',cz:'cz',en:'en'};
 try{var q=localStorage.getItem('lang');L=K[q]||'ua'}catch(e){}
 function g(i){return document.getElementById(i)}
-/* решта розділів Офісу: вкладка й, для Архіву, його сторінка (0 огляд, 1 фільтри) */
-var M=[['kalk','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>'],['fakt','<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>'],['cen','<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'],['pom','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.5a3 3 0 010 5.5M18 14.5c2 .7 3 2.6 3 5.5"/>'],['arch','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.500 6.200"/>','0'],['arch','<path d="M4 5h16l-6 8v6l-4-2v-4z"/>','1'],['ana','<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8"/>'],['dat','<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/>']];
-g('more').innerHTML=M.map(function(x,i){return '<button type="button" data-i="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[1]+'</svg><span></span></button>'}).join('');
-g('more').onclick=function(e){var b=e.target.closest('button'),x=b&&M[+b.getAttribute('data-i')];if(x)Dock.tab(x[0],x[2])};
-Dock.nav({at:document.body});
-function r(){var t=T[L];['sub','t1','d1','t2','d2','t4','d4'].forEach(function(k){g(k).textContent=t[k]});g('brn').textContent=t.br;[].forEach.call(g('more').children,function(b,i){b.lastChild.textContent=t.m[i]});g('bwr').setAttribute('aria-label',t.br);document.title=t.br;g('lg').textContent=t.lb;g('lg').setAttribute('aria-label',L==='ua'?'Мова':L==='cz'?'Jazyk':'Language');document.documentElement.lang=t.ml;g('vr').textContent=t.ver+' '+g('vr').getAttribute('data-v')+' · '+t.dev+' MSakal · ';try{localStorage.setItem('lang',L);localStorage.setItem('izo_lang',L)}catch(e){}if(window.__sndU)window.__sndU()}
+function r(){var t=T[L];['sub','t1','d1','t2','d2','t4','d4'].forEach(function(k){g(k).textContent=t[k]});g('brn').textContent=t.br;g('bwr').setAttribute('aria-label',t.br);document.title=t.br;g('lg').textContent=t.lb;g('lg').setAttribute('aria-label',L==='ua'?'Мова':L==='cz'?'Jazyk':'Language');document.documentElement.lang=t.ml;g('vr').textContent=t.ver+' '+g('vr').getAttribute('data-v')+' · '+t.dev+' MSakal · ';try{localStorage.setItem('lang',L);localStorage.setItem('izo_lang',L)}catch(e){}if(window.__sndU)window.__sndU()}
 g('lg').onclick=function(){L=L==='ua'?'cz':L==='cz'?'en':'ua';r()};window.__L=function(){return T[L]};r()})();
 </script>
 <script>function upd(){try{var a=JSON.parse(localStorage.getItem('ohl_items')||'[]'),n=0;a.forEach(function(x){if(x&&x.n)n++});n+=parseInt(localStorage.getItem('ohl_pend')||'0',10)||0;var e=document.getElementById('bdg'),t=new Date(),r=new Date(t.getFullYear(),t.getMonth(),t.getDate(),8,0,0);if(t<r)r.setDate(r.getDate()-1);var l=parseInt(localStorage.getItem('ohl_last')||'0',10)||0,old=l<r.getTime();if(e){if(n>0){e.textContent=n>99?'99+':String(n);e.hidden=false}else{e.hidden=true;e.textContent=''}}}catch(x){}}upd();

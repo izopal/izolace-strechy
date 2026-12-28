@@ -33,3 +33,8 @@ function tick(t){raf=0;if(t-lastAct>600){hist=[];return}
   }
  raf=requestAnimationFrame(tick)}
 })();
+/* Без «гумового» розтягування сторінки зверху і знизу: інакше воно тягне за собою шапку. Лише сторінки зі спільною шапкою. */
+(function(){var x0=0,y0=0;document.addEventListener('touchstart',function(e){if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchmove',function(e){if(e.touches.length!==1||!e.cancelable||!document.querySelector('.ui-head'))return;var dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(Math.abs(dx)>Math.abs(dy))return;var el=e.target;
+  while(el&&el!==document.documentElement&&el!==document.body){if(el.nodeType===1&&el.scrollHeight>el.clientHeight+1){var oy=getComputedStyle(el).overflowY;if(oy==='auto'||oy==='scroll'){if(dy>0&&el.scrollTop>0)return;if(dy<0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)return;e.preventDefault();return}}el=el.parentElement}
+  var de=document.scrollingElement||document.documentElement;if((dy>0&&de.scrollTop<=0)||(dy<0&&de.scrollTop+window.innerHeight>=de.scrollHeight-1))e.preventDefault()},{passive:false})})();
