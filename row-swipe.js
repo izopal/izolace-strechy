@@ -5,7 +5,7 @@
    RowSwipe.bind(listEl, {selecting, isLocked, isBlocked, onEdit, onDelete, onButton}):
    RowSwipe.bin({btn, count}): кнопка «Дії» зі значком і лічильником смітника.
    RowSwipe.binTile(плитка): значок смітника з числом у панелі «Дії»; RowSwipe.binSync() оновлює числа.
-   RowSwipe.toBin(рядки, done, deck): рядок зминається в маленький блок і летить у смітник, його місце закривається; done міняє дані й перемальовує список.
+   RowSwipe.toBin(рядки, done, deck): рядок жмакається в паперовий клубок і летить у смітник, його місце закривається; done міняє дані й перемальовує список.
    RowSwipe.leave(рядки, done): рядок гасне й стискається на місці (видалення назовсім, відновлення).
    RowSwipe.binRow(ключ, {…як у line}), binBar(), binList({list, count, idle, all, bar, wipe, locked, active, onBack, onDel}):
    вміст смітника на всіх екранах: вибір дотиком, «Вибрати всі», групова панель, «Очистити смітник».
@@ -40,7 +40,7 @@ function closeAll(list,except){
 
 /* Рух рядків: одна крива й ті самі часи для всіх екранів. Рядок гасне (OUT), потім стискається (COL);
    повернутий і новий з'являються за IN, підсвітка повернутого HI. */
-var OUT=380,COL=320,FLY=620,IN=380,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
+var OUT=380,COL=320,CR=480,FLY=720,IN=380,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
   FLAT={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px'};
 function calm(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function full(r){var c=getComputedStyle(r),o={};Object.keys(FLAT).forEach(function(p){o[p]=c[p]});o.minHeight='0px';return o}
@@ -95,31 +95,62 @@ function binSync(){Array.prototype.forEach.call(document.querySelectorAll('.bnb'
 function ghost(r,q){
   var h=document.createElement('div'),c=r.cloneNode(true),i0=r.querySelector('.it'),it=c.querySelector('.it'),x=i0?getComputedStyle(i0).transform:'none',bg=i0?getComputedStyle(i0).backgroundColor:'';
   h.className='rswl bng';h.setAttribute('aria-hidden','true');h.inert=true;
-  h.style.cssText='position:fixed;z-index:70;overflow:hidden;pointer-events:none;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(159,176,198,.45),0 10px 26px rgba(0,6,20,.45);left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';
+  h.style.cssText='position:fixed;z-index:70;overflow:hidden;pointer-events:none;will-change:transform,opacity;left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';
   h.style.background=/^rgba\(.*, 0\)$|^transparent$|^$/.test(bg)?'var(--ui-surface2)':bg;
   ['data-n','data-p','id'].forEach(function(a){c.removeAttribute(a)});[].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
   c.classList.remove('rv','arm','open');c.style.cssText='margin:0;width:100%;height:100%;transform:none;transition:none';
   h.appendChild(c);document.body.appendChild(h);
   if(it){it.style.transition='none';it.style.transform='';if(x!=='none')it.animate([{transform:x},{transform:'none'}],{duration:OUT,easing:EASE})}
   return h}
-/* Політ: рядок зминається до маленького блока (OUT), блок плавно летить у значок смітника (FLY), значок відгукується. */
+/* Пожмаканий папір: грані малюються трикутниками різної яскравості. */
+function tri(a,b,c,l){var v='rgb('+[l,l+3,l+9].map(function(x){return Math.min(255,Math.round(x))}).join()+')';return '<path d="M'+[a,b,c].map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('L')+'z" fill="'+v+'" stroke="'+v+'" stroke-width=".5" stroke-linejoin="round"/>'}
+/* готова картинка замість сотні живих фігур: телефон малює її один раз, ще до першого видалення */
+function pic(svg,css){var m=new Image();m.alt='';m.style.cssText=css+';width:100%;height:100%;max-width:none';m.src='data:image/svg+xml,'+encodeURIComponent(svg);if(m.decode)m.decode().catch(function(){});return m}
+var PB=60,SH=[34,-22,12,-38,22,-6,30,-30,4,18,-16],BALL=(function(){
+  /* чотири нерівні кільця точок: краї рвані, грані різні, поверх тонкі заломи */
+  var n=13,Q=[27,21.5,14,6.5],W=[4.5,5.5,6,4],g=[],s='',l='',k=7,i,j,a,b,c,d;
+  function rnd(){k=(k*73+41)%997;return k/997-.5}
+  function sh(p,q,r){return 212-((p[0]+q[0]+r[0])*.4+(p[1]+q[1]+r[1])*.6-90)*.62+rnd()*52}
+  for(j=0;j<4;j++){g.push([]);for(i=0;i<n;i++){a=(i+j*.5+rnd()*.75)*6.283/n;b=Q[j]+rnd()*W[j]*1.5;g[j].push([30+b*Math.cos(a),30+b*Math.sin(a)*.94])}}
+  for(j=0;j<3;j++)for(i=0;i<n;i++){a=g[j][i];b=g[j][(i+1)%n];c=g[j+1][i];d=g[j+1][(i+1)%n];s+=tri(a,b,c,sh(a,b,c))+tri(b,d,c,sh(b,d,c));
+    if((i*3+j)%4==0)l+='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+c[0].toFixed(1)+' '+c[1].toFixed(1)+'L'+d[0].toFixed(1)+' '+d[1].toFixed(1)}
+  for(i=0;i<n;i++)s+=tri(g[3][i],g[3][(i+1)%n],[31,29],sh(g[3][i],g[3][(i+1)%n],[31,29]));
+  return pic('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="180" height="180">'+s+'<path d="'+l+'" fill="none" stroke="#7f8896" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/></svg>','display:block')})(),
+ CREASE=(function(){
+  var X=7,Y=4,s='',x,y,k=0;
+  function P(x,y){var e=x%X&&1,w=y%Y&&1;return [x*100/X+e*SH[(x*3+y*5)%11]*.16,y*100/Y+w*SH[(x*7+y*2)%11]*.28]}
+  for(y=0;y<Y;y++)for(x=0;x<X;x++){s+=tri(P(x,y),P(x+1,y),P(x,y+1),205+SH[k++%11]);s+=tri(P(x+1,y),P(x+1,y+1),P(x,y+1),205+SH[(k*4+3)%11])}
+  return pic('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" width="700" height="260">'+s+'</svg>','position:absolute;inset:0')})(),
+ /* обрис аркуша: рівний, пом'ятий, зіжмаканий */
+ EDGE=['0% 0%,25% 0%,50% 0%,75% 0%,100% 0%,100% 50%,100% 100%,75% 100%,50% 100%,25% 100%,0% 100%,0% 50%','3% 9%,24% 1%,47% 12%,73% 2%,97% 12%,94% 48%,99% 90%,72% 98%,52% 87%,27% 99%,2% 88%,6% 53%','16% 20%,30% 4%,52% 8%,74% 2%,88% 22%,99% 52%,86% 82%,70% 97%,48% 92%,28% 98%,12% 78%,1% 46%'].map(function(p){return 'polygon('+p+')'});
+/* Політ: рядок жмакається в паперовий клубок (CR), клубок дугою падає у значок смітника (FLY), значок відгукується. */
 function fly(L,b){
   clearTimeout(binT);binSync();b.classList.add('binon');document.body.classList.add('fly');
-  var hub=b.querySelector('.bnh'),t=hub.querySelector('svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40,K=OUT/(OUT+FLY),
+  var hub=b.querySelector('.bnh'),t=hub.querySelector('svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40,D=CR+FLY,K=CR/D,
     V=L.map(function(r){return [r,r.getBoundingClientRect()]}).filter(function(v){var q=v[1];return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight}).slice(0,8),
-    an,ended=0,G=V.map(function(v,n){
-      var q=v[1],h=ghost(v[0],q),dx=tx-q.left-q.width/2,dy=ty-q.top-q.height/2,sx=Math.min(1,120/q.width),sy=Math.min(1,46/q.height),T=function(k,a,m,w){return 'translate('+dx*k+'px,'+dy*k+'px) rotate('+w+'deg) scale('+sx*a+','+sy*m+')'};
-      an=h.animate([{transform:'translate(0px,0px) rotate(0deg) scale(1,1)',opacity:1,borderRadius:'16px',easing:'cubic-bezier(.4,0,.3,1)'},
-        {offset:K,transform:T(0,1,1,-3),opacity:1,borderRadius:'42px',easing:'cubic-bezier(.5,0,.5,1)'},
-        {offset:K+(1-K)*.75,opacity:1},
-        {transform:T(1,.2,.4,8),opacity:.2,borderRadius:'60px'}],{duration:OUT+FLY,delay:n*60,fill:'both'});
-      return h});
+    an,ended=0,G=[];
+  V.forEach(function(v,n){
+    var q=v[1],h=ghost(v[0],q),c=document.createElement('div'),p=document.createElement('div'),o={duration:D,delay:n*70,fill:'both'},cx=q.left+q.width/2,cy=q.top+q.height/2,dx=tx-cx,dy=ty-cy,sx=PB/q.width,sy=PB/q.height,F=[],i,u;
+    c.style.cssText='position:absolute;inset:0;z-index:9;opacity:0';c.appendChild(CREASE.cloneNode());h.appendChild(c);
+    p.className='bng bnp';p.setAttribute('aria-hidden','true');p.appendChild(BALL.cloneNode());
+    p.style.cssText='position:fixed;z-index:71;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 5px 7px rgba(0,6,20,.5));width:'+PB+'px;height:'+PB+'px;left:'+(cx-PB/2)+'px;top:'+(cy-PB/2)+'px';
+    document.body.appendChild(p);
+    c.animate([{opacity:0},{offset:K*.45,opacity:.8},{offset:K*.7,opacity:1},{opacity:1}],o);
+    h.animate([{transform:'rotate(0deg) scale(1,1)',clipPath:EDGE[0],opacity:1,easing:'ease-in-out'},
+      {offset:K*.4,transform:'rotate(-2deg) scale('+(1+sx)/2*1.1+','+(sy<1?(1+sy)/2:1)+')',clipPath:EDGE[1],opacity:1,easing:'ease-in-out'},
+      {offset:K*.8,transform:'rotate(5deg) scale('+sx*1.15+','+sy+')',clipPath:EDGE[2],opacity:1},
+      {offset:K*.96,transform:'rotate(8deg) scale('+sx*.9+','+sy*.9+')',clipPath:EDGE[2],opacity:0},
+      {transform:'rotate(8deg) scale('+sx*.9+','+sy*.9+')',clipPath:EDGE[2],opacity:0}],o);
+    F.push({transform:'translate(0px,0px) rotate(-40deg) scale(1.3)',opacity:0},{offset:K*.62,transform:'translate(0px,0px) rotate(-40deg) scale(1.3)',opacity:0,easing:'ease-out'},{offset:K*.82,transform:'translate(0px,0px) rotate(-14deg) scale(1.08)',opacity:1,easing:'ease-out'});
+    for(i=0;i<=16;i++){u=Math.pow(i/16,1.25);F.push({offset:K+(1-K)*.92*i/16,transform:'translate('+(dx*u).toFixed(1)+'px,'+(dy*u*u-104*u*(1-u)).toFixed(1)+'px) rotate('+Math.round(300*u)+'deg) scale('+(1-.25*u-.4*Math.pow(u,5)).toFixed(3)+')',opacity:1})}
+    F.push({transform:'translate('+dx+'px,'+(dy+4)+'px) rotate(320deg) scale(.15)',opacity:0});
+    an=p.animate(F,o);G.push(h,p)});
   L.forEach(function(r){r.style.opacity='0'});
   /* прибираємо копії, коли політ справді скінчився: на повільному телефоні він починається пізніше; таймер лише на крайній випадок */
   function end(){if(ended)return;ended=1;G.forEach(function(h){h.remove()});binSync();
     hub.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
     clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon');document.body.classList.remove('fly')},1100)}
-  if(an)an.onfinish=end;setTimeout(end,OUT+FLY+G.length*60+900)}
+  if(an)an.onfinish=end;setTimeout(end,D+V.length*70+900)}
 /* deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються, щойно рядок зім'явся. */
 function toBin(rows,done,deck){away(rows,done,deck,BIN&&BIN.btn)}
 function leave(rows,done){away(rows,done)}
