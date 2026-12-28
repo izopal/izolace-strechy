@@ -111,3 +111,23 @@ html body .top .bkb{width:44px;margin:0 -6px 0 -8px}
 html body :is(.ln,.ai) .am{min-height:44px;display:flex;flex-direction:column;justify-content:center}
 html body .ai .ck{width:44px;height:44px;margin:0 -10px 0 0;padding:0;display:flex;align-items:center;justify-content:flex-start}
 html body .aut{min-height:44px;display:flex;align-items:center}
+
+/* смітник: рядки з відступом, вибір, групова панель, очищення (розмітка в row-swipe.js) */
+.binl.rswl .row{display:block;margin:0 0 8px;padding:0}
+.binl.rswl .row .it{padding:10px 12px;border:0;border-radius:16px;background:var(--ui-surface2)}
+.binl.rswl .row.sl .it{background:#2b4570!important}
+.binl .it:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+.binl .cir{display:block;flex:none;width:24px;height:24px;margin:0 4px 0 0;box-sizing:border-box;border:2px solid #5b7fae;border-radius:50%}
+.binl .cir.on{border-color:var(--ui-accent);background:var(--ui-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314233a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/18px no-repeat}
+.binl .cir::before,.binl .cir.on::after{content:none}
+.binh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:48px}
+.bina{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ui-accent);font:600 15px/1.2 var(--ui-font);white-space:nowrap;cursor:pointer}
+.bbar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bbar button,.bwipe,.bask button{min-height:48px;padding:6px 8px;border:1px solid var(--ui-accent);border-radius:14px;background:var(--ui-surface);color:var(--ui-accent);font:600 16px/1.15 var(--ui-font);cursor:pointer}
+.bbar [data-b=del],.bask [value="1"]{background:var(--ui-accent);color:#14233a}
+.bwipe{display:block;width:100%}
+html body .bcnt{color:var(--ui-accent)!important;font-weight:700}
+.bina[hidden],.bbar[hidden],.bwipe[hidden]{display:none}
+.bask{width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:22px 20px;border:0;border-radius:24px;background:var(--ui-surface);color:var(--ui-ink);font:500 16px/1.4 var(--ui-font);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.bask::backdrop{background:rgba(3,8,16,.72)}
+.bask b{font-size:20px}.bask p{margin:10px 0 18px;color:var(--ui-ink)}.bask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}

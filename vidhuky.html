@@ -4,13 +4,13 @@
 </style><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://tfcqnzjbznhstmvaszev.supabase.co https://gmail.googleapis.com https://www.googleapis.com https://cdnjs.cloudflare.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://overpass.openstreetmap.fr https://nominatim.openstreetmap.org https://photon.komoot.io; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script>try{if(top!==self)void top.document}catch(e){document.documentElement.style.display='none';try{top.location=self.location}catch(x){}}</script>
 <script src="perf.js"></script>
 <script src="fx.js"></script>
-<script src="i18n-vidhuky.js"></script><script src="row-swipe.js?v=488"></script>
+<script src="i18n-vidhuky.js?v=489"></script><script src="row-swipe.js?v=489"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Poptávky</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="ui.css?v=488">
+<link rel="stylesheet" href="ui.css?v=489">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 syste
 body{min-height:100vh;padding:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(150px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 .w{width:min(560px,100%);margin:0 auto;display:grid;gap:12px}
 .bk{color:var(--mut);text-decoration:none;font-size:15px;padding:8px 0;display:inline-block;background:none;border:0;font-family:inherit}
-h1{margin:0;font-size:24px}.hc{flex:1;min-width:0;display:flex;flex-direction:column;pointer-events:none;white-space:nowrap}.hc h1{font-size:22px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.hc #hS{font-size:13px;color:var(--mut);line-height:1.2;margin-top:1px}p.n{margin:0;color:var(--mut);font-size:14px}
+h1{margin:0;font-size:24px}.hc{flex:1;min-width:0;display:flex;flex-direction:column;pointer-events:none;white-space:nowrap}.hc h1{font-size:22px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.hc #hS{font-size:13px;color:var(--mut);line-height:1.2;margin-top:1px}@media(max-width:360px){.hrow{gap:4px}.hc h1{font-size:18px}.hrow .tbt{padding:0 4px!important;font-size:14px}.hrow .bk.br{margin-right:-4px}}p.n{margin:0;color:var(--mut);font-size:14px}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{display:flex;gap:8px;flex-wrap:wrap}
 .pill{background:var(--bg2);border:1.5px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
@@ -65,7 +65,6 @@ body.selm .xp{display:none}
 .bar .c{flex:1;color:var(--mut);font-size:15px}
 .go{background:var(--blu);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-weight:700;font-size:16px}
 .go[disabled]{opacity:.4}
-.trr .cir{margin:1px 0 0}body.trm .trr .cir{display:block}
 .g2{background:transparent;color:#8fb0dc;border:1.5px solid #3d6498;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;text-decoration:none;display:inline-block}
 .g2.s{background:rgba(232,137,28,.14);border-color:#e8891c;color:#f5a94a}
 .g2[aria-disabled=true]{opacity:.4;pointer-events:none}
@@ -182,10 +181,10 @@ body.selm #dock{display:none!important}
 .tbt{flex:none;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:20px;border:0;background:#1b3050;color:#c9d7ea;font:600 16px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 .tbt.tbx{width:40px;padding:0}.tbt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .tbt.go{background:rgba(232,137,28,.22);color:#ffd9a0}
-.tbt[hidden],#sAll,#sX,#sR{display:none}body.trs #sR{display:inline-flex;margin-left:auto}body.trs #sX{margin-left:8px}#sX.cf{width:auto;padding:0 16px;gap:8px}#sX.cf::after{content:attr(data-q);font:600 15px system-ui,-apple-system,sans-serif}#sR svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.trm #tbar{display:none!important}.trr.sl{background:#2b4570;border-radius:12px}body.selm #sAll,body.selm #sX,body.trm #sAll,body.trm #sX{display:inline-flex}body.trm #dock{display:none!important}body.selm #bSel,body.selm .hrow .bk,body.trm #bSel,body.trm .hrow .bk{display:none}
+.tbt[hidden],#sAll,#sX{display:none}#sX.cf{width:auto;padding:0 16px;gap:8px}#sX.cf::after{content:attr(data-q);font:600 15px system-ui,-apple-system,sans-serif}body.selm #sAll,body.selm #sX{display:inline-flex}body.selm #bSel,body.selm .hrow .bk{display:none}
 .sbar2{justify-content:flex-end;background:none;pointer-events:none}#sbar2{display:none!important}#sX .ti{display:none}#sX.del .xi{display:none}#sX.del .ti{display:block}#sX.del{color:var(--acc)}.row.sl .it{background:#2b4570!important}
 .sdel{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:56px;height:56px;padding:0 16px;border-radius:28px;border:0;background:#1b3050;color:var(--acc);font:600 16px/1 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-.sdel svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sdel span:empty{display:none}.sbar2.tbar{justify-content:space-between}.tcap{pointer-events:auto;flex:none;height:52px;padding:0 22px;border-radius:26px;border:0;background:#1b3050;color:#c9d7ea;font:600 16px/1 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)}.tcap.td{color:var(--acc)}.tcap:disabled{opacity:.45}
+.sdel svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sdel span:empty{display:none}
 .sdel:disabled{opacity:.45}
 .tail{touch-action:none;position:relative;height:74px;margin:-2px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tail .tl{position:absolute;left:0;right:0;margin:0 auto;height:40px;border:1.5px solid var(--ln);background:var(--bg2);border-radius:16px;box-shadow:0 5px 10px rgba(0,6,20,.45)}
@@ -195,7 +194,7 @@ body.selm #dock{display:none!important}
 .tail .t1 .ch{margin:0;flex:none;padding:1px 7px;font-size:10.5px}
 .tail .t1 b{min-width:0;flex:1;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tail .t1 em{flex:none;font-style:normal;font-weight:800;font-size:12.5px;color:#1a1205;background:var(--acc);border-radius:999px;padding:2px 9px}
-body.fly #dock{display:flex!important;z-index:70}
+
 .flyc{position:fixed;margin:0;z-index:80;pointer-events:none;will-change:transform,opacity;box-shadow:0 8px 22px rgba(0,6,20,.5)}
 @view-transition{navigation:auto}
 ::view-transition{background:#0d1b2f}
@@ -233,7 +232,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
 </head>
 <body>
 <div class="w" id="L">
-  <div class="hrow ui-head"><a class="bk br" href="app.html" aria-label="Головна"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="ui-logo"></span></a><div class="hc"><h1 id="h">Запити</h1><span id="hS">Список</span></div><button type="button" class="tbt" id="bSel" hidden>Вибрати</button><button type="button" class="tbt" id="sAll">Вибрати всі</button><button type="button" class="tbt tbx" id="sR" aria-label="Відновити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.8-6.1M4 4v5h5"/></svg></button><button type="button" class="tbt tbx" id="sX" data-q="Стерти?" aria-label="Закрити"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
+  <div class="hrow ui-head"><a class="bk br" href="app.html" aria-label="Головна"><svg class="ch" viewBox="0 0 30 44" aria-hidden="true"><path d="M21 8L8 22l13 14"/></svg><span class="ui-logo"></span></a><div class="hc"><h1 id="h">Запити</h1><span id="hS">Список</span></div><button type="button" class="tbt" id="bSel" hidden>Вибрати</button><button type="button" class="tbt" id="sAll">Вибрати всі</button><button type="button" class="tbt" id="trAll" hidden>Вибрати всі</button><button type="button" class="tbt tbx" id="sX" data-q="Стерти?" aria-label="Закрити"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
   <button class="pill p act" id="bUpd" type="button" hidden>Оновити</button>
   <nav class="tabs" id="tabs" role="tablist"><button class="tab" role="tab" data-p="list" aria-selected="true">Список</button><button class="tab" role="tab" data-p="vz" aria-selected="false">Візитка</button><button class="tab" role="tab" data-p="tp" aria-selected="false">Тексти</button><button class="tab" role="tab" data-p="gm" aria-selected="false">Налаштування</button></nav>
   <div id="pn-list" class="w">
@@ -276,7 +275,7 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   </div>
   <div id="tr" hidden>
     <p class="n" id="trc"></p>
-    <div id="trl"></div>
+    <div id="trl" class="rswl binl"></div>
   </div>
   </div>
 
@@ -310,7 +309,6 @@ html.nolist,html.nolist body{overflow:hidden;overscroll-behavior:none}
   <button class="dk" id="bSec" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="secI" fill-rule="evenodd" d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg><span id="secT">Список</span></button>
   <button class="dk" id="bAct" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Дії</span><b class="bd0" id="bAb" hidden></b></button>
 </div>
-<div class="sbar2 tbar" id="tbar" hidden><button type="button" class="tcap" id="tRes">Відновити все</button><button type="button" class="tcap td" id="tDel">Стерти все</button></div>
 <div class="sbar2" id="sbar2" hidden><button type="button" class="sdel" id="sDel" disabled aria-label="Видалити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span></span></button></div>
 <div class="bar" id="bar"><div class="in"><span class="c" id="cnt">Нічого не обрано</span><button class="go" id="next" type="button" disabled>Далі</button></div></div>
 
@@ -333,13 +331,11 @@ function trLoad(){try{trash=JSON.parse(localStorage.getItem(TRK)||'[]')||[]}catc
 function trSave(){try{localStorage.setItem(TRK,JSON.stringify(trash.slice(0,300)))}catch(e){}}
 function LT(x){var l=window.__lang&&window.__lang();return l==='uk'||!x.title?(x.ua||x.title):x.title}
 function trDate(t){var d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'}
-var trm=false,trc={};
-function trN(){return Object.keys(trc).filter(function(k){return trc[k]}).length}
+var PK=null; /* вибір у смітнику */
 function trRender(){var l=$('trl');if(!l)return;var h='';
-  trash.forEach(function(x,i){h+='<div class="row trr'+(trc[i]?' sl':'')+'" data-i="'+i+'"><div class="it ln"><i class="cir'+(trc[i]?' on':'')+'"></i>'+RowSwipe.line({no:LT(x),date:x.date||trDate(x.del),note:[x.firm,x.place].filter(Boolean).join(' · '),sum:x.pay})+'</div>'+RowSwipe.acts([['back','Відновити',i],['del','Видалити',i]])+'</div>'});
+  trash.forEach(function(x){h+=RowSwipe.binRow(x.k,{no:LT(x),date:x.date||trDate(x.del),note:[x.firm,x.place].filter(Boolean).join(' · '),sum:x.pay})});
   RowSwipe.binSync();l.innerHTML=h;var c=$('trc');if(c)c.textContent=trash.length?('У смітнику: '+trash.length+' · зберігаються 30 днів'):'Смітник порожній. Видалені картки спочатку потрапляють сюди.';
-  if(typeof selUi==='function')selUi()}
-function trSel(on){trm=!!on;trc={};document.body.classList.toggle('trm',trm);$('tbar').hidden=!trm;$('tDel').removeAttribute('data-c');trRender()}
+  if(PK)PK.sync()}
 function toTrash(a){if(!a||!a.length)return;var n=Date.now();a.forEach(function(x){if(x){x.del=n;trash=trash.filter(function(t){return t.k!==x.k});trash.unshift(x)}});trash=trash.slice(0,300);trSave();trRender()}
 function trBack(list){var n=0,have={};items.forEach(function(x){have[x.k]=1});list.forEach(function(x){if(have[x.k])return;delete x.del;x.n=0;items.unshift(x);have[x.k]=1;RowSwipe.mark(x.k,'back');n++});if(n)LS=0;return n}
 var TRUST=['pracomat.cz','jobs.cz','prace.cz','indeed.com','indeed.cz','profesia.cz','jenprace.cz','bazos.cz','nen.nipez.cz','vvz.nipez.cz','ceskestavby.cz','nejremeslnici.cz','poptavej.cz','firmy.cz','zivefirmy.cz','e-poptavka.cz','volnamista.cz','ted.europa.eu'];
@@ -507,14 +503,13 @@ $('ltail').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' 
 window.addEventListener('resize',function(){if(!$('L').hidden)lrefresh()});
 function upd(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;$('cnt').textContent=n?('Обрано: '+n):'Нічого не обрано';$('next').disabled=!n;$('nx2').disabled=!n;$('nx2').hidden=true;dockUi();if(typeof selUi==='function')selUi();if(typeof lrefresh==='function')lrefresh()}
 function chN(){return Object.keys(chk).filter(function(k){return chk[k]}).length}
-function selUi(){var n=chN(),tn=trN(),tr=typeof TABN!=='undefined'&&TABN==='tr';$('h').textContent=selm?(n?('Вибрано: '+n):'Оберіть'):trm?(tn?('Вибрано: '+tn):'Оберіть'):tr?'Смітник':'Запити';$('tRes').textContent=tn?('Відновити ('+tn+')'):'Відновити все';$('tDel').textContent=$('tDel').getAttribute('data-c')?('Справді? ('+(tn||trash.length)+')'):(tn?('Стерти ('+tn+')'):'Стерти все');$('sDel').disabled=!n;var xb=$('sX'),dl=(!trm&&selm&&n>0)||(trm&&tn>0);xb.classList.toggle('del',dl);if(!dl)xb.classList.remove('cf');document.body.classList.toggle('trs',trm&&tn>0);xb.setAttribute('aria-label',dl?(trm?'Стерти':'Видалити'):'Закрити');$('sDel').querySelector('span').textContent=$('sDel').getAttribute('data-c')?('Справді? ('+n+')'):'';$('sAll').textContent=trm?((tn&&tn===trash.length)?'Зняти всі':'Вибрати всі'):((n&&n===items.length)?'Зняти всі':'Вибрати всі');
-  var fn=Object.keys(sel).filter(function(k){return sel[k]}).length,go=!selm&&fn>0&&!tr;$('bSel').textContent=go?('Далі ('+fn+')'):'Вибрати';$('bSel').classList.toggle('go',go);$('bSel').hidden=(typeof TABN!=='undefined'&&TABN!=='list'&&TABN!=='tr')||(tr?!trash.length:(!items.length&&!selm));
+function selUi(){var n=chN(),tr=typeof TABN!=='undefined'&&TABN==='tr';$('h').textContent=tr?'Смітник':selm?(n?('Вибрано: '+n):'Оберіть'):'Запити';$('sDel').disabled=!n;var xb=$('sX'),dl=selm&&n>0;xb.classList.toggle('del',dl);if(!dl)xb.classList.remove('cf');xb.setAttribute('aria-label',dl?'Видалити':'Закрити');$('sDel').querySelector('span').textContent=$('sDel').getAttribute('data-c')?('Справді? ('+n+')'):'';$('sAll').textContent=(n&&n===items.length)?'Зняти всі':'Вибрати всі';
+  var fn=Object.keys(sel).filter(function(k){return sel[k]}).length,go=!selm&&fn>0&&!tr;$('bSel').textContent=go?('Далі ('+fn+')'):'Вибрати';$('bSel').classList.toggle('go',go);$('bSel').hidden=(typeof TABN!=='undefined'&&TABN!=='list')||(!items.length&&!selm);
   Array.prototype.forEach.call($('list').querySelectorAll('.row'),function(r){r.querySelector('.cir').classList.toggle('on',!!chk[r.getAttribute('data-ix')]);r.classList.toggle('sl',!!chk[r.getAttribute('data-ix')])})}
 function selMode(on){selm=on;chk={};closeRows();$('L').classList.toggle('selm',on);document.body.classList.toggle('selm',on);$('sbar2').hidden=true;$('sDel').removeAttribute('data-c');$('nx2').style.display=on?'none':'';if(on)closeArc();selUi();var lo=$('list');clearTimeout(selMode._t);lo.style.transition='opacity .14s ease';lo.style.opacity='0';selMode._t=setTimeout(function(){lrefresh();lo.style.transition='opacity .26s ease';lo.style.opacity='1'},160)}
-$('bSel').addEventListener('click',function(){if(TABN==='tr'){if(trash.length)trSel(true);return}if(!selm&&$('bSel').classList.contains('go')){if(!$('next').disabled)$('next').click();return}selMode(!selm)});
-var sxT=0;$('sR').addEventListener('click',function(){$('tRes').click()});
-$('sX').addEventListener('click',function(){if(trm){if(!trN()){trSel(false);return}var xb=$('sX');if(!xb.classList.contains('cf')){xb.classList.add('cf');clearTimeout(sxT);sxT=setTimeout(function(){xb.classList.remove('cf')},3000);return}xb.classList.remove('cf');$('tDel').setAttribute('data-c','1');$('tDel').click();return}if(selm&&chN()){$('sDel').setAttribute('data-c','1');$('sDel').click();return}selMode(false)});
-$('sAll').addEventListener('click',function(){if(trm){var al=trN()===trash.length;trc={};if(!al)trash.forEach(function(x,i){trc[i]=true});trRender();return}var all=chN()===items.length;chk={};if(!all)items.forEach(function(x,i){chk[i]=true});selUi()});
+$('bSel').addEventListener('click',function(){if(!selm&&$('bSel').classList.contains('go')){if(!$('next').disabled)$('next').click();return}selMode(!selm)});
+$('sX').addEventListener('click',function(){if(selm&&chN()){$('sDel').setAttribute('data-c','1');$('sDel').click();return}selMode(false)});
+$('sAll').addEventListener('click',function(){var all=chN()===items.length;chk={};if(!all)items.forEach(function(x,i){chk[i]=true});selUi()});
 var sdT=0;
 $('sDel').addEventListener('click',function(){var b=$('sDel');if(!chN())return;
   if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');selUi();clearTimeout(sdT);sdT=setTimeout(function(){b.removeAttribute('data-c');selUi()},3000);return}
@@ -547,7 +542,7 @@ function flagFx(ix){
   }catch(x){if(c&&c.parentNode)c.parentNode.removeChild(c)}
 }
 var flying=0;
-/* картка летить у смітник; колода тим часом плавно змикається */
+/* картка гасне, потім колода плавно змикається */
 function slideDel(r,di){if(flying)return;flying=1;var o=$('list'),rows=o.children,i,ns={},oT={};
   for(i=0;i<rows.length;i++){var ixx=rows[i].getAttribute('data-ix');if(ixx!=null)oT[ixx]=rows[i].style.transform}
   Object.keys(sel).forEach(function(q){var n=+q;if(!sel[q]||n===di)return;ns[n>di?n-1:n]=true});
@@ -642,14 +637,14 @@ function mk(it){
 var TABN='list';
 function tab(n){
   if(selm&&n!=='list')selMode(false);
-  if(trm&&n!=='tr')trSel(false);
+  if(PK&&n!=='tr')PK.clear();
   TABN=n;
   ['list','zk','vz','tp','gm','tr'].forEach(function(k){$(k==='list'?'pn-list':k).hidden=k!==n});
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-p')===n?'true':'false')});
   $('bar').hidden=$('L').hidden||n!=='list';
-  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='tr'?'Смітник':n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];$('hS').textContent=$('secT').textContent;
+  $('secI').setAttribute('d',ICO[n]||ICO.list);$('secT').textContent=n==='tr'?'Смітник':n==='gm'?'Опції':(SEC.filter(function(x){return x[0]===n})[0]||SEC[0])[1];$('hS').className='';$('hS').textContent=$('secT').textContent;
   if(n==='list'){lrefresh();enterList()}
-  selUi();
+  selUi();if(PK)PK.sync();
   if(n==='tp')['tp-sms','tp-subj','tp-body'].forEach(function(i){tgrow($(i))});
   fitTab();setTimeout(fitTab,60);
 }
@@ -907,17 +902,14 @@ if(BG){load();var pst=function(){try{parent.postMessage({izoPend:PEND},location.
   return;
 }
 load();selRestore();trLoad();trRender();items.forEach(function(x){if(x.n){fresh[x.k]=1;x.n=0}});save();render();ui();
-/* Смітник: той самий свайп; видалення назавжди підтверджується другим дотиком */
-(function(){var tl=$('trl');tl.classList.add('rswl');/* картку беремо одразу, а зі смітника прибираємо після згортання: номери рядків до того часу могли зсунутися */
-function out(r,cb){var x=trash[+r.getAttribute('data-i')];RowSwipe.leave(r,function(){trash=trash.filter(function(y){return y!==x});if(x&&cb)cb([x]);trSave();trRender()})}
-function gone(r){if(r._cf){out(r);return}r._cf=1;r.querySelector('.ab1.dl span').textContent='Справді?';RowSwipe.open(r);setTimeout(function(){r._cf=0;var s=r.querySelector('.ab1.dl span');if(s)s.textContent='Видалити'},3000)}
-RowSwipe.bind(tl,{selecting:function(){return trm},onDelete:gone,onEdit:function(r){out(r,function(a){trBack(a);save();render();window.fxSnd&&fxSnd('pop')})}})})();
-$('trl').addEventListener('click',function(e){var r=e.target.closest('.trr');if(!r)return;var i=+r.getAttribute('data-i');if(!trm){trm=true;trc={};document.body.classList.add('trm');$('tbar').hidden=false}trc[i]=!trc[i];trRender()});
-$('tRes').addEventListener('click',function(){var n=trN(),a=[],rest=[];trash.forEach(function(x,i){if(!n||trc[i])a.push(x);else rest.push(x)});if(!a.length)return;RowSwipe.leave(trRows(n),function(){trash=rest;trSave();trBack(a);save();render();trSel(false);window.fxSnd&&fxSnd('pop')})});
-function trRows(n){return [].filter.call($('trl').children,function(r){return !n||trc[r.getAttribute('data-i')]})}
-var tdT=0;$('tDel').addEventListener('click',function(){var b=$('tDel');if(!trash.length)return;if(!b.getAttribute('data-c')){b.setAttribute('data-c','1');selUi();clearTimeout(tdT);tdT=setTimeout(function(){b.removeAttribute('data-c');selUi()},3000);return}clearTimeout(tdT);var n=trN(),rest=n?trash.filter(function(x,i){return !trc[i]}):[];RowSwipe.leave(trRows(n),function(){trash=rest;trSave();trSel(false)})});
+/* Смітник: вигляд, вибір і групові дії спільні з Офісом (row-swipe.js). Картки беремо за ключем: порядок до кінця руху міг змінитися */
+$('trl').insertAdjacentHTML('afterend',RowSwipe.binBar());
+function trTake(rows,cb){var K={};rows.forEach(function(r){K[r.getAttribute('data-bk')]=1});
+  RowSwipe.leave(rows,function(){var a=trash.filter(function(x){return K[x.k]});trash=trash.filter(function(x){return !K[x.k]});if(cb)cb(a);trSave();trRender()})}
+PK=RowSwipe.binList({list:$('trl'),count:$('hS'),idle:'Запити',all:$('trAll'),bar:$('tr').querySelector('.bbar'),wipe:$('tr').querySelector('.bwipe'),active:function(){return TABN==='tr'},
+  onDel:function(rows){trTake(rows)},onBack:function(rows){trTake(rows,function(a){trBack(a);save();render();window.fxSnd&&fxSnd('pop')})}});
 /* рівні Запитів: «Дії», режим вибору, відкритий лист, Смітник і Опції над списком */
-RowSwipe.back('.hrow .bk',function(dry){var f=arcOpen?closeArc:!$('M').hidden||!$('P').hidden?function(){show('L')}:trm?function(){trSel(false)}:selm?function(){selMode(false)}:TABN==='tr'||TABN==='gm'?function(){tab('list')}:0;if(f&&!dry)f();return !!f});
+RowSwipe.back('.hrow .bk',function(dry){var f=arcOpen?closeArc:!$('M').hidden||!$('P').hidden?function(){show('L')}:selm?function(){selMode(false)}:TABN==='tr'||TABN==='gm'?function(){tab('list')}:0;if(f&&!dry)f();return !!f});
 if(location.hash==='#zk'){try{history.replaceState(null,'',location.pathname)}catch(e){}tab('zk')}
 if(RET){
   if(RET.tok){if(RET.mode==='ohl')pullNew(TOK);else checkNew(TOK)}

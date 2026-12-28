@@ -1,6 +1,11 @@
 /* Переклади сторінки «Відгуки»: чеська й англійська. Ключ — український текст. */
 window.I18N_V={
 "cs": {
+"Очистити смітник?": "Vysypat koš?",
+"Буде видалено назавжди:": "Trvale se smaže položek:",
+"Зняти всі": "Zrušit výběr",
+"Скасувати": "Zrušit",
+"Очистити смітник": "Vysypat koš",
 "Справді?": "Opravdu?",
 "Не вдалось": "Nepodařilo se",
 "Текст повідомлення": "Text zprávy",
@@ -158,7 +163,6 @@ window.I18N_V={
 "Справді? (": "Opravdu? (",
 "Стерти (": "Smazat (",
 "Стерти": "Smazat",
-"Зняти всі": "Zrušit všechna označení",
 "Далі (": "Další (",
 "Скинуто": "Obnoveno",
 "Не вдалося зберегти: у браузері закінчилось місце. Видаліть зайве.": "Nepodařilo se uložit: v prohlížeči došlo místo. Smažte nepotřebné.",
@@ -199,6 +203,11 @@ window.I18N_V={
 "Мова": "Jazyk"
 },
 "en": {
+"Очистити смітник?": "Empty bin?",
+"Буде видалено назавжди:": "Items to delete permanently:",
+"Зняти всі": "Clear selection",
+"Скасувати": "Cancel",
+"Очистити смітник": "Empty bin",
 "Справді?": "Are you sure?",
 "Не вдалось": "Failed",
 "Текст повідомлення": "Message text",
@@ -356,7 +365,6 @@ window.I18N_V={
 "Справді? (": "Sure? (",
 "Стерти (": "Erase (",
 "Стерти": "Erase",
-"Зняти всі": "Unmark all",
 "Далі (": "Next (",
 "Скинуто": "Reset",
 "Не вдалося зберегти: у браузері закінчилось місце. Видаліть зайве.": "Could not save: browser storage is full. Delete something.",

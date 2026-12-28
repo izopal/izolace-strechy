@@ -2,18 +2,20 @@
    Свайп вліво відкриває дві дії, повний свайп або рішучий рух викликає onDelete. Рядок: .row > .it + .acts.
    RowSwipe.acts([[вид, підпис, значення], …]) малює кнопки; види: edit, back, flag, del (іконки однакові всюди).
    RowSwipe.line({no, firm, date, note, sum, extra, ava}) малює вміст: номер · фірма, дата · примітка, сума праворуч; ava: плитка з першою літерою.
-   RowSwipe.bind(listEl, {selecting, isLocked, isBlocked, tapOpen, onEdit, onDelete, onButton}):
-   RowSwipe.bin({btn, count}): кнопка «Дії», куди летить видалене, і лічильник смітника.
+   RowSwipe.bind(listEl, {selecting, isLocked, isBlocked, onEdit, onDelete, onButton}):
+   RowSwipe.bin({btn, count}): кнопка «Дії» зі значком і лічильником смітника.
    RowSwipe.binTile(плитка): значок смітника з числом у панелі «Дії»; RowSwipe.binSync() оновлює числа.
-   RowSwipe.toBin(рядки, done, deck): рядок згортається за 0,25 с і водночас летить у значок; done міняє дані й перемальовує список.
-   RowSwipe.leave(рядки, done): те саме згортання без польоту, коли смітника нема.
+   RowSwipe.toBin(рядки, done, deck): рядок гасне, потім стискається; done міняє дані й перемальовує список.
+   RowSwipe.leave(рядки, done): те саме без значка смітника (видалення назовсім, відновлення).
+   RowSwipe.binRow(ключ, {…як у line}), binBar(), binList({list, count, idle, all, bar, wipe, locked, active, onBack, onDel}):
+   вміст смітника на всіх екранах: вибір дотиком, «Вибрати всі», групова панель, «Очистити смітник».
    RowSwipe.mark(ключ, 'back'|'new', пауза) перед перемальовуванням і RowSwipe.enter(рядки, ключРядка, deck) після нього:
    повернутий рядок розкривається з підсвіткою, новий проявляється.
    RowSwipe.shift(рядок, звідки) плавно доводить сусіда на нове місце; RowSwipe.MOVE і TIME: спільні крива й час для CSS.
    RowSwipe.back(стрілка, up): «назад» на один рівень однаково для стрілки вгорі й системної кнопки.
    up(true) каже, чи є куди піднятися всередині сторінки; up() піднімається на рівень і повертає true.
-   isLocked забороняє свайп і дії (гість); tapOpen: дотик до рядка теж відкриває дії; onEdit: ліва кнопка (edit, back). */
-(function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}.ab1.dl,.ab1.dl:active{background:#e8891c;color:#14233a}.ab1.dl span{color:inherit}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex .2s cubic-bezier(.2,.8,.2,1),opacity .2s cubic-bezier(.2,.8,.2,1),background .2s cubic-bezier(.2,.8,.2,1)}\n.bsv{fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.bnb{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#e8891c;color:#1a1205;font:800 12px/22px system-ui,-apple-system,sans-serif;letter-spacing:0;text-align:center;text-shadow:none}.bnb[hidden]{display:none}\n.arc .tb.bnt{overflow:visible}\n.bnw{position:relative}.bnw .bnh{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}.bnw .bnh .bnb{top:0;right:50%;margin-right:-28px}.bnw.binon .bnh{display:flex}.bnw.binon>:not(.bnh){visibility:hidden}\n.bng{position:fixed;z-index:9000;pointer-events:none;overflow:hidden;border-radius:16px;will-change:transform,opacity}\n.rsh{position:relative}.rsh::after{content:"";position:absolute;inset:0;z-index:2;background:#e8891c;opacity:0;pointer-events:none;border-radius:inherit}';document.head.appendChild(st)})();
+   isLocked забороняє свайп і дії (гість); onEdit: ліва кнопка (edit, back). */
+(function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}.ab1.dl,.ab1.dl:active{background:#e8891c;color:#14233a}.ab1.dl span{color:inherit}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex .2s cubic-bezier(.2,.8,.2,1),opacity .2s cubic-bezier(.2,.8,.2,1),background .2s cubic-bezier(.2,.8,.2,1)}\n.bsv{fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.bnb{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#e8891c;color:#1a1205;font:800 12px/22px system-ui,-apple-system,sans-serif;letter-spacing:0;text-align:center;text-shadow:none}.bnb[hidden]{display:none}\n.arc .tb.bnt{overflow:visible}\n.bnw{position:relative}.bnw .bnh{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}.bnw .bnh .bnb{top:0;right:50%;margin-right:-28px}.bnw.binon .bnh{display:flex}.bnw.binon>:not(.bnh){visibility:hidden}\n.rsh{position:relative}.rsh::after{content:"";position:absolute;inset:0;z-index:2;background:#e8891c;opacity:0;pointer-events:none;border-radius:inherit}';document.head.appendChild(st)})();
 (function(g){
 var ACTW=160,openRow=null,dr=null;
 var ICON={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',back:'<path d="M4 12a8 8 0 1 0 2.8-6.1M4 4v5h5"/>',flag:'<path d="M5 3h2v18H5zM8 4h11l-3 4.5L19 13H8z"/>',
@@ -35,8 +37,9 @@ function closeAll(list,except){
   if(!except||openRow!==except)openRow=null;
 }
 
-/* Рух рядків: одна крива й один час для всіх екранів. */
-var COL=250,FLY=420,NEW=200,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
+/* Рух рядків: одна крива й ті самі часи для всіх екранів. Рядок гасне (OUT), потім стискається (COL);
+   повернутий і новий з'являються за IN, підсвітка повернутого HI. */
+var OUT=380,COL=320,IN=380,HI=400,EASE='cubic-bezier(.2,.8,.2,1)',busy=0,fin=[],marks=[],
   FLAT={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px'};
 function calm(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function full(r){var c=getComputedStyle(r),o={};Object.keys(FLAT).forEach(function(p){o[p]=c[p]});o.minHeight='0px';return o}
@@ -50,9 +53,9 @@ function gap(r,o,back){
 function lock(r,on){r._bin=on?1:0;r.inert=!!on}
 /* рядки згортаються разом із сусідами; дані міняються, коли згорнулися всі, щоб перемальовування не обірвало сусідню анімацію */
 function fold(L,done){
-  var o={duration:COL,easing:EASE,fill:'forwards'};
+  var o={duration:COL,easing:EASE,delay:OUT,fill:'forwards'};
   L.map(function(r){return [r,full(r)]}).forEach(function(x){var r=x[0];gap(r,o);r.style.overflow='hidden';r.animate([x[1],FLAT],o)});
-  busy++;setTimeout(function(){fin.push(done);if(--busy)return;var F=fin;fin=[];F.forEach(function(f){if(f)f()})},COL)}
+  busy++;setTimeout(function(){fin.push(done);if(--busy)return;var F=fin;fin=[];F.forEach(function(f){if(f)f()})},OUT+COL)}
 
 /* Поява: дія називає рядок (mark), а список після перемальовування його показує (enter). */
 function mark(key,kind,wait){marks.push({k:key,n:kind==='new',w:wait||0})}
@@ -64,14 +67,14 @@ function enter(rows,key,deck){
       var k=key(r,i),m=k==null?null:marks.filter(function(x){return x.k===k})[0];
       if(m)marks=marks.filter(function(x){return x.k!==k});
       if(calm()||!r.animate)return;
-      if(off)shift(r,-off,deck.w);
+      if(off)shift(r,-off,deck.w,IN);
       if(!m||r.getAttribute('data-p'))return;
       if(deck&&!m.n){off+=r.offsetHeight+10;deck={w:m.w}}
       show(r,m,deck)})})}
 /* рядок, який список уже поставив на нове місце, плавно доїжджає туди зі старого (dy: звідки) */
-function shift(r,dy,wait){if(calm()||!r.animate||Math.abs(dy)<2)return;r.animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:COL,easing:EASE,delay:wait||0,fill:'backwards'})}
+function shift(r,dy,wait,ms){if(calm()||!r.animate||Math.abs(dy)<2)return;r.animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:ms||COL,easing:EASE,delay:wait||0,fill:'backwards'})}
 function show(r,m,deck){
-  var o={duration:m.n?NEW:COL,easing:EASE,delay:m.w,fill:'backwards'},ov=r.style.overflow,a;
+  var o={duration:IN,easing:EASE,delay:m.w,fill:'backwards'},ov=r.style.overflow,a;
   lock(r,1);
   if(m.n)a=r.animate([{opacity:0,translate:'0 -8px'},{opacity:getComputedStyle(r).opacity,translate:'0 0'}],o);
   else{
@@ -87,39 +90,57 @@ function bin(o){BIN=o;o.btn.classList.add('bnw');var h=document.createElement('i
 function binTile(b){var s=b.querySelector('svg');b.classList.add('bnt');if(s)s.remove();b.insertAdjacentHTML('afterbegin',BSV);binNum(b.querySelector('.bnb'));return b}
 function binNum(b){var n=BIN?BIN.count():0;b.textContent=n;b.hidden=!n}
 function binSync(){Array.prototype.forEach.call(document.querySelectorAll('.bnb'),binNum)}
-/* копія рядка, що летить: свайп у ній повертається на місце, кнопки дій сховані */
-function ghost(r,q){
-  var h=document.createElement('div'),c=r.cloneNode(true),i0=r.querySelector('.it'),it=c.querySelector('.it'),x=i0?getComputedStyle(i0).transform:'none';
-  h.className='rswl bng';h.setAttribute('aria-hidden','true');h.inert=true;
-  h.style.cssText='left:'+q.left+'px;top:'+q.top+'px;width:'+q.width+'px;height:'+q.height+'px';
-  ['data-n','data-p','id'].forEach(function(a){c.removeAttribute(a)});Array.prototype.forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
-  c.classList.remove('rv','arm','open');c.style.cssText='margin:0;width:100%;height:100%;transform:none;transition:none';
-  h.appendChild(c);document.body.appendChild(h);
-  if(it){it.style.transition='none';it.style.transform='';if(x!=='none')it.animate([{transform:x},{transform:'none'}],{duration:COL,easing:EASE})}
-  return h}
-/* Рядок згортається і водночас летить у смітник. deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються одразу. */
+/* Рядок гасне й стискається. deck: список сам зсуває сусідів (колода карток у Запитах), тому дані міняються, щойно рядок згас. */
 function toBin(rows,done,deck){away(rows,done,deck,BIN&&BIN.btn)}
-/* Те саме згортання без польоту: рядок зникає назовсім або має власний список. */
 function leave(rows,done){away(rows,done)}
 function away(rows,done,deck,b){
   var all=[].concat(rows||[]).filter(Boolean),L=all.filter(function(r){return !r._bin});
   if(all.length&&!L.length)return;
-  var vis=L.map(function(r){return {r:r,q:r.getBoundingClientRect()}}).filter(function(v){var q=v.q;return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight&&q.right>0&&q.left<innerWidth}).slice(0,8);
-  if(calm()||!vis.length||!vis[0].r.animate){if(done)done();binSync();return}
-  L.forEach(function(r){lock(r,1)});
+  var vis=L.some(function(r){var q=r.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight});
+  if(calm()||!vis||!L[0].animate){if(done)done();binSync();return}
+  L.forEach(function(r){lock(r,1);r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0}],{duration:OUT,easing:EASE,fill:'forwards'})});
   try{g.fxSnd&&g.fxSnd('del')}catch(e){}
   if(b){
-    clearTimeout(binT);binSync();document.body.classList.add('fly');b.classList.add('binon');
-    var t=b.querySelector('.bnh svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40;
-    var G=vis.map(function(v){var q=v.q,h=ghost(v.r,q),dx=tx-q.left-q.width/2,dy=ty-q.top-q.height/2,sx=Math.min(1,130/q.width)*.2,sy=Math.min(1,44/q.height)*.45;
-      h.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')',opacity:.25}],{duration:FLY,easing:EASE,fill:'both'});
-      return h});
-    L.forEach(function(r){r.style.opacity='0'});
-    setTimeout(function(){G.forEach(function(h){h.remove()});binSync();
-      try{g.fxSnd&&g.fxSnd('pop')}catch(e){}
-      clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon');document.body.classList.remove('fly')},1100)},FLY)}
-  if(deck)setTimeout(function(){if(done)done()},16);else fold(L,done);
+    clearTimeout(binT);binSync();b.classList.add('binon');
+    setTimeout(function(){binSync();clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon')},1100)},OUT+COL)}
+  if(deck)setTimeout(function(){if(done)done()},OUT);else fold(L,done);
 }
+
+/* Вміст смітника, однаковий для Офісу й Запитів. Дотик до рядка додає або знімає вибір, окремого режиму немає. */
+var PICK=null;
+function binRow(k,o){return '<div class="row" data-bk="'+esc(k)+'"><div class="it ln" role="checkbox" tabindex="0" aria-checked="false"><i class="cir" aria-hidden="true"></i>'+line(o)+'</div>'+acts([['back','Відновити'],['del','Видалити']])+'</div>'}
+function binBar(){return '<div class="bbar" hidden><button type="button" data-b="back"><span>Відновити</span> <span class="bn"></span></button><button type="button" data-b="del"><span>Видалити</span> <span class="bn"></span></button></div><button type="button" class="bwipe">Очистити смітник</button>'}
+/* o: list, count, all, bar, wipe — елементи; count показує «Вибрано: N», без вибору текст idle; onBack(рядки), onDel(рядки) міняють дані; locked() — гість; active() — чи смітник на екрані */
+function binList(o){
+  var set={},L=o.list,A={};
+  function rows(){return [].filter.call(L.children,function(r){return !r._bin})}
+  function key(r){return r.getAttribute('data-bk')}
+  function sel(){return rows().filter(function(r){return set[key(r)]})}
+  function sync(){
+    var R=rows(),n,old=set;set={};R.forEach(function(r){if(old[key(r)])set[key(r)]=1});n=sel().length;
+    R.forEach(function(r){var on=!!set[key(r)];r.classList.toggle('sl',on);r.querySelector('.cir').classList.toggle('on',on);r.querySelector('.it').setAttribute('aria-checked',on)});
+    o.bar.inert=false;o.bar.hidden=!n;[].forEach.call(o.bar.querySelectorAll('.bn'),function(e){e.textContent='('+n+')'});
+    o.wipe.hidden=!!n||!R.length;
+    if(o.active&&!o.active()){o.all.hidden=true;return}
+    o.all.hidden=!R.length;o.all.textContent=n&&n===R.length?'Зняти всі':'Вибрати всі';
+    o.count.classList.toggle('bcnt',n>0);o.count.innerHTML=n?'<span>Вибрано:</span> '+n:'<span>'+o.idle+'</span>'}
+  function flip(r){var k=key(r);if(set[k])delete set[k];else set[k]=1;try{g.fxSnd&&g.fxSnd('tap')}catch(e){}sync()}
+  function rowOf(e){var r=e.target.closest&&e.target.closest('.row');return r&&!r._bin&&!e.target.closest('.acts')&&!(o.locked&&o.locked())?r:null}
+  bind(L,{isLocked:o.locked,selecting:function(){return sel().length>0},onEdit:function(r){o.onBack([r])},onDelete:function(r){o.onDel([r])}});
+  L.addEventListener('click',function(e){var r=rowOf(e);if(r)flip(r)});
+  L.addEventListener('keydown',function(e){if(e.key!==' '&&e.key!=='Enter')return;var r=rowOf(e);if(r){e.preventDefault();flip(r)}});
+  o.all.onclick=function(){var R=rows(),all=sel().length===R.length;set={};if(!all)R.forEach(function(r){set[key(r)]=1});sync()};
+  o.bar.onclick=function(e){var b=e.target.closest('[data-b]'),R=sel();if(!b||!R.length)return;o.bar.inert=true;(b.getAttribute('data-b')==='del'?o.onDel:o.onBack)(R)};
+  o.wipe.onclick=function(){askWipe(rows().length).then(function(y){if(y)o.onDel(rows())})};
+  A.n=function(){return L.isConnected?sel().length:0};A.clear=function(){set={};sync()};A.sync=sync;
+  PICK=A;sync();return A}
+/* єдине підтвердження в смітнику: очищення незворотне */
+function askWipe(n){return new Promise(function(ok){
+  var d=document.createElement('dialog');d.className='bask';d.setAttribute('aria-labelledby','bask-t');
+  d.innerHTML='<b id="bask-t">Очистити смітник?</b><p><span>Буде видалено назавжди:</span> '+n+'</p><div><button type="button" value="">Скасувати</button><button type="button" value="1">Очистити</button></div>';
+  d.onclick=function(e){var b=e.target.closest('button');if(b)d.close(b.value);else if(e.target===d)d.close('')};
+  d.onclose=function(){d.remove();ok(d.returnValue==='1')};
+  document.body.appendChild(d);d.showModal()})}
 
 function bind(list,opts){
   opts=opts||{};
@@ -193,7 +214,6 @@ function bind(list,opts){
     var r=e.target.closest&&e.target.closest('.row');
     if(r&&r._nc){e.preventDefault();e.stopImmediatePropagation();return}
     if(r&&r.classList.contains('open')&&!e.target.closest('.acts')){e.stopImmediatePropagation();closeAll(list,null);return}
-    if(r&&opts.tapOpen&&!locked()&&!sel()&&!e.target.closest('.acts')){closeAll(list,r);openIt(r)}
   });
   document.addEventListener('pointerdown',function out(e){if(!list.isConnected){document.removeEventListener('pointerdown',out);return}if(!e.target.closest||!e.target.closest('#'+list.id))closeAll(list,null)});
 
@@ -201,7 +221,10 @@ function bind(list,opts){
 }
 
 /* Поки всередині сторінки є відкритий рівень, в історії лежить один запис-сторож; коли рівнів нема, «назад» веде як звичайно. */
-function back(sel,up){
+function back(sel,page){
+  /* рівні смітника спільні: спершу питання про очищення, потім вибір */
+  function up(dry){var q=document.querySelector('dialog.bask[open]');if(q){if(!dry)q.close('');return true}
+    if(PICK&&PICK.n()){if(!dry)PICK.clear();return true}return page(dry)}
   var on=!!(history.state&&history.state.izoLvl),t=0;
   function arm(){clearTimeout(t);t=setTimeout(function(){if(!on&&up(true))try{history.pushState({izoLvl:1},'');on=true}catch(e){}},350)}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(sel);if(a&&up()){e.preventDefault();e.stopPropagation()}arm()},true);
@@ -209,5 +232,5 @@ function back(sel,up){
   addEventListener('popstate',function(){var was=on;on=!!(history.state&&history.state.izoLvl);if(!was||on)return;if(up())arm();else history.back()});
 }
 
-g.RowSwipe={back:back,acts:acts,line:line,icon:icon,open:openIt,bind:bind,bin:bin,binTile:binTile,binSync:binSync,toBin:toBin,leave:leave,mark:mark,enter:enter,shift:shift,TIME:COL,MOVE:COL+'ms '+EASE,setRow:setRow,clrRow:clrRow};
+g.RowSwipe={back:back,acts:acts,line:line,icon:icon,open:openIt,bind:bind,bin:bin,binTile:binTile,binSync:binSync,toBin:toBin,leave:leave,binRow:binRow,binBar:binBar,binList:binList,mark:mark,enter:enter,shift:shift,TIME:COL,MOVE:COL+'ms '+EASE,setRow:setRow,clrRow:clrRow};
 })(window);
