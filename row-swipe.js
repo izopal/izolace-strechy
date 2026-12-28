@@ -14,7 +14,9 @@
    RowSwipe.shift(рядок, звідки) плавно доводить сусіда на нове місце; RowSwipe.MOVE і TIME: спільні крива й час для CSS.
    RowSwipe.back(стрілка, up): «назад» на один рівень однаково для стрілки вгорі й системної кнопки.
    up(true) каже, чи є куди піднятися всередині сторінки; up() піднімається на рівень і повертає true.
-   isLocked забороняє свайп і дії (гість); onEdit: ліва кнопка (edit, back). */
+   RowSwipe.undo(текст, дія): плашка внизу з кнопкою «Скасувати» після переміщення у смітник; без аргументів ховається.
+   RowSwipe.nav(дія): піти зі сторінки, прибравши свій запис з історії.
+   isLocked забороняє свайп і дії (гість); onEdit: ліва кнопка (edit, back); noFull: повний свайп лише відкриває кнопки. */
 (function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}.ab1.dl,.ab1.dl:active{background:#e8891c;color:#14233a}.ab1.dl span{color:inherit}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex .2s cubic-bezier(.2,.8,.2,1),opacity .2s cubic-bezier(.2,.8,.2,1),background .2s cubic-bezier(.2,.8,.2,1)}\n.bsv{fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.bnb{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#e8891c;color:#1a1205;font:800 12px/22px system-ui,-apple-system,sans-serif;letter-spacing:0;text-align:center;text-shadow:none}.bnb[hidden]{display:none}\n.arc .tb.bnt{overflow:visible}\n.bnw{position:relative}.bnw .bnh{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}.bnw .bnh .bnb{top:0;right:50%;margin-right:-28px}.bnw.binon .bnh{display:flex}.bnw.binon>:not(.bnh){visibility:hidden}\n.rsh{position:relative}.rsh::after{content:"";position:absolute;inset:0;z-index:2;background:#e8891c;opacity:0;pointer-events:none;border-radius:inherit}';document.head.appendChild(st)})();
 (function(g){
 var ACTW=160,openRow=null,dr=null;
@@ -120,13 +122,13 @@ function binList(o){
     var R=rows(),n,old=set;set={};R.forEach(function(r){if(old[key(r)])set[key(r)]=1});n=sel().length;
     R.forEach(function(r){var on=!!set[key(r)];r.classList.toggle('sl',on);r.querySelector('.cir').classList.toggle('on',on);r.querySelector('.it').setAttribute('aria-checked',on)});
     o.bar.inert=false;o.bar.hidden=!n;[].forEach.call(o.bar.querySelectorAll('.bn'),function(e){e.textContent='('+n+')'});
-    o.wipe.hidden=!!n||!R.length;
+    o.wipe.hidden=!R.length;o.wipe.disabled=n>0;
     if(o.active&&!o.active()){o.all.hidden=true;return}
     o.all.hidden=!R.length;o.all.textContent=n&&n===R.length?'Зняти всі':'Вибрати всі';
     o.count.classList.toggle('bcnt',n>0);o.count.innerHTML=n?'<span>Вибрано:</span> '+n:'<span>'+o.idle+'</span>'}
   function flip(r){var k=key(r);if(set[k])delete set[k];else set[k]=1;try{g.fxSnd&&g.fxSnd('tap')}catch(e){}sync()}
   function rowOf(e){var r=e.target.closest&&e.target.closest('.row');return r&&!r._bin&&!e.target.closest('.acts')&&!(o.locked&&o.locked())?r:null}
-  bind(L,{isLocked:o.locked,selecting:function(){return sel().length>0},onEdit:function(r){o.onBack([r])},onDelete:function(r){o.onDel([r])}});
+  undo();bind(L,{noFull:true,isLocked:o.locked,selecting:function(){return sel().length>0},onEdit:function(r){o.onBack([r])},onDelete:function(r){o.onDel([r])}});
   L.addEventListener('click',function(e){var r=rowOf(e);if(r)flip(r)});
   L.addEventListener('keydown',function(e){if(e.key!==' '&&e.key!=='Enter')return;var r=rowOf(e);if(r){e.preventDefault();flip(r)}});
   o.all.onclick=function(){var R=rows(),all=sel().length===R.length;set={};if(!all)R.forEach(function(r){set[key(r)]=1});sync()};
@@ -171,7 +173,7 @@ function bind(list,opts){
     if(nt>dr.lt){dr.v=.6*dr.v+.4*((e.clientX-dr.lx)/(nt-dr.lt));dr.lx=e.clientX;dr.lt=nt}
     var raw=dr.b+(e.clientX-dr.x),x=raw>=-ACTW?Math.min(0,raw):-ACTW+(raw+ACTW)*.55;
     x=Math.max(-dr.w,x);dr.cx=x;
-    var arm=x<-dr.w*.62;
+    var arm=!opts.noFull&&x<-dr.w*.62;
     if(arm!==!!dr.arm){dr.arm=arm;dr.r.classList.toggle('arm',arm);if(g.fxSnd)g.fxSnd('tap')}
     if(!dr.raf)dr.raf=requestAnimationFrame(function f(){
       if(!dr||!dr.mv)return;dr.raf=0;
@@ -189,7 +191,7 @@ function bind(list,opts){
     d.r._nc=true;setTimeout(function(){d.r._nc=false},400);
     var x=d.cx==null?d.b:d.cx;
     var fv=(Date.now()-d.lt>90?0:d.v);
-    if((d.arm||(fv<-1.1&&x<-d.w*.45))&&!blocked()){
+    if(!opts.noFull&&(d.arm||(fv<-1.1&&x<-d.w*.45))&&!blocked()){
       var db=d.r.querySelector('[data-d]');
       if(db&&opts.onDelete){opts.onDelete(d.r,+db.getAttribute('data-d'));return}
     }
@@ -220,17 +222,29 @@ function bind(list,opts){
   return {closeAll:function(){closeAll(list,null)}};
 }
 
+/* Після переміщення у смітник: плашка з «Скасувати» на 6 секунд */
+var undoT=0;
+function undo(text,fn){
+  var u=document.getElementById('rsu');clearTimeout(undoT);
+  if(!text){if(u)u.remove();return}
+  if(!u){u=document.createElement('div');u.id='rsu';u.className='undo';u.setAttribute('role','status');document.body.appendChild(u)}
+  u.innerHTML='<span></span><button type="button">Скасувати</button>';u.firstChild.textContent=text;
+  u.lastChild.onclick=function(){undo();fn();try{g.fxSnd&&g.fxSnd('pop')}catch(e){}};
+  undoT=setTimeout(undo,6000)}
+
 /* Поки всередині сторінки є відкритий рівень, в історії лежить один запис-сторож; коли рівнів нема, «назад» веде як звичайно. */
+var nav=function(f){f()};
 function back(sel,page){
   /* рівні смітника спільні: спершу питання про очищення, потім вибір */
   function up(dry){var q=document.querySelector('dialog.bask[open]');if(q){if(!dry)q.close('');return true}
     if(PICK&&PICK.n()){if(!dry)PICK.clear();return true}return page(dry)}
-  var on=!!(history.state&&history.state.izoLvl),t=0;
+  var on=!!(history.state&&history.state.izoLvl),t=0,leaving=null;
+  nav=function(f){clearTimeout(t);if(on){leaving=f;history.back()}else f()};
   function arm(){clearTimeout(t);t=setTimeout(function(){if(!on&&up(true))try{history.pushState({izoLvl:1},'');on=true}catch(e){}},350)}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(sel);if(a&&up()){e.preventDefault();e.stopPropagation()}arm()},true);
   document.addEventListener('pointerup',arm,true);
-  addEventListener('popstate',function(){var was=on;on=!!(history.state&&history.state.izoLvl);if(!was||on)return;if(up())arm();else history.back()});
+  addEventListener('popstate',function(){var was=on;on=!!(history.state&&history.state.izoLvl);if(leaving){var f=leaving;leaving=null;f();return}if(!was||on)return;if(up())arm();else history.back()});
 }
 
-g.RowSwipe={back:back,acts:acts,line:line,icon:icon,open:openIt,bind:bind,bin:bin,binTile:binTile,binSync:binSync,toBin:toBin,leave:leave,binRow:binRow,binBar:binBar,binList:binList,mark:mark,enter:enter,shift:shift,TIME:COL,MOVE:COL+'ms '+EASE,setRow:setRow,clrRow:clrRow};
+g.RowSwipe={back:back,nav:function(f){nav(f)},undo:undo,acts:acts,line:line,icon:icon,open:openIt,bind:bind,bin:bin,binTile:binTile,binSync:binSync,toBin:toBin,leave:leave,binRow:binRow,binBar:binBar,binList:binList,mark:mark,enter:enter,shift:shift,TIME:COL,MOVE:COL+'ms '+EASE,setRow:setRow,clrRow:clrRow};
 })(window);

@@ -1,6 +1,8 @@
 /* Переклади сторінки «Відгуки»: чеська й англійська. Ключ — український текст. */
 window.I18N_V={
 "cs": {
+"Картку у смітнику": "Karta je v koši",
+"Картки у смітнику": "Karty jsou v koši",
 "Очистити смітник?": "Vysypat koš?",
 "Буде видалено назавжди:": "Trvale se smaže položek:",
 "Зняти всі": "Zrušit výběr",
@@ -203,6 +205,8 @@ window.I18N_V={
 "Мова": "Jazyk"
 },
 "en": {
+"Картку у смітнику": "Card moved to trash",
+"Картки у смітнику": "Cards moved to trash",
 "Очистити смітник?": "Empty bin?",
 "Буде видалено назавжди:": "Items to delete permanently:",
 "Зняти всі": "Clear selection",
