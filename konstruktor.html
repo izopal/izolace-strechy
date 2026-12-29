@@ -1790,7 +1790,7 @@ async function buildPdf(){
   // patičky
   var N=pages.length;
   pages.forEach(function(c,k){var f=c.getContext('2d');f.fillStyle=LN;f.fillRect(PM,PH-96,PW-2*PM,2);f.fillStyle=MUT;f.font='500 21px '+FB;f.textAlign='left';
-    var ls=txtLines(f,t('p_disc'),PW-2*PM-170);ls.slice(0,2).forEach(function(l,m){f.fillText(l,PM,PH-60+m*28)});f.textAlign='right';f.fillText(t('p_page')+' '+(k+1)+'/'+N,PW-PM,PH-60)});
+    var ls=txtLines(f,t('p_disc'),PW-2*PM-170);ls.slice(0,2).forEach(function(l,m){f.fillText(l,PM,PH-60+m*28)});f.textAlign='right';f.fillText(t('p_page')+' '+(k+1)+'/'+N,PW-PM,PH-60)});var bi=await new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src='img/logo-mask.png'});if(bi)pages.forEach(function(c){var h=c.getContext('2d'),w=c.width*.66,q=w*bi.height/bi.width;h.save();h.imageSmoothingQuality='high';h.globalAlpha=.045;h.globalCompositeOperation='multiply';h.drawImage(bi,(c.width-w)/2,(c.height-q)/2,w,q);h.restore()});
   var imgs=[];for(var p=0;p<pages.length;p++)imgs.push({bytes:await jpegBytes(pages[p]),w:PW,h:PH});
   return makePdf(imgs)}
 function pdfName(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return 'Spadove-kliny-plan-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.pdf'}
