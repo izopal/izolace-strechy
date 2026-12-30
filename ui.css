@@ -99,10 +99,10 @@ html body .aut{min-height:44px;display:flex;align-items:center}
 /* смітник: рядки з відступом, вибір, групова панель, очищення (розмітка в row-swipe.js) */
 .binl.rswl .row{display:block;margin:0 0 8px;padding:0}
 .binl.rswl .row .it{padding:10px 12px;border:0;border-radius:16px;background:var(--ui-surface2)}
-.binl.rswl .row.sl .it{background:#2b4570!important}
+:is(.binl,.stg).rswl .row.sl .it{background:#2b4570!important}
 .binl .it:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
-.binl .cir{display:block;flex:none;width:24px;height:24px;margin:0 4px 0 0;box-sizing:border-box;border:2px solid #5b7fae;border-radius:50%}
-.binl .cir.on{border-color:var(--ui-accent);background:var(--ui-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314233a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/18px no-repeat}
+:is(.binl,.stg) .cir{display:block;flex:none;width:24px;height:24px;margin:0 4px 0 0;box-sizing:border-box;border:2px solid #5b7fae;border-radius:50%}
+:is(.binl,.stg) .cir.on{border-color:var(--ui-accent);background:var(--ui-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314233a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/18px no-repeat}
 .binl .cir::before,.binl .cir.on::after{content:none}
 .binh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:48px}
 .bina{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ui-accent);font:600 15px/1.2 var(--ui-font);white-space:nowrap;cursor:pointer}

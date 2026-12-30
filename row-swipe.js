@@ -15,6 +15,7 @@
    RowSwipe.back(стрілка, up): «назад» на один рівень однаково для стрілки вгорі й системної кнопки.
    up(true) каже, чи є куди піднятися всередині сторінки; up() піднімається на рівень і повертає true.
    RowSwipe.undo(текст, дія): плашка внизу з кнопкою «Скасувати» після переміщення у смітник; без аргументів ховається.
+   can(рядок) вирішує, чи рядок зараз відкривається; pass: рух управо по закритому рядку лишається гортачу сторінок.
    isLocked забороняє свайп і дії (гість); onEdit: ліва кнопка (edit, back); noFull: повний свайп лише відкриває кнопки. */
 (function(){var st=document.createElement('style');st.textContent='.rswl .row .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}\n.rswl .row{position:relative;overflow:hidden;border-radius:16px;touch-action:pan-y}\n.rswl .row .it{position:relative;z-index:1;flex:1 1 100%;min-width:0;box-sizing:border-box;touch-action:pan-y;will-change:transform;background:var(--bg2,var(--panel))}\n.rswl .row .acts{visibility:hidden}.rswl .row.rv .acts{visibility:visible}\n.rswl .row .acts{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}\n.ab1{flex:1;border:0;border-left:1px solid rgba(255,255,255,.12);color:#e8891c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}\n.ab1 svg{width:26px;height:26px;fill:currentColor}\n.ab1.fl{background:#1b3050}.ab1:active{background:#243d63}.ab1 span{color:#c9d7ea}.ab1.dl,.ab1.dl:active{background:#e8891c;color:#14233a}.ab1.dl span{color:inherit}\n.ab1.ed{background:#1b3050}.ab1.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.ln{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.ln .am{flex:1;min-width:0}.ln .am b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .am span{display:block;font-size:12px;color:var(--muted,var(--mut));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln .ar{flex:none;text-align:right}.ln .ar b{display:block;font-size:15px;white-space:nowrap}\n.rswl .row.arm .ab1:not(.dl){flex:0 0 0;opacity:0;border:0}\n.ab1{min-width:0;overflow:hidden;transition:flex var(--mv-tap) var(--mv-ease),opacity var(--mv-tap) var(--mv-ease),background var(--mv-tap) var(--mv-ease)}\n.bsv{fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\n.bnb{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#e8891c;color:#1a1205;font:800 12px/22px system-ui,-apple-system,sans-serif;letter-spacing:0;text-align:center;text-shadow:none}.bnb[hidden]{display:none}\n.arc .tb.bnt{overflow:visible}\n.bnw{position:relative}.bnw .bnh{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none}.bnw .bnh .bnb{top:0;right:50%;margin-right:-28px}.bnw.binon .bnh{display:flex}.bnw.binon>:not(.bnh){visibility:hidden}\n.rsh{position:relative}.rsh::after{content:"";position:absolute;inset:0;z-index:2;background:#e8891c;opacity:0;pointer-events:none;border-radius:inherit}';document.head.appendChild(st)})();
 (function(g){
@@ -42,6 +43,8 @@ function closeAll(list,except){
    повернутий і новий з'являються за IN, підсвітка повернутого HI. */
 var MV=g.izoMv||(g.izoMv={tap:200,mid:320,slow:400,ease:'ease-out'}),COL=MV.mid,OUT=MV.slow,CR=MV.slow+100,FLY=720,IN=MV.slow,HI=MV.slow,EASE=MV.ease,busy=0,fin=[],marks=[],
   FLAT={height:'0px',minHeight:'0px',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px',borderTopWidth:'0px',borderBottomWidth:'0px'};
+/* рядок видно: він у межах екрана і свого списку (прокручене чи сусідня сторінка гортача не рахуються) */
+function seen(r){var q=r.getBoundingClientRect(),b=r.parentNode.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>Math.max(0,b.top)&&q.top<Math.min(innerHeight,b.bottom)&&q.right>0&&q.left<innerWidth}
 function calm(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
 function full(r){var c=getComputedStyle(r),o={};Object.keys(FLAT).forEach(function(p){o[p]=c[p]});o.minHeight='0px';return o}
 /* відступ між рядками (gap списку) сходить нанівець разом із рядком, тому сусід у кінці не стрибає */
@@ -126,7 +129,7 @@ function tone(it){var c=rgb(getComputedStyle(it).backgroundColor),e=it.querySele
 /* willReadFrequently: полотно малює процесор; запуск графічного чипа на першому видаленні зупиняв рух на третину секунди */
 function ease(k){return k<0?0:k>1?1:k*k*(3-2*k)}
 function paper(r,q,few){
-  var it=r.querySelector('.it')||r,b=it.getBoundingClientRect(),D=Math.min(few?2:1.5,window.devicePixelRatio||1),C=tone(it),T=ink(it,b,D,C),
+  var it=r.classList.contains('row')&&r.querySelector('.it')||r,b=it.getBoundingClientRect(),D=Math.min(few?2:1.5,window.devicePixelRatio||1),C=tone(it),T=ink(it,b,D,C),
     W=b.width,H=b.height,nx=few?8:6,ny=Math.max(2,Math.min(few?5:3,Math.round(H/34))),cw=Math.ceil(W+120),ch=Math.ceil(Math.max(H,70)+110),
     c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),V=[],F=[],k=11,i,j,shift=b.left-q.left;
   function rnd(){k=(k*73+41)%997;return k/997-.5}
@@ -160,23 +163,30 @@ function paper(r,q,few){
       m=[((B[0]-A[0])*(w[1]-u[1])-(E[0]-A[0])*(v[1]-u[1]))/d,((B[1]-A[1])*(w[1]-u[1])-(E[1]-A[1])*(v[1]-u[1]))/d,((E[0]-A[0])*(v[0]-u[0])-(B[0]-A[0])*(w[0]-u[0]))/d,((E[1]-A[1])*(v[0]-u[0])-(B[1]-A[1])*(w[0]-u[0]))/d];
       x.save();x.clip();x.transform(m[0],m[1],m[2],m[3],A[0]-m[0]*u[0]-m[2]*u[1],A[1]-m[1]*u[0]-m[3]*u[1]);x.drawImage(T,0,0,W,H);x.restore()});
     c.style.transform='translate3d('+(cx-cw/2).toFixed(1)+'px,'+(cy-ch/2).toFixed(1)+'px,0)';c.style.opacity=op}
-  return {el:c,dx:shift,cx:q.left+q.width/2,cy:q.top+q.height/2,draw:draw}}
+  /* слід: знімок готового клубка, кілька копій ідуть тим самим шляхом із запізненням; рухає їх лише transform */
+  function trail(n){var z=110,g=[],i,t,o;for(i=0;i<n;i++){t=document.createElement('canvas');t.width=t.height=z*D;t.className='bng';t.setAttribute('aria-hidden','true');t.style.cssText='position:fixed;left:0;top:0;z-index:70;pointer-events:none;will-change:transform,opacity;width:'+z+'px;height:'+z+'px';
+    o=t.getContext('2d');o.drawImage(c,(cw-z)/2*D,(ch-z)/2*D,z*D,z*D,0,0,z*D,z*D);c.before(t);g.push(t)}return g}
+  return {el:c,trail:trail,off:function(){c.remove();(this.g||[]).forEach(function(t){t.remove()})},dx:shift,cx:q.left+q.width/2,cy:q.top+q.height/2,draw:draw}}
 /* Політ: рядок жмакається в паперовий клубок (CR), клубок дугою падає у значок смітника (FLY), значок відгукується. */
 function fly(L,b){
   clearTimeout(binT);binSync();b.classList.add('binon');document.body.classList.add('fly');
   var hub=b.querySelector('.bnh'),t=hub.querySelector('svg').getBoundingClientRect(),tx=t.width?t.left+t.width/2:innerWidth/2,ty=t.width?t.top+t.height/2:innerHeight-40,
-    S=L.map(function(r){return [r,r.getBoundingClientRect()]}).filter(function(v){var q=v[1];return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight}).slice(0,8),
+    S=L.filter(seen).slice(0,8).map(function(r){return [r,r.getBoundingClientRect()]}),
     G=S.map(function(v){return paper(v[0],v[1],S.length<4)}),ended=0,t0=0;
   /* m: мілісекунди від початку руху цього аркуша */
   function step(p,m){var dx=tx-p.cx,dy=ty-p.cy,f=Math.max(0,Math.min(1,m/CR)),i=Math.min(1,(m-CR)/(FLY*.92)),u,e;
     if(m<=CR){p.draw(f,.12*f,1,p.cx+p.dx*(1-ease(f*1.6)),p.cy,1-.1*f);return true}
-    if(i<1){u=Math.pow(i,1.25);p.draw(1,.12+5.2*u,1-.25*u-.4*Math.pow(u,5),p.cx+dx*u,p.cy+dy*u*u-104*u*(1-u),.9);return true}
-    e=Math.min(1,(m-CR-FLY*.92)/(FLY*.08));p.draw(1,5.5,Math.max(.05,.35-.2*e),tx,ty+4*e,.9*(1-e));return e<1}
+    if(!p.g)p.g=p.trail(S.length<4?3:1);
+    p.g.forEach(function(t,n){var w=way(Math.min(1,Math.max(0,(m-CR-(n+1)*55)/(FLY*.92))));t.style.transform='translate3d('+(w.x-55).toFixed(1)+'px,'+(w.y-55).toFixed(1)+'px,0) scale('+(w.s*(.86-n*.16)).toFixed(3)+')';t.style.opacity=i<1?(w.u?(.62-n*.14)*(1-.35*w.u):0):0});
+    if(i<1){u=way(i);p.draw(1,.12+5.2*u.u,u.s,u.x,u.y,.9-.4*u.u);return true}
+    e=Math.min(1,(m-CR-FLY*.92)/(FLY*.08));p.draw(1,5.5,Math.max(.05,.35-.2*e),tx,ty+4*e,.5*(1-e));return e<1;
+    /* місце й розмір клубка на дузі: ним ідуть і клубок, і його слід */
+    function way(i){var u=Math.pow(i,1.25);return {u:u,s:1-.25*u-.4*Math.pow(u,5),x:p.cx+dx*u,y:p.cy+dy*u*u-104*u*(1-u)}}}
   G.forEach(function(p){step(p,0);document.body.appendChild(p.el)});
   L.forEach(function(r){r.style.opacity='0'});
-  requestAnimationFrame(function go(now){if(ended)return;t0=t0||now;var on=0;G.forEach(function(p,n){if(p.off)return;if(step(p,Math.max(0,now-t0-n*70)))on=1;else{p.off=1;p.el.remove()}});if(on)requestAnimationFrame(go);else end()});
+  requestAnimationFrame(function go(now){if(ended)return;t0=t0||now;var on=0;G.forEach(function(p,n){if(p.out)return;if(step(p,Math.max(0,now-t0-n*70)))on=1;else{p.out=1;p.off()}});if(on)requestAnimationFrame(go);else end()});
   /* таймер лише на крайній випадок: у згорнутому застосунку кадри не йдуть */
-  function end(){if(ended)return;ended=1;G.forEach(function(p){p.el.remove()});binSync();
+  function end(){if(ended)return;ended=1;G.forEach(function(p){p.off()});binSync();
     hub.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:OUT,easing:EASE});
     clearTimeout(binT);binT=setTimeout(function(){b.classList.remove('binon');document.body.classList.remove('fly')},1100)}
   setTimeout(end,CR+FLY+S.length*70+900)}
@@ -186,7 +196,7 @@ function leave(rows,done){away(rows,done)}
 function away(rows,done,deck,b){
   var all=[].concat(rows||[]).filter(Boolean),L=all.filter(function(r){return !r._bin});
   if(all.length&&!L.length)return;
-  var vis=L.some(function(r){var q=r.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>0&&q.top<innerHeight});
+  var vis=L.some(seen);
   if(calm()||!vis||!L[0].animate){if(done)done();binSync();return}
   L.forEach(function(r){lock(r,1);if(!b)r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0}],{duration:OUT,easing:EASE,fill:'forwards'})});
   try{g.fxSnd&&g.fxSnd('del')}catch(e){}
@@ -240,6 +250,7 @@ function bind(list,opts){
     if(sel()||locked())return;
     var r=e.target.closest&&e.target.closest('.row');
     if(!r||!r.querySelector('.it')||r.getAttribute('data-p'))return;
+    if(opts.can&&!opts.can(r))return;
     dr={r:r,x:e.clientX,y:e.clientY,b:r.classList.contains('open')?-ACTW:0,mv:0,id:e.pointerId,w:r.offsetWidth};
   });
 
@@ -249,7 +260,7 @@ function bind(list,opts){
     if(!dr.mv){
       var ax=Math.abs(dx),ay=Math.abs(dy);
       if(ax+ay<7)return;
-      if(ay>ax*1.2){dr=null;return}
+      if(ay>ax*1.2||opts.pass&&dx>0&&!dr.b){dr=null;return}
       dr.mv=1;dr.sx=dr.b;dr.cx=dr.b;dr.lx=e.clientX;dr.lt=Date.now();dr.v=0;
       closeAll(list,dr.r);dr.r.classList.add('rv');
       try{list.setPointerCapture(dr.id)}catch(_){}
